@@ -1,0 +1,14 @@
+param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid')
+$ErrorActionPreference = 'Stop'
+$build = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+javac -d $build.FullName "$PSScriptRoot\Check.java"
+if ($LASTEXITCODE) { throw 'Falha ao compilar Check.java' }
+Push-Location $Game
+try {
+    & ".\jre64\bin\java.exe" -cp "$($build.FullName);projectzomboid.jar" Check "$PSScriptRoot\init.lua" "media\lua\shared\ISBaseObject.lua" "media\lua\shared\TimedActions\ISBaseTimedAction.lua" "$PSScriptRoot\mock.lua" "$PSScriptRoot\..\ZBAY_B42\42\media\lua\client\ZBayComputer.lua" "$PSScriptRoot\cases.lua"
+    if ($LASTEXITCODE) { throw 'Falha nos testes Kahlua' }
+} finally {
+    Pop-Location
+    Remove-Item -LiteralPath "$($build.FullName)\Check.class" -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $build.FullName
+}
