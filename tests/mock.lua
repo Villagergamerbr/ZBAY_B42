@@ -9,11 +9,11 @@ end
 Events = {OnFillWorldObjectContextMenu=event(), OnTick=event(), OnGameStart=event()}
 ISPanel = ISBaseObject:derive("Panel")
 ISButton = ISBaseObject:derive("Button")
-function ISPanel:addChild(button) buttons[button.label]=button end
+function ISPanel:addChild(button) if button.label then buttons[button.label]=button end end
 buttons = {}
 function ISButton:new(x,y,w,h,label,target,callback)
     local b = ISBaseObject.new(self)
-    b.label,b.click = label,function() callback(target) end
+    b.label,b.click,b.target = label,function() callback(target) end,target
     return b
 end
 ISPanel.setVisible = noop
@@ -67,3 +67,49 @@ function menu(o,test)
     end
     return c,Events.OnFillWorldObjectContextMenu.run(0,c,{o,o},test)
 end
+
+ISButton.setVisible = noop
+function ISButton:setEnable(v) self.enabled=v end
+function ISButton:setTitle(v) self.title=v end
+ISComboBox = ISBaseObject:derive("Combo")
+ISComboBox.setVisible = noop
+ISComboBox.addOption = noop
+ISComboBox.clear = noop
+ISComboBox.setEnabled = noop
+ISTextEntryBox = ISBaseObject:derive("Search")
+ISTextEntryBox.setVisible = noop
+ISTextEntryBox.unfocus = noop
+ISTextEntryBox.setMaxTextLength = noop
+function ISTextEntryBox:getText() return self.text or "" end
+UIFont = {Small=1,Medium=2}
+function getTextManager() return {getFontHeight=function() return 16 end} end
+getTextOrNull = noop
+tryGetTexture = noop
+function player:getInventory()
+    return {getItemCountRecurse=function(_,id)
+        if id=="Base.Money" then return self.cash end
+    end}
+end
+function product(id,category,hidden,obsolete)
+    return {getFullName=function() return id end, getModuleName=function() return "Base" end,
+        getDisplayName=function() return "Item "..id end, getDisplayCategory=function() return category end,
+        isHidden=function() return hidden end, getObsolete=function() return obsolete end,
+        getIcon=noop,getIconsForTexture=noop,
+        getItemType=function() return {getTranslationName=function() return "Kind" end,
+            toString=function() return "Normal" end} end}
+end
+function getAllItems()
+    local items={product("Example.Mod[1]","Tools"),product("Base.Money","Junk"),
+        product("Base.Secret","Tools",true),product("Base.Old","Tools",false,true),
+        product("Example.Mod[1]","Tools")}
+    for i=1,5000 do table.insert(items,product("Base.Food"..i,"Food")) end
+    return {size=function() return #items end,get=function(_,i) return items[i+1] end}
+end
+
+ISPanel.prerender=noop
+ISPanel.drawRect=noop
+ISPanel.drawText=noop
+ISPanel.drawTextCentre=noop
+ISPanel.drawTextRight=noop
+ISPanel.setStencilRect=noop
+ISPanel.clearStencilRect=noop

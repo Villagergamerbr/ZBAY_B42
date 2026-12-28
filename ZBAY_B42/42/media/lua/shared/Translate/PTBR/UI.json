@@ -5,5 +5,22 @@
     "UI_ZBay_NoPower": "Sem energia elétrica",
     "UI_ZBay_Desktop": "Área de trabalho",
     "UI_ZBay_Ready": "Sistema pronto",
-    "UI_ZBay_Close": "Fechar"
+    "UI_ZBay_Close": "Fechar",
+    "UI_ZBay_Launch": "Abrir loja",
+    "UI_ZBay_Other": "Outros",
+    "UI_ZBay_Shop": "Loja",
+    "UI_ZBay_Cart": "Carrinho",
+    "UI_ZBay_Catalog": "Catálogo",
+    "UI_ZBay_Types": "Todos os tipos",
+    "UI_ZBay_Categories": "Todas as categorias",
+    "UI_ZBay_Search": "Buscar",
+    "UI_ZBay_Check": "Conferir saldo",
+    "UI_ZBay_Cash": "Dinheiro",
+    "UI_ZBay_Enough": "Saldo suficiente",
+    "UI_ZBay_Short": "Saldo insuficiente",
+    "UI_ZBay_Review": "Revise as quantidades. Use o botão – para remover uma unidade.",
+    "UI_ZBay_Empty": "Seu carrinho está vazio",
+    "UI_ZBay_None": "Nenhum produto encontrado",
+    "UI_ZBay_Total": "Total",
+    "UI_ZBay_Preview": "Consulta de saldo em espécie. Compras ainda indisponíveis."
 }

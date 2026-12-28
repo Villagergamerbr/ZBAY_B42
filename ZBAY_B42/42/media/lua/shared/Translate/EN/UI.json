@@ -5,5 +5,22 @@
     "UI_ZBay_NoPower": "No electricity",
     "UI_ZBay_Desktop": "Desktop",
     "UI_ZBay_Ready": "System ready",
-    "UI_ZBay_Close": "Close"
+    "UI_ZBay_Close": "Close",
+    "UI_ZBay_Launch": "Open store",
+    "UI_ZBay_Other": "Other",
+    "UI_ZBay_Shop": "Store",
+    "UI_ZBay_Cart": "Cart",
+    "UI_ZBay_Catalog": "Catalog",
+    "UI_ZBay_Types": "All types",
+    "UI_ZBay_Categories": "All categories",
+    "UI_ZBay_Search": "Search",
+    "UI_ZBay_Check": "Check funds",
+    "UI_ZBay_Cash": "Cash",
+    "UI_ZBay_Enough": "Enough cash",
+    "UI_ZBay_Short": "Not enough cash",
+    "UI_ZBay_Review": "Review quantities. Use the minus button to remove one unit.",
+    "UI_ZBay_Empty": "Your cart is empty",
+    "UI_ZBay_None": "No products found",
+    "UI_ZBay_Total": "Total",
+    "UI_ZBay_Preview": "Cash balance preview. Checkout is not available yet."
 }

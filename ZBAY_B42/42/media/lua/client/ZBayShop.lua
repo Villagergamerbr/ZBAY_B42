@@ -1,0 +1,183 @@
+require "ISUI/ISPanel"
+require "ISUI/ISButton"
+require "ISUI/ISComboBox"
+require "ISUI/ISTextEntryBox"
+require "ZBayCatalog"
+
+ZBayShop = ISPanel:derive("ZBayShop")
+local Shop = ZBayShop
+local C = ZBayCatalog
+local function tr(key) return getText("UI_ZBay_" .. key) end
+
+local function add(panel, child)
+    child:initialise()
+    panel:addChild(child)
+    return child
+end
+
+function Shop:button(x,y,w,label,callback)
+    return add(self, ISButton:new(x,y,w,30,label,self,callback))
+end
+
+function Shop:refresh(reset)
+    if reset then self.page = 1 end
+    local cat = self.data.categories[self.category.selected - 1]
+    local sub = cat and self.data.types[cat][self.sub.selected - 1]
+    if self.basket then
+        self.rows = C.filter(self.data, nil, nil, "", self.cart)
+    else
+        self.rows = C.filter(self.data, cat, sub, self.search:getText())
+    end
+    self.pages = math.max(1, math.ceil(#self.rows / self.capacity))
+    self.page = math.min(self.pages, math.max(1, self.page))
+    self:sync()
+end
+
+function Shop:sync()
+    self.qty, self.amount = C.total(self.data, self.cart)
+    self.prev:setEnable(self.page > 1)
+    self.nextPage:setEnable(self.page < self.pages)
+    self.toggle:setTitle(self.basket and tr("Catalog") or tr("Cart") .. " (" .. self.qty .. ")")
+    self.verify:setEnable(self.qty > 0)
+    for i, controls in ipairs(self.controls) do
+        local row = self.rows[(self.page-1)*self.capacity+i]
+        controls.row = row
+        controls.minus:setVisible(row ~= nil)
+        controls.plus:setVisible(row ~= nil)
+        if row then
+            local n = self.cart[row.id] or 0
+            controls.minus:setEnable(n > 0)
+            controls.plus:setEnable(n < 999)
+            if row.texture == nil then
+                local icons = row.script:getIconsForTexture()
+                local icon = icons and not icons:isEmpty() and icons:get(0) or row.script:getIcon()
+                row.texture = (icon and tryGetTexture("Item_" .. icon)) or false
+            end
+        end
+    end
+end
+
+function Shop:change(controls, delta)
+    local row = controls.row
+    if row and C.change(self.data, self.cart, row.id, delta) then
+        self.status = nil
+        if self.basket and not self.cart[row.id] then self:refresh(false) else self:sync() end
+    end
+end
+
+function Shop:selectCategory()
+    self.sub:clear()
+    self.sub:addOption(tr("Types"))
+    local cat = self.data.categories[self.category.selected-1]
+    if cat then
+        for _, name in ipairs(self.data.types[cat]) do self.sub:addOption(name) end
+    end
+    self.sub.selected = 1
+    self.sub:setEnabled(cat ~= nil)
+    self:refresh(true)
+end
+
+function Shop:showCart()
+    self.search:unfocus()
+    self.basket = not self.basket
+    for _, control in ipairs(self.filters) do control:setVisible(not self.basket) end
+    if self.basket then self.savedPage = self.page else self.page = self.savedPage end
+    self:refresh(self.basket)
+end
+
+function Shop:initialise()
+    ISPanel.initialise(self)
+    local w,h = self.width,self.height
+    self.moveWithMouse = true
+    self.backgroundColor = {r=0.065,g=0.10,b=0.13,a=1}
+    self.data = C.load()
+    self.cart = self.session.cart
+    self:button(w-154,8,142,tr("Desktop"),function(p) p:close() end)
+    self.toggle = self:button(w-330,8,166,tr("Cart"),Shop.showCart)
+    local third = math.floor((w-124)/3)
+    self.category = add(self,ISComboBox:new(12,55,third,30,self,Shop.selectCategory))
+    self.category:addOption(tr("Categories"))
+    for _, name in ipairs(self.data.categories) do self.category:addOption(name) end
+    self.category.selected = 1
+    self.sub = add(self,ISComboBox:new(20+third,55,third,30,self,function(p) p:refresh(true) end))
+    self.search = add(self,ISTextEntryBox:new("",28+2*third,55,third,30))
+    self.search:setMaxTextLength(80)
+    self.search.onCommandEntered = function() self:refresh(true) end
+    local go = self:button(36+3*third,55,w-48-3*third,tr("Search"),function(p) p:refresh(true) end)
+    self.filters = {self.category,self.sub,self.search,go}
+    self.controls = {}
+    self.line = math.max(54,2*getTextManager():getFontHeight(UIFont.Small)+12)
+    self.capacity = math.max(1,math.floor((h-210)/self.line))
+    for i=1,self.capacity do
+        local pair = {}
+        local y = 96+(i-1)*self.line+(self.line-30)/2
+        pair.minus = self:button(w-136,y,36,"-",function(p) p:change(pair,-1) end)
+        pair.plus = self:button(w-54,y,36,"+",function(p) p:change(pair,1) end)
+        self.controls[i] = pair
+    end
+    self.prev = self:button(12,h-98,44,"<",function(p)
+        if p.page > 1 then p.page=p.page-1 p:sync() end
+    end)
+    self.nextPage = self:button(182,h-98,44,">",function(p)
+        if p.page < p.pages then p.page=p.page+1 p:sync() end
+    end)
+    self.verify = self:button(w-180,h-98,168,tr("Check"),function(p)
+        local ok,cash = C.checkFunds(p.data,p.cart,p.session.player)
+        if cash then p.status = tr("Cash") .. " $" .. cash .. "   /   " .. tr(ok and "Enough" or "Short") end
+    end)
+    self:selectCategory()
+end
+
+function Shop:prerender()
+    ISPanel.prerender(self)
+    local w,h = self.width,self.height
+    self:drawRect(1,1,w-2,44,1,0.06,0.19,0.32)
+    self:drawText("ZBAY   /   " .. tr(self.basket and "Cart" or "Shop"),16,10,0.75,1,0.94,1,UIFont.Medium)
+    if self.basket then self:drawText(tr("Review"),16,60,1,1,1,1,UIFont.Small) end
+    if #self.rows == 0 then
+        self:drawTextCentre(tr(self.basket and "Empty" or "None"),w/2,h/2,1,1,1,1,UIFont.Medium)
+    end
+    for i, ctrl in ipairs(self.controls) do
+        local row = ctrl.row
+        if row then
+            local y = 96+(i-1)*self.line
+            local n = self.cart[row.id] or 0
+            self:drawRect(12,y,w-24,self.line-2,1,0.10,n>0 and 0.26 or 0.16,0.20)
+            if row.texture then
+                self:drawTextureScaledAspect2(row.texture,20,y+(self.line-36)/2,36,36,1,1,1,1)
+            end
+            self:setStencilRect(62,y,w-330,self.line-2)
+            self:drawText(row.name,64,y+4,1,1,1,1,UIFont.Small)
+            self:drawText(row.id,64,y+self.line/2,0.67,0.80,0.86,1,UIFont.Small)
+            self:clearStencilRect()
+            self:drawTextRight("$" .. row.price,w-152,y+4,0.55,1,0.79,1,UIFont.Small)
+            if n>0 then self:drawTextRight("= $" .. n*row.price,w-152,y+self.line/2,1,1,1,1,UIFont.Small) end
+            self:drawTextCentre(tostring(n),w-77,y+(self.line-20)/2,1,1,1,1,UIFont.Small)
+        end
+    end
+    self:drawTextCentre(self.page .. " / " .. self.pages,119,h-93,1,1,1,1,UIFont.Small)
+    self:drawTextRight(tr("Total") .. " $" .. self.amount,w-194,h-93,0.55,1,0.79,1,UIFont.Medium)
+    self:drawText(self.status or tr("Preview"),14,h-49,0.85,0.91,1,1,UIFont.Small)
+end
+
+function Shop:close()
+    self.search:unfocus()
+    self:setVisible(false)
+    self:removeFromUIManager()
+    self.session.shop = nil
+    if self.session.window then self.session.window:setVisible(true) end
+end
+
+function Shop.open(session)
+    if session.shop then session.shop:bringToTop() return end
+    local n = session.player:getPlayerNum()
+    local sw,sh = getPlayerScreenWidth(n),getPlayerScreenHeight(n)
+    local w,h = math.min(840,sw),math.min(630,sh)
+    local panel = Shop:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
+    panel.session = session
+    session.cart = session.cart or {}
+    panel:initialise()
+    panel:addToUIManager()
+    session.shop = panel
+    session.window:setVisible(false)
+end

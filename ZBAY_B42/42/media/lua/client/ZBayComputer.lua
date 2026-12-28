@@ -1,3 +1,4 @@
+require "ZBayShop"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "TimedActions/ISBaseTimedAction"
@@ -29,6 +30,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.shop then session.shop:close() end
     if session.window then
         session.window:setVisible(false)
         session.window:removeFromUIManager()
@@ -65,6 +67,13 @@ function Desktop:initialise()
         b:initialise()
         self:addChild(b)
     end
+    local app = ISButton:new(self.width/2-86, self.height/2-70, 172, 108, "", self, function(panel)
+        ZBayShop.open(panel.session)
+    end)
+    app:initialise()
+    app.backgroundColor = {r=0,g=0,b=0,a=0}
+    app.backgroundColorMouseOver = {r=0.7,g=1,b=1,a=0.14}
+    self:addChild(app)
     button(12, "UI_ZBay_Close", function(panel) hide(panel.session) end)
     button(self.width / 2 + 6, "UI_ZBay_Off", function(panel)
         local s = panel.session
@@ -83,10 +92,11 @@ function Desktop:prerender()
     self:drawRect(x - 32, y - 49, 64, 38, 1, 0.05, 0.12, 0.15)
     self:drawTextCentre("ZBAY", x, y - 42, 0.5, 1, 0.78, 1, UIFont.Medium)
     self:drawRect(x - 16, y, 32, 5, 1, 0.83, 0.83, 0.76)
-    self:drawTextCentre(getText("UI_ZBay_Ready"), x, y + 17, 1, 1, 1, 1, UIFont.Medium)
+    self:drawTextCentre(getText("UI_ZBay_Launch"), x, y + 9, 1, 1, 1, 1, UIFont.Medium)
 end
 
 local function open(session)
+    if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
     local n = session.player:getPlayerNum()
     local w, h = math.min(480, getPlayerScreenWidth(n)), math.min(310, getPlayerScreenHeight(n))
