@@ -1,6 +1,6 @@
 # ZBAY B42
 
-Computador, área de trabalho e loja local para a Build 42 (#16, #17 e #30). A conferência de saldo é informativa. Nenhum valor é descontado, nenhum pedido é enviado e não há sincronização multiplayer nesta versão.
+Computador, loja, pedidos e entregas físicas para a Build 42 em modo solo. **Confirmar e pagar** consome notas de verdade no jogo. Use um save de teste.
 
 ## Instalação e teste manual
 
@@ -24,6 +24,16 @@ Copie a pasta interna `ZBAY_B42` para `%UserProfile%\Zomboid\mods`. Confira se e
 
 O catálogo usa os itens carregados na partida e ignora duplicatas, itens ocultos, obsoletos, o módulo ZBY e dinheiro avulso ou em maço. O preço provisório de $1 a $99 é calculado pelo identificador. A configuração de preços do Sandbox será tratada em #24.
 
+## Pedidos e entregas em modo solo
+
+1. Fique no ponto desejado ao ar livre, no térreo e sem veículo. Clique com o botão direito e escolha **ZBAY - Entregar onde estou**. Confira o marcador e clique com o botão direito novamente para confirmar as coordenadas. Não precisa de caixa de correio.
+2. Na loja, abra **Carrinho → Revisar pedido**. Confira endereço, prazo, frete e total. O botão à esquerda alterna a modalidade. A entrega normal leva 24 horas de jogo e tem frete grátis. A expressa leva 1 hora e custa $50 de frete por padrão. Ajuste os prazos, o frete expresso e o reembolso nas opções Sandbox do ZBAY.
+3. Selecione **Confirmar e pagar**. Cada pedido cabe em uma única caixa de até 20 kg. Confira se a cobrança inclui o frete uma única vez e se o carrinho esvazia. Sem endereço, dinheiro ou espaço na caixa, o pedido deve ser recusado sem cobrança.
+4. Consulte **Meus pedidos** na loja. Use **Anterior** e **Próximo** para consultar outros pedidos. Até a metade do prazo, teste cancelar e confirmar. O padrão é reembolso integral em notas, inclusive do frete. Teste também com o reembolso desativado em outro mundo.
+5. Faça um pedido expresso, desligue o computador e recarregue o save antes do prazo. Confira a previsão e avance o tempo. O processamento ocorre a cada 10 minutos de jogo, mesmo com o computador desligado. Procure uma única encomenda ZBAY no chão e abra pelo inventário do jogo. Verifique quantidades e IDs. Recarregue novamente e confirme que não apareceu outra caixa.
+6. Repita longe da área de entrega e depois com um veículo estacionado no destino. O pedido deve aguardar a área carregar ou o local ser liberado. Para redirecionar, marque e confirme outro endereço e use **Usar novo endereço** em **Meus pedidos**. Só o pedido selecionado será redirecionado.
+7. Os pedidos pertencem ao personagem. O histórico registra a entrega no chão, sem verificar a retirada. Se um produto não puder ser criado no vencimento, o pedido falha com devolução integral. A validação em servidor fica para #29.
+
 ## Testes da lógica
 
-Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas e eventos são simulados. O resultado esperado é PASS.
+Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. O resultado esperado é PASS.

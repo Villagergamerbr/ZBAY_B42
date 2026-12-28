@@ -1,3 +1,4 @@
+require "ZBayOrderPanel"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISComboBox"
@@ -38,6 +39,8 @@ function Shop:sync()
     self.prev:setEnable(self.page > 1)
     self.nextPage:setEnable(self.page < self.pages)
     self.toggle:setTitle(self.basket and tr("Catalog") or tr("Cart") .. " (" .. self.qty .. ")")
+    self.checkout:setVisible(self.basket == true)
+    self.checkout:setEnable(self.qty > 0)
     self.verify:setEnable(self.qty > 0)
     for i, controls in ipairs(self.controls) do
         local row = self.rows[(self.page-1)*self.capacity+i]
@@ -125,6 +128,8 @@ function Shop:initialise()
         local ok,cash = C.checkFunds(p.data,p.cart,p.session.player)
         if cash then p.status = tr("Cash") .. " $" .. cash .. "   /   " .. tr(ok and "Enough" or "Short") end
     end)
+    self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end)
+    self.checkout=self:button(w-180,h-57,168,tr("ReviewOrder"),function(p) ZBayOrderPanel.open(p,true) end)
     self:selectCategory()
 end
 
@@ -161,6 +166,7 @@ function Shop:prerender()
 end
 
 function Shop:close()
+    if self.orderPanel then self.orderPanel:close() end
     self.search:unfocus()
     self:setVisible(false)
     self:removeFromUIManager()

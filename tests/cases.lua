@@ -93,4 +93,88 @@ shop:prerender()
 sq.grid=false
 tick()
 check(windows==0 and lights==0,"power loss in shop")
+local O=ZBayOrders
+local inv=inventory()
+function player:getInventory() return inv end
+local cart={["Base.Food1"]=2}
+local _,total=ZBayCatalog.total(data,cart)
+check(not O.place(player,cart,false),"no address")
+local dest=point(5)
+setPoint(dest)
+check(not O.place(player,cart,false),"no money")
+for i=1,500 do inv:AddItem("Base.Money") end
+weight=11
+check(not O.place(player,cart,false) and #inv.items==500,"overweight")
+weight=1
+inv.items[2].locked=true
+check(not O.place(player,cart,false) and #inv.items==500,"payment rollback")
+inv.items[1].locked=false
+local order=O.place(player,cart,true)
+check(order and order.eta=="01/01/2000 00:30" and #inv.items==450-total,"payment and date")
+check(not O.place(player,cart,true),"repeat charge")
+check(O.cancel(player,order) and not O.cancel(player,order),"single cancel")
+advance(0)
+check(#inv.items==500,"full refund")
+cart["Base.Food1"]=2
+order=O.place(player,cart,false)
+local function copy(t)
+    local a={}
+    for k,v in pairs(t) do
+        if type(v)=="table" then a[k]=copy(v)
+        else check(type(v)~="function" and type(v)~="userdata","serialized value") a[k]=v end
+    end
+    return a
+end
+player.data=copy(player.data)
+order=O.book(player).list[2]
+advance(12)
+check(O.state(order)=="Transit" and not O.cancel(player,order),"dispatch")
+unloaded=true
+advance(12)
+check(order.state=="Waiting" and #parcels==0,"unloaded")
+unloaded=false
+dest.blocked=true
+advance(1)
+check(order.state=="Blocked","blocked")
+setPoint(point(6))
+check(O.redirect(player,order),"reroute")
+advance(1)
+advance(2)
+check(#parcels==1 and #parcels[1].bag.items==2 and parcels[1].world==points[6],"single physical delivery")
+cart["Base.Food1"]=1
+local before=#inv.items
+order=O.place(player,cart,true)
+missing="Base.Food1"
+advance(1)
+check(order.state=="Failed" and #inv.items==before and #parcels==1,"missing mod refund")
+missing=nil
+SandboxVars={ZBay42={ExpressFee=7,ExpressHours=2,Refund=false}}
+cart["Base.Food1"]=1
+order=O.place(player,cart,true)
+check(order.fee==7 and O.cancel(player,order),"configured fee")
+advance(2)
+check(#inv.items==before-order.total,"refund disabled")
+local pc2,sq2=computer(72)
+here=sq2
+menu(pc2).on.click():perform()
+buttons[""].click()
+local shop2=buttons.UI_ZBay_Search.target
+shop2.controls[1].plus.click()
+shop2.toggle.click()
+shop2.checkout.click()
+shop2.orderPanel:prerender()
+sq2.grid=false
+local cashBefore=#inv.items
+shop2.orderPanel.action.click()
+check(#inv.items==cashBefore and shop2.amount>0,"outage before payment")
+sq2.grid=true
+shop2.orderPanel.action.click()
+check(shop2.orderPanel.order and shop2.amount==0,"checkout panel")
+shop2.orderPanel:prerender()
+shop2.orderPanel:close()
+buttons.UI_ZBay_Orders.click()
+shop2.orderPanel:prerender()
+sq2.grid=false
+tick()
+check(windows==0 and lights==0,"power loss in history")
 return "PASS"

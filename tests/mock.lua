@@ -22,7 +22,7 @@ function ISPanel:addToUIManager() windows = windows + 1 end
 function ISPanel:removeFromUIManager() windows = windows - 1 end
 function ISPanel:new(x,y,w,h)
     local p = ISBaseObject.new(self)
-    p.width,p.height = w,h
+    p.width,p.height,p.x,p.y = w,h,x,y
     return p
 end
 function getText(key) return key end
@@ -43,7 +43,7 @@ player = {getPlayerNum=getPlayerScreenLeft, getVehicle=noop, isDead=noop,
     setIsFarming=noop, getSquare=function() return here end}
 function getSpecificPlayer() return player end
 function computer(n)
-    local s = {grid=true}
+    local s = {grid=true,isFree=noop}
     function s:getX() return self.x or 0 end
     s.getY,s.getZ = getPlayerScreenLeft,getPlayerScreenLeft
     function s:canReachTo() return true end
@@ -113,3 +113,87 @@ ISPanel.drawTextCentre=noop
 ISPanel.drawTextRight=noop
 ISPanel.setStencilRect=noop
 ISPanel.clearStencilRect=noop
+function isClient() return false end
+function isServer() return false end
+Events.EveryTenMinutes=event()
+function getNumActivePlayers() return 1 end
+local time=0
+function advance(n) time=time+n Events.EveryTenMinutes.run() end
+function getGameTime()
+    return {getWorldAgeHours=function() return time end,getYear=function() return 1999 end,
+        getMonth=function() return 11 end,getDay=function() return 30 end,getTimeOfDay=function() return 23.5 end}
+end
+local oldCell=getCell
+function getCell()
+    local c=oldCell()
+    function c:getGridSquare(x,y,z)
+        if not unloaded then return points[x] end
+    end
+    return c
+end
+player.Say=noop
+function player:getModData() return self.data end
+player.data={}
+function getWorldMarkers()
+    return {addGridSquareMarker=function() return {} end,removeGridSquareMarker=noop}
+end
+function instanceItem(id)
+    if id==missing then return nil end
+    local item={id=id}
+    function item:getActualWeight() return weight or 1 end
+    function item:getFullType() return self.id end
+    function item:getWorldItem() return self.world end
+    function item:getContainer() return self.owner end
+    function item:setName(name) self.name=name end
+    function item:getInventory() return self.bag end
+    if id=="Base.Parcel_ExtraLarge" then item.bag=inventory() end
+    return item
+end
+function inventory()
+    local inv={items={}}
+    function inv:AddItem(item)
+        if type(item)=="string" then item=instanceItem(item) end
+        table.insert(self.items,item)
+        item.owner=self
+        return item
+    end
+    function inv:Remove(item)
+        if item.locked then return end
+        for i,v in ipairs(self.items) do
+            if v==item then table.remove(self.items,i) item.owner=nil return end
+        end
+    end
+    function inv:contains(item) return item.owner==self end
+    function inv:getItemCountRecurse() return #self.items end
+    function inv:getAllTypeRecurse()
+        local a={}
+        for i,v in ipairs(self.items) do a[i]=v end
+        return {size=function() return #a end,get=function(_,i) return a[i+1] end}
+    end
+    return inv
+end
+points={}
+parcels={}
+function point(x)
+    local _,s=computer(72)
+    s.x=x
+    s.outside=true
+    s.getVehicleContainer=noop
+    function s:isFree() return not self.blocked end
+    function s:AddWorldInventoryItem(box)
+        table.insert(parcels,box)
+        box.world=self
+        return box
+    end
+    points[x]=s
+    return s
+end
+function setPoint(s)
+    here=s
+    local c={}
+    function c:addOption(label,p,fn) self[label]=function() fn(p) end end
+    ZBayOrders.context(0,c,false)
+    c.UI_ZBay_Mark()
+    ZBayOrders.context(0,c,false)
+    c["UI_ZBay_ConfirmMark "..s.x..", 0, 0"]()
+end

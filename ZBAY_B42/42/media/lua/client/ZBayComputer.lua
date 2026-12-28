@@ -1,3 +1,4 @@
+require "ZBayOrders"
 require "ZBayShop"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
@@ -96,6 +97,7 @@ function Desktop:prerender()
 end
 
 local function open(session)
+    if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
     if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
     local n = session.player:getPlayerNum()
@@ -150,6 +152,10 @@ function Action:perform()
             if not s then
                 local lit = self.mode == "on" and self.initial + 4 or self.initial
                 s = {obj = obj, player = self.character, sq = sq, lit = lit, cell = getCell()}
+                s.canUse = function()
+                    return sessions[obj]==s and obj:getObjectIndex()>=0 and obj:getSquare()==sq
+                        and sprite(obj)==lit and reachable(s.player,sq) and powered(sq)
+                end
                 sessions[obj] = s
                 obj:setSpriteFromName(prefix .. lit)
                 s.light = s.cell:addLamppost(sq:getX(), sq:getY(), sq:getZ(), 0.3, 0.7, 1, 3)
@@ -164,6 +170,7 @@ end
 local function fill(index, context, objects, test)
     local player = getSpecificPlayer(index)
     if not player or player:getVehicle() then return end
+    if ZBayOrders.context(index, context, test) then return true end
     local seen = {}
     for _, target in ipairs(objects) do
         local sq = target:getSquare()
