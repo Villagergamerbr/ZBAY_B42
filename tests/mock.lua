@@ -250,3 +250,6 @@ function inventory()
     end
     return inv
 end
+
+worldEconomy={}
+ModData={getOrCreate=function() return worldEconomy end}

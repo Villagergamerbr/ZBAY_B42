@@ -21,6 +21,14 @@ function Shop:button(x,y,w,label,callback)
 end
 
 function Shop:refresh(reset)
+    self.data=C.load()
+    self.stamp=self.data.stamp
+    for id in pairs(self.cart) do
+        if not self.data.byId[id] or self.data.byId[id].blocked then
+            self.cart[id]=nil
+            self.status=tr("Reprice")
+        end
+    end
     if reset then self.page = 1 end
     local cat = self.data.categories[self.category.selected - 1]
     local sub = cat and self.data.types[cat][self.sub.selected - 1]
@@ -138,6 +146,10 @@ function Shop:initialise()
 end
 
 function Shop:prerender()
+    if self.stamp~=ZBayEconomy.stamp() then
+        self.status=tr("Reprice")
+        self:refresh(true)
+    end
     ISPanel.prerender(self)
     local w,h = self.width,self.height
     self:drawRect(1,1,w-2,44,1,0.06,0.19,0.32)

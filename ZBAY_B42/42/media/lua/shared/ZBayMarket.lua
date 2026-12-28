@@ -1,3 +1,5 @@
+require "ZBayEconomy"
+local E=ZBayEconomy
 -- Market rules shared for solo and server execution. No world items or player objects in saved state.
 ZBayMarket = {}
 local M=ZBayMarket
@@ -26,9 +28,10 @@ local function net(l,price)
     return price-math.floor(price*l.fee/100)
 end
 local function value(row)
-    local hash=0
-    for i=1,#row.item do hash=(hash*31+string.byte(row.item,i))%1000003 end
-    return math.max(1,math.floor((1+hash%99)*row.hp/row.max*row.n))
+    return math.max(1,math.floor(E.price(row.item)*row.hp/row.max*row.n))
+end
+local function instant(row)
+    return math.max(1,math.floor(value(row)*opt("Resale",40)/100))
 end
 local function eligible(item)
     -- Only plain material/tool definitions are fungible. Refuse equipment and custom state.
@@ -46,7 +49,7 @@ local function stock(p)
     local rows,groups={},{}
     for i=0,list:size()-1 do
         local v=list:get(i)
-        if eligible(v) then
+        if eligible(v) and E.sellable(v:getFullType()) then
             local id=v:getFullType()
             local key=id.."/"..v:getCondition().."/"..v:getConditionMax()
             local r=groups[key]
@@ -100,10 +103,16 @@ local function update(db)
     db.ads=db.ads or {}
     local time=clock()
     local day=math.floor(time/24)
+    local stamp=E.stamp()
     local remove,sales={},{}
     for id,l in pairs(db.ads) do
         if l.bot and (not bots() or l.day~=day) then
             remove[#remove+1]=id
+        elseif not E.sellable(l.item) then
+            l.offer=nil
+            if not l.bot then l.expired=true end
+        elseif l.bot and db.priceStamp~=stamp then
+            l.price=math.min(opt("MarketPrice",100000),math.max(1,math.floor(value(l)*0.85)))
         elseif not l.bot and not l.expired then
             if bots() and l.review and time>=l.review and l.review<l.expires then
                 local bid=math.max(1,math.floor(value(l)*(45+(l.id*13+day*7)%36)/100))
@@ -117,6 +126,7 @@ local function update(db)
     end
     for _,l in ipairs(sales) do settle(db,l,l.price) end
     for _,id in ipairs(remove) do db.ads[id]=nil end
+    db.priceStamp=stamp
     if bots() and db.day~=day then
         db.day=day
         for i=1,5 do
@@ -136,7 +146,7 @@ end
 local function parcel(l)
     local box=instanceItem("Base.Parcel_ExtraLarge")
     if not box then return end
-    box:setName("ZBAY Market #"..l.id)
+    box:setName("FleaNet #"..l.id)
     local weight=0
     for i=1,l.n do
         local item=instanceItem(l.item)
@@ -195,7 +205,8 @@ local function execute(db,p,key,u,a)
         local l={item=r.item,n=a.n,hp=r.hp,max=r.max,owner=key}
         if op=="instant" then
             if not bots() or not opt("Instant",true) then return "Disabled" end
-            l.price=math.max(1,math.floor(value(l)*0.4))
+            l.price=instant(l)
+            if a.quote~=net({fee=opt("MarketFee",5)},l.price) then return "Gone" end
         else l.price=a.price end
         if not number(l.price,opt("MarketPrice",100000)) then return "InvalidAmount" end
         local sample=instanceItem(l.item)
@@ -209,7 +220,7 @@ local function execute(db,p,key,u,a)
     local l=db.ads[a.id]
     if not l then return "Gone" end
     if op=="buy" then
-        if l.price~=a.price or l.expired or l.owner==key then return "Gone" end
+        if not E.sellable(l.item) or l.price~=a.price or l.expired or l.owner==key then return "Gone" end
         local box=parcel(l)
         if not box then return "Unavailable" end
         if isServer() then
@@ -299,7 +310,7 @@ function M.request(p,a)
     else
         local mine=a.tab=="mine"
         for _,l in pairs(db.ads) do
-            if (mine and l.owner==key) or (not mine and l.owner~=key and not l.expired) then
+            if (mine and l.owner==key) or (not mine and E.sellable(l.item) and l.owner~=key and not l.expired) then
                 rows[#rows+1]={item=l.item,id=l.id,n=l.n,price=l.price,hp=l.hp,max=l.max,
                     hours=math.max(0,math.ceil(l.expires-clock())),expired=l.expired,
                     offer=mine and l.offer or nil,fee=l.fee}
@@ -316,7 +327,7 @@ function M.request(p,a)
     return result
 end
 function M.quote(row,n,fee)
-    local price=math.max(1,math.floor(value({item=row.item,hp=row.hp,max=row.max,n=n})*0.4))
+    local price=instant({item=row.item,hp=row.hp,max=row.max,n=n})
     return net({fee=fee},price)
 end
 

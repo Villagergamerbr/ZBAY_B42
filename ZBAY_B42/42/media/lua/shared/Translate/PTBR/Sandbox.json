@@ -8,7 +8,7 @@
     "Sandbox_ZBay42_BankLimit": "Limite por depósito ou saque ($)",
     "Sandbox_ZBay42_ATMOnly": "Permitir depósitos e saques apenas no caixa eletrônico",
     "Sandbox_ZBay42_StatementSize": "Registros mantidos no extrato",
-    "Sandbox_ZBay42_MarketEnabled": "Ativar mercado de segunda mão",
+    "Sandbox_ZBay42_MarketEnabled": "Ativar FleaNet",
     "Sandbox_ZBay42_Bots": "Ativar compradores e ofertas simuladas",
     "Sandbox_ZBay42_MPBots": "[MP] Permitir simulação no servidor",
     "Sandbox_ZBay42_Instant": "Venda imediata para comprador simulado",
@@ -28,5 +28,10 @@
     "Sandbox_ZBay42_JackpotMin": "Aposta mínima ($)",
     "Sandbox_ZBay42_JackpotMax": "Aposta máxima ($)",
     "Sandbox_ZBay42_JackpotChance": "Duelo - chance de vitória (%)",
-    "Sandbox_ZBay42_JackpotVolume": "Volume dos efeitos do Jackpot (%)"
+    "Sandbox_ZBay42_JackpotVolume": "Volume dos efeitos do Jackpot (%)",
+    "Sandbox_ZBay42_ItemMin": "Preço mínimo por item ($)",
+    "Sandbox_ZBay42_ItemMax": "Preço máximo por item ($)",
+    "Sandbox_ZBay42_Variation": "Variação diária de preços (±%, 0 desativa)",
+    "Sandbox_ZBay42_Resale": "FleaNet - Venda imediata (% antes da comissão)",
+    "Sandbox_ZBay42_EconomyEditor": "Editor de economia (solo e administradores)"
 }

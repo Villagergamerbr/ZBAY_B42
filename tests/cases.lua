@@ -307,7 +307,7 @@ local view=request({op="view",tab="sell"})
 local key=view.rows[1].key
 check(view.rows[1].n==6,"stock groups")
 local start=a.balance
-local sold=request({op="instant",tab="sell",seq=view.seq,n=2,key=key})
+local sold=request({op="instant",quote=ZBayMarket.quote(view.rows[1],2,view.fee),tab="sell",seq=view.seq,n=2,key=key})
 check(sold.msg=="Sold" and a.balance>start and sold.rows[1].n==4,"instant credit")
 local posted=request({op="list",seq=sold.seq,n=1,price=99999,key=key,tab="mine"})
 check(posted.msg=="Listed","publish")

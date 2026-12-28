@@ -22,7 +22,7 @@ Copie a pasta interna `ZBAY_B42` para `%UserProfile%\Zomboid\mods`. Confira se e
 5. Compare **Conferir saldo** antes e depois de colocar notas soltas de dinheiro no inventário ou mochila. Cada Base.Money vale $1. Cada Base.MoneyBundle vale $100. A conta aparece separadamente. Confira se a consulta preserva o dinheiro.
 6. Repita com outro mod de itens ativo e procure um produto pelo ID completo. Verifique se a queda de energia também fecha a loja com um filtro aberto.
 
-O catálogo usa os itens carregados na partida e ignora duplicatas, itens ocultos, obsoletos, o módulo ZBY e dinheiro avulso ou em maço. O preço provisório de $1 a $99 é calculado pelo identificador. A configuração de preços do Sandbox será tratada em #24.
+O catálogo usa os itens carregados na partida e ignora duplicatas, itens ocultos, obsoletos, o módulo ZBY e dinheiro avulso ou em maço. Os preços seguem as regras em **Economia e Sandbox** abaixo.
 
 ## Pedidos e entregas em modo solo
 
@@ -55,9 +55,9 @@ O aplicativo do computador e o caixa eletrônico acessam a mesma conta por perso
 6. Saia e recarregue o save. Confira o saldo, o extrato e a validade do cartão. Outro personagem deve ter conta independente.
 7. Para avaliar travamentos, repita o depósito com 200, 1.000 e 10.000 notas, inclusive em bolsas. Compare com maços. A suíte verifica valores e operações agrupadas em inventários simulados. Desempenho e persistência em disco exigem validação em jogo.
 
-## Mercado de segunda mão
+## FleaNet — mercado de segunda mão
 
-Abra **Mercado** na área de trabalho. Use **+** para selecionar uma linha e clique duas vezes no botão da operação para confirmar. Use **Atualizar** para consultar mudanças. O preço informado vale pelo lote inteiro. Cada lote admite até 100 unidades e 20 kg.
+Abra **FleaNet** na área de trabalho. Use **+** para selecionar uma linha e clique duas vezes no botão da operação para confirmar. Use **Atualizar** para consultar mudanças. O preço informado vale pelo lote inteiro. Cada lote admite até 100 unidades e 20 kg.
 
 - **Vender** lista materiais e ferramentas simples na raiz do inventário. Exemplos para testar são pregos, corda e serra. Retire-os das bolsas e desequipe-os. Itens favoritos, personalizados ou com estado especial são filtrados. Os lotes guardam tipo, quantidade e condição. Não use itens únicos ou de mods com atributos extras nesta versão.
 - **Meus anúncios** permite alterar o preço, aceitar proposta simulada e retirar um lote, inclusive após vencer. Os itens saem do inventário ao anunciar. A retirada e a compra entregam uma caixa diretamente no inventário, sem usar o endereço da loja.
@@ -79,7 +79,7 @@ O mercado em rede é experimental. Os comandos foram simulados em Kahlua. Ainda 
 3. Reconecte o vendedor. Com a comissão padrão, espere $76 em créditos. Saque e reconecte. Confira que o crédito não reaparece. Reinicie o servidor com outro anúncio ativo e verifique a persistência.
 4. Com dois compradores, tente adquirir simultaneamente o mesmo anúncio. Somente um deve pagar e receber. Teste também retirar anúncio alheio, mudar o preço antes da confirmação, afastar-se do computador e cortar a energia.
 
-## Motors — concessionária
+## Muldraugh Motors — concessionária
 
 O aplicativo lista modelos com motor, ao menos quatro rodas e um assento, incluindo veículos elegíveis de mods. Carcaças e reboques são filtrados. A prévia usa a cena 3D da B42. A capacidade nominal do porta-malas é uma referência para modelos conhecidos da B42.23. O símbolo `--` indica capacidade não mapeada. A capacidade efetiva varia com as peças e a condição.
 
@@ -93,18 +93,18 @@ Os três preços-base e a porcentagem do preço de usado (60%) são configuráve
 
 ### Teste em partida solo
 
-1. Em um save de teste, escolha uma área externa plana e livre no térreo, perto do computador. Fique no centro e clique com o botão direito em **Motors - Marcar vaga onde estou**. A vaga é independente do endereço de encomendas.
-2. Abra o computador e entre em **Motors**. Alterne os modelos com as setas, confira a prévia, o tamanho da vaga e os valores de novo e usado. A vaga deve estar carregada e livre de obstáculos, personagens e outros veículos. O carro é criado voltado para leste.
+1. Em um save de teste, escolha uma área externa plana e livre no térreo, perto do computador. Fique no centro e clique com o botão direito em **Muldraugh Motors - Marcar vaga onde estou**. A vaga é independente do endereço de encomendas.
+2. Abra o computador e entre em **Muldraugh Motors**. Alterne os modelos com as setas, confira a prévia, o tamanho da vaga e os valores de novo e usado. A vaga deve estar carregada e livre de obstáculos, personagens e outros veículos. O carro é criado voltado para leste.
 3. Escolha dinheiro ou cartão. Confira o total e as coordenadas. Clique em **Comprar** e depois novamente para confirmar. A entrega consome a marcação. Verifique a chave no inventário, teste portas e ignição, inspecione peças e combustível e confira o débito. Reabra o save e confira o carro e a chave.
 4. Repita com saldo insuficiente, sem cartão e com uma vaga obstruída depois da marcação. Confira que nenhum veículo ou débito foi criado. Teste um modelo de outro mod separadamente.
 
 ### [MP] Teste posterior
 
-Use um servidor de teste com dois jogadores. O pagamento usa o crédito do mercado, que pode ser abastecido na aba Mercado. Marque a mesma vaga com ambos, saia da área e tente comprar ao mesmo tempo. Confira apenas uma cobrança, um veículo visível para ambos e uma chave no inventário do comprador. Reinicie o servidor e valide novamente. A replicação de veículos e chaves ainda exige este teste real.
+Use um servidor de teste com dois jogadores. O pagamento usa o crédito do mercado, que pode ser abastecido na aba FleaNet. Marque a mesma vaga com ambos, saia da área e tente comprar ao mesmo tempo. Confira apenas uma cobrança, um veículo visível para ambos e uma chave no inventário do comprador. Reinicie o servidor e valide novamente. A replicação de veículos e chaves ainda exige este teste real.
 
 ## Spiffo's Jackpot
 
-Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No solo, leve o cartão ativo e mantenha saldo na conta Knox Bank. Em rede, o servidor usa o crédito do Mercado. Os valores da aposta e dos prêmios aparecem no extrato solo. A aba Histórico mostra o resultado líquido das últimas 30 rodadas.
+Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No solo, leve o cartão ativo e mantenha saldo na conta Knox Bank. Em rede, o servidor usa o crédito do FleaNet. Os valores da aposta e dos prêmios aparecem no extrato solo. A aba Histórico mostra o resultado líquido das últimas 30 rodadas.
 
 | Jogo | Regras e retorno bruto |
 |---|---|
@@ -126,8 +126,42 @@ Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No
 2. Confira as animações dos três rolos, a seleção da roleta e o som local. Teste o Duelo com chance de 0% e 100% em mundos de teste.
 3. Inicie uma mão de blackjack que peça uma decisão. Feche o aplicativo, desligue o computador e recarregue a partida. A mesma mão deve voltar sem novo débito. Peça carta ou pare. Confira o resultado uma única vez.
 4. Se o blackjack ou o aplicativo for desativado com uma mão aberta, o próximo acesso à conta ou ao crédito deve devolver a aposta uma única vez.
-5. [MP] Em servidor de teste, deposite pelo Mercado. Confira se a configuração do servidor prevalece, se a carta oculta permanece escondida e se a mão continua após reconectar. Verifique saldo e histórico em duas contas diferentes.
+5. [MP] Em servidor de teste, deposite pelo FleaNet. Confira se a configuração do servidor prevalece, se a carta oculta permanece escondida e se a mão continua após reconectar. Verifique saldo e histórico em duas contas diferentes.
 
 ## Testes da lógica
 
 Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS, MOTORS SOLO PASS, JACKPOT SOLO PASS, MP SIMULATION PASS, MOTORS MP SIMULATION PASS e JACKPOT MP SIMULATION PASS. A criação e a física dos veículos, as chaves e a rede são simuladas.
+
+## Economia e Sandbox
+
+Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100. Se o mínimo exceder o máximo, vale o mínimo. A loja usa preços por categoria interna, com alguns valores individuais, como $3 para abacate e $18 para martelo. Categorias desconhecidas partem de $12. Esses valores iniciais ainda precisam de balanceamento em jogo.
+
+- **Variação diária** aceita de 0 a 90%. Começa desativada. Com 20%, cada preço automático varia até 20% para cima ou para baixo a partir do valor base, com arredondamento para dólares inteiros. A data e o identificador determinam o resultado. Reabrir o jogo no mesmo dia preserva a cotação. O preço pode se repetir após a meia-noite.
+- **Venda imediata** paga 40% por padrão, considerando condição e quantidade antes da comissão. O valor bruto mínimo é $1 por lote. Os anúncios dos jogadores mantêm preços próprios.
+- **Editor de economia** começa desligado. Ative para exibir **Economia** na área de trabalho. Busque pelo identificador ou nome, alterne itens e veículos e salve. O preço 0 volta ao cálculo automático e mantém os bloqueios escolhidos. **Restaurar padrão** remove a regra inteira. Preços manuais de itens respeitam os limites e ficam fora da oscilação. O desconto dos usados incide sobre o preço do veículo novo.
+- O bloqueio da loja é independente do FleaNet. Liberar um item no FleaNet preserva os requisitos de segurança do inventário. Bloquear encerra anúncios ativos na próxima atualização do mercado. Retire o lote em **Meus anúncios**. Pedidos pagos continuam com o total registrado.
+- As regras ficam no ModData global do mundo em `ZBayEconomy42`, versão 1. Desabilitar o editor mantém os ajustes salvos. O mod não importa arquivos Lua do ZBAY antigo.
+- [MP] Só administradores com o editor habilitado podem salvar. O servidor valida o computador, o identificador e a revisão, envia a lista ao abrir o computador e distribui as alterações. As compras da loja principal e o Knox Bank continuam em modo solo.
+
+### Teste manual de economia
+
+1. Crie um mundo de teste com editor ligado, variação de 20%, mínimo $2 e máximo $100. Busque Base.Avocado, salve $17 e confira na loja. Teste também um valor acima de $100.
+2. Deixe uma compra em confirmação até passar da meia-noite. Ao pagar, confira o retorno ao carrinho sem débito. Revise um item automático e o preço manual.
+3. Bloqueie um item na loja e outro no FleaNet. Teste a retirada de um lote anterior. Em Muldraugh Motors, ajuste um carro para $3000 e confira $1800 usado com o percentual padrão. Bloqueie o modelo e teste as setas.
+4. Salve, saia e recarregue. Confira após atualizar o mod e em um segundo mundo sem regras. Volte ao primeiro mundo e restaure os padrões.
+5. [MP] Em servidor de teste, use um administrador e um jogador comum. Confira a visibilidade do editor, alteração com ambos conectados, reconexão e reinício. Com dois administradores, salve revisões conflitantes e confira se a segunda é recusada.
+
+### Correspondência das 23 opções originais
+
+| Opções antigas | Adaptação na B42 |
+| --- | --- |
+| minZbayItemMoney, maxZbayItemMoney | ItemMin e ItemMax |
+| changeSell, SellItem | Variation e Resale, com padrão de revenda da versão B42 |
+| editSell, customItems, EditItemTool | Economia, regras por item e bloqueios separados |
+| customCars, EditCarTool | Mesmo editor, seção de veículos |
+| DeliveryDay, DeliveryHour | NormalHours e ExpressHours medem tempo desde a compra |
+| quickDelivery, Refund | ExpressFee e Refund |
+| ShowGamble, GambleSetVolume | JackpotEnabled e JackpotVolume |
+| customRandSellItems | Simulação parcial via Bots e MPBots, estoque limitado tratado separadamente |
+| zombieDropMoney, minZombieMoney, maxZombieMoney, ChangeStone | Pendentes na etapa de loot |
+| ShowBenz, setVolume, FixTool | Sem equivalente direto nesta etapa |

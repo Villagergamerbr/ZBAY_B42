@@ -86,3 +86,18 @@ option ZBay42.JackpotChance
 
 option ZBay42.JackpotVolume
 {type = integer, min = 0, max = 100, default = 30, page = ZBay42, translation = ZBay42_JackpotVolume,}
+
+option ZBay42.ItemMin
+{type = integer, min = 1, max = 1000000, default = 1, page = ZBay42, translation = ZBay42_ItemMin,}
+
+option ZBay42.ItemMax
+{type = integer, min = 1, max = 1000000, default = 100, page = ZBay42, translation = ZBay42_ItemMax,}
+
+option ZBay42.Variation
+{type = integer, min = 0, max = 90, default = 0, page = ZBay42, translation = ZBay42_Variation,}
+
+option ZBay42.Resale
+{type = integer, min = 1, max = 100, default = 40, page = ZBay42, translation = ZBay42_Resale,}
+
+option ZBay42.EconomyEditor
+{type = boolean, default = false, page = ZBay42, translation = ZBay42_EconomyEditor,}

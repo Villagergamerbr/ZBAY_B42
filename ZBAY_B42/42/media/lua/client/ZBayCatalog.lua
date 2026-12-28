@@ -1,16 +1,11 @@
+require "ZBayEconomy"
 require "ZBayBank"
 -- The catalog contains script definitions only. Never spawn inventory items to browse.
 ZBayCatalog = {}
 local Catalog = ZBayCatalog
 local cache
 
-local function price(id)
-    -- Stable within and across sessions. Original default ZombRand(1, 100).
-    local n = 0
-    for i = 1, #id do n = (n * 31 + string.byte(id, i)) % 1000003 end
-    return 1 + n % 99
-end
-
+local E=ZBayEconomy
 local function label(key, fallback)
     return getTextOrNull(key) or fallback
 end
@@ -49,21 +44,31 @@ local function sortedKeys(map)
 end
 
 function Catalog.load()
-    if cache then return cache end
-    local data = {items = {}, byId = {}, types = {}}
+    local stamp=E.stamp()
+    local db=E.data()
+    if cache then
+        if cache.stamp~=stamp then
+            for _,row in ipairs(cache.items) do
+                row.price=E.price(row.id,row.category,db)
+                row.blocked=db.items[row.id] and db.items[row.id].blocked
+            end
+            cache.stamp=stamp
+        end
+        return cache
+    end
+    local data = {stamp=stamp, items = {}, byId = {}, types = {}}
     local source = getAllItems()
     for i = 0, source:size() - 1 do
         local item = source:get(i)
         local id = item:getFullName()
-        if id and id ~= "" and not data.byId[id] and not item:getObsolete()
-            and not item:isHidden() and item:getModuleName() ~= "ZBY"
-            and id ~= "Base.Money" and id ~= "Base.MoneyBundle" then
+        if not data.byId[id] and E.validItem(item,id) then
             local name = item:getDisplayName() or id
             local cat = item:getDisplayCategory()
             cat = cat and label("IGUI_ItemCat_" .. cat, cat) or getText("UI_ZBay_Other")
             local kind = item:getItemType()
             local sub = kind and label(kind:getTranslationName(), kind:toString()) or getText("UI_ZBay_Other")
-            local row = {id=id, name=name, cat=cat, sub=sub, script=item, price=price(id),
+            local row = {id=id, name=name, cat=cat, sub=sub, script=item, category=item:getDisplayCategory(),
+                price=E.price(id,item:getDisplayCategory(),db),blocked=db.items[id] and db.items[id].blocked,
                 search=string.lower(name .. " " .. id)}
             data.types[cat] = data.types[cat] or {}
             data.types[cat][sub] = true
@@ -82,7 +87,7 @@ function Catalog.filter(data, cat, sub, query, cart)
     local rows = {}
     local needle = string.lower(query or "")
     for _, row in ipairs(data.items) do
-        if (not cart or cart[row.id]) and (not cat or row.cat == cat)
+        if not row.blocked and (not cart or cart[row.id]) and (not cat or row.cat == cat)
             and (not sub or row.sub == sub)
             and (needle == "" or string.find(row.search, needle, 1, true)) then
             table.insert(rows, row)
@@ -92,7 +97,7 @@ function Catalog.filter(data, cat, sub, query, cart)
 end
 
 function Catalog.change(data, cart, id, delta)
-    if not data.byId[id] or (delta ~= 1 and delta ~= -1) then return false end
+    if not data.byId[id] or data.byId[id].blocked or (delta ~= 1 and delta ~= -1) then return false end
     local n = (cart[id] or 0) + delta
     if n < 0 or n > 999 then return false end
     cart[id] = n > 0 and n or nil
@@ -103,7 +108,7 @@ function Catalog.total(data, cart)
     local qty, amount = 0, 0
     for id, n in pairs(cart) do
         local row = data.byId[id]
-        if not row or type(n) ~= "number" or n < 1 or n > 999 or n ~= math.floor(n) then return nil end
+        if not row or row.blocked or type(n) ~= "number" or n < 1 or n > 999 or n ~= math.floor(n) then return nil end
         qty = qty + n
         amount = amount + n * row.price
     end

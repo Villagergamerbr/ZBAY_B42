@@ -57,7 +57,7 @@ function ISUI3DScene:new()
     end
     return s
 end
-buttons.Motors.click()
+buttons["Muldraugh Motors"].click()
 local panel=buttons.UI_ZBay_BuyCar.target
 panel:prerender()
 local scene=panel.preview

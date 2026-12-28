@@ -1,3 +1,4 @@
+require "ZBayEconomyPanel"
 require "SpiffosJackpotPanel"
 require "ZBayMotorsPanel"
 require "ZBayMarketPanel"
@@ -41,6 +42,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.economy then session.economy:close() end
     if session.jackpot then session.jackpot:close() end
     if session.motors then session.motors:close() end
     if session.market then session.market:close() end
@@ -82,6 +84,13 @@ function Desktop:initialise()
         b:initialise()
         self:addChild(b)
     end
+    if ZBayEconomy.canEdit(self.session.player) then
+        local edit=ISButton:new(self.width-155,5,145,28,getText("UI_ZBay_Economy"),self,function(panel)
+            ZBayEconomyPanel.open(panel.session)
+        end)
+        edit:initialise()
+        self:addChild(edit)
+    end
     local step=math.floor((self.width-16)/(SpiffosJackpot.enabled() and 5 or 4))
     self.iconX=12+(step-8)/2
     local app = ISButton:new(12, self.height/2-70, step-8, 108, "", self, function(panel)
@@ -104,7 +113,7 @@ function Desktop:initialise()
     market:initialise()
     market.backgroundColor={r=0.11,g=0.25,b=0.20,a=1}
     self:addChild(market)
-    local motors=ISButton:new(12+3*step,self.height/2-70,step-8,108,"Motors",self,function(panel)
+    local motors=ISButton:new(12+3*step,self.height/2-70,step-8,108,"Muldraugh Motors",self,function(panel)
         ZBayMotorsPanel.open(panel.session)
     end)
     motors:initialise()
@@ -140,6 +149,8 @@ function Desktop:prerender()
 end
 
 local function open(session)
+    if session.economy then session.economy:bringToTop() return end
+    if isClient() then ZBayEconomyPanel.sync(session) end
     if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
     if session.jackpot then session.jackpot:bringToTop() return end
     if session.motors then session.motors:bringToTop() return end

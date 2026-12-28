@@ -61,6 +61,12 @@ function Panel:submit()
     local p=self.player
     if self.checkout then
         self.cash=ZBayBank.cash(p)
+        if self.stamp~=ZBayEconomy.stamp() then
+            self:close()
+            self.shop:refresh(true)
+            self.shop.status=tr("Reprice")
+            return
+        end
         local order,err=O.place(p,self.shop.cart,self.fast,self.card)
         if not order then self.note=tr(err) return end
         self.checkout=false
@@ -156,6 +162,7 @@ function Panel.open(shop,checkout)
     p.cash=ZBayBank.cash(p.player)
     p.book=O.book(p.player)
     p.checkout=checkout
+    p.stamp=shop.stamp
     p.fast=false
     p:initialise()
     p:addToUIManager()

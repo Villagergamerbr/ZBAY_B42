@@ -103,9 +103,23 @@ function P:button(x,y,w,label,fn)
     self:addChild(b)
     return b
 end
+function P:catalog()
+    local db=ZBayEconomy.data()
+    self.revision=db.revision
+    self.rows={}
+    for _,r in ipairs(D.catalog().rows) do
+        if not db.cars[r.id] or not db.cars[r.id].blocked then table.insert(self.rows,r) end
+    end
+end
 function P:select(i)
     local count=#self.rows
-    if count==0 then return end
+    if count==0 then
+        self.row=nil
+        self.confirm=false
+        self.buy:setEnable(false)
+        if self.preview then self.preview:setVisible(false) end
+        return
+    end
     -- Kahlua keeps the negative remainder when stepping back from index 1.
     if i<1 then i=count
     elseif i>count then i=1 end
@@ -125,7 +139,7 @@ function P:send(op)
     local s=self.session.sq
     local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ()}
     if op=="buy" then
-        if not self.row or not self.data.spot then return end
+        if self.revision~=ZBayEconomy.data().revision or not self.row or not self.data.spot then return end
         if not self.confirm then
             self.confirm=true
             self.note=tr("CarConfirm").." $"..D.price(self.row,self.used).."  /  "..coords(self.data.spot)
@@ -150,7 +164,7 @@ function P:initialise()
     self.data={}
     self.used=false
     self.card=false
-    self.rows=D.catalog().rows
+    self:catalog()
     self:button(w-136,8,120,tr("Back"),P.close)
     self:button(14,60,44,"<",function(p) if not p.pending then p:select(p.index-1) end end)
     self:button(w-58,60,44,">",function(p) if not p.pending then p:select(p.index+1) end end)
@@ -187,13 +201,18 @@ function P:initialise()
     self:select(1)
 end
 function P:prerender()
+    if self.revision~=ZBayEconomy.data().revision then
+        self:catalog()
+        self:select(1)
+        self.buy:setEnable(self.row~=nil and self.data.spot~=nil)
+    end
     ISPanel.prerender(self)
     local w,r=self.width,self.row
     local function line(x,y,str,bright)
         self:drawText(str,x,y,bright and 0.57 or 0.9,1,0.92,1,bright and UIFont.Medium or UIFont.Small)
     end
     self:drawRect(1,1,w-2,46,1,0.06,0.19,0.32)
-    line(16,11,"ZBAY   /   Motors",true)
+    line(16,11,"ZBAY   /   Muldraugh Motors",true)
     if not r then line(20,115,tr("None")) return end
     self:drawTextCentre(self.index.." / "..#self.rows.."     "..(getTextOrNull("IGUI_VehicleName"..r.name) or r.name),w/2,65,1,1,1,1,UIFont.Medium)
     local x=w-318

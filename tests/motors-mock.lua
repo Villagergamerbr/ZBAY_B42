@@ -8,7 +8,10 @@ function getScriptManager()
             getExtents=function() return {x=function() return 1.8 end,z=function() return 4.7 end} end}
     end
     local a={script("CarNormal"),script("CarNormalBurnt"),script("Trailer")}
-    return {getAllVehicleScripts=function()
+    return {getItem=function(self,id)
+        if id=="Base.Food1" then return ZBayCatalog.load().byId[id].script end
+        return {getDisplayCategory=function() return "Material" end}
+    end,getAllVehicleScripts=function()
         return {size=function() return #a end,get=function(_,i) return a[i+1] end}
     end}
 end

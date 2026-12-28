@@ -75,6 +75,10 @@ function P:send(op,tab,page)
             a.id=r.id
             a.n=numeric(self.qty)
             a.price=numeric(self.price)
+            if op=="instant" and a.n and a.n>=1 and a.n<=math.min(r.n,100) then
+                a.quote=ZBayMarket.quote(r,a.n,self.data.fee)
+                a.price=a.quote
+            end
             if op=="buy" then a.price=r.price elseif op=="accept" then a.price=r.offer end
         end
         local signature=op.."/"..tostring(a.n).."/"..tostring(a.price)

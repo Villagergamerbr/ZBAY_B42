@@ -1,3 +1,4 @@
+require "ZBayEconomy"
 require "ZBayMarket"
 ZBayMotors={}
 local D=ZBayMotors
@@ -52,6 +53,8 @@ function D.price(r,used)
     local base=option("CarStandard",2500)
     if r.kind==2 then base=option("CarHeavy",4000)
     elseif r.kind==3 then base=option("CarSport",5500) end
+    local rule=ZBayEconomy.data().cars[r.id]
+    if rule and rule.price>0 then base=rule.price end
     return math.max(1,math.floor(base*(used and option("CarDiscountPrice",60) or 100)/100))
 end
 
@@ -102,7 +105,8 @@ local function configure(car,used)
 end
 local function purchase(p,a,b,wallet)
     local r=D.catalog().byId[a.id]
-    if not r or type(a.used)~="boolean" then return "Unavailable" end
+    local rule=ZBayEconomy.data().cars[a.id]
+    if not r or (rule and rule.blocked) or type(a.used)~="boolean" then return "Unavailable" end
     local price=D.price(r,a.used)
     if a.price~=price then return "CarQuote" end
     local s,reason=location(b.spot,r)
