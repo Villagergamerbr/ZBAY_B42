@@ -126,7 +126,11 @@ function Shop:initialise()
     end)
     self.verify = self:button(w-180,h-98,168,tr("Check"),function(p)
         local ok,cash = C.checkFunds(p.data,p.cart,p.session.player)
-        if cash then p.status = tr("Cash") .. " $" .. cash .. "   /   " .. tr(ok and "Enough" or "Short") end
+        if cash then
+            local a=ZBayBank.account(p.session.player)
+            p.status=tr("Cash").." $"..cash.." / "..tr(ok and "Enough" or "Short")
+            if a then p.status=p.status.."   |   "..tr("Balance").." $"..a.balance end
+        end
     end)
     self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end)
     self.checkout=self:button(w-180,h-57,168,tr("ReviewOrder"),function(p) ZBayOrderPanel.open(p,true) end)

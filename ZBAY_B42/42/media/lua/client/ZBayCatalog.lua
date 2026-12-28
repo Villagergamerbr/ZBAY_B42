@@ -1,3 +1,4 @@
+require "ZBayBank"
 -- The catalog contains script definitions only. Never spawn inventory items to browse.
 ZBayCatalog = {}
 local Catalog = ZBayCatalog
@@ -112,7 +113,7 @@ end
 function Catalog.checkFunds(data, cart, player)
     local qty, amount = Catalog.total(data, cart)
     if not qty or qty == 0 then return nil end
-    local cash = player:getInventory():getItemCountRecurse("Base.Money")
+    local cash = ZBayBank.cash(player)
     return cash >= amount, cash, amount
 end
 

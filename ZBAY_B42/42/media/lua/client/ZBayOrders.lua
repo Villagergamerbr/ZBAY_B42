@@ -1,3 +1,4 @@
+require "ZBayBank"
 -- Single-player orders. Only primitives and Lua tables go into player ModData.
 require "ZBayCatalog"
 ZBayOrders = {}
@@ -112,27 +113,7 @@ local function pack(order)
     return box
 end
 
-local function debit(p,total)
-    local inv = p:getInventory()
-    if inv:getItemCountRecurse("Base.Money") < total then return false end
-    local notes = inv:getAllTypeRecurse("Base.Money")
-    if notes:size()<total then return false end
-    local taken = {}
-    for i=0,total-1 do
-        local note = notes:get(i)
-        local owner = note:getContainer()
-        local bill = owner and note:getFullType()=="Base.Money"
-        if bill then owner:Remove(note) end
-        if not bill or owner:contains(note) then
-            for _,v in ipairs(taken) do v.owner:AddItem(v.note) end
-            return false
-        end
-        taken[#taken+1]={owner=owner,note=note}
-    end
-    return true
-end
-
-function O.place(p,cart,fast)
+function O.place(p,cart,fast,card)
     if not O.localGame() then return nil,"Solo" end
     local book = O.book(p)
     local a = book.address
@@ -142,14 +123,19 @@ function O.place(p,cart,fast)
     local qty,subtotal = ZBayCatalog.total(ZBayCatalog.load(),cart)
     if not qty or qty==0 then return nil,"Empty" end
     local hours,fee = O.terms(fast)
-    local o = {id=#book.list+1, items={},qty=qty,total=subtotal+fee,fee=fee,fast=fast,
+    local o = {id=#book.list+1, items={},qty=qty,total=subtotal+fee,fee=fee,fast=fast,card=card==true,
         address={x=a.x,y=a.y,z=a.z},due=now()+hours,dispatch=now()+hours/2,
         eta=dateAfter(hours),state="Preparing",refund=setting("Refund",true)}
     for id,n in pairs(cart) do o.items[id]=n end
-    if p:getInventory():getItemCountRecurse("Base.Money")<o.total then return nil,"Short" end
+    if o.card and not ZBayBank.hasCard(p) then return nil,"NeedCard" end
+    local available=o.card and ZBayBank.account(p).balance or ZBayBank.cash(p)
+    if available<o.total then return nil,"Short" end
     local ok,box,reason = pcall(pack,o)
     if not ok or not box then return nil,reason or "Unavailable" end
-    if not debit(p,o.total) then return nil,"Short" end
+    local paid,err
+    if o.card then paid,err=ZBayBank.pay(p,o.total,o.id)
+    else paid,err=ZBayBank.take(p,o.total) end
+    if not paid then return nil,err end
     book.list[o.id] = o
     for id in pairs(o.items) do cart[id]=nil end
     return o
@@ -202,13 +188,7 @@ function O.process(p)
         if o.state=="Preparing" or o.state=="Transit" or o.state=="Waiting" or o.state=="Blocked" then
             if now()>=o.due then deliver(p,o) end
         end
-        if o.owed and o.owed>0 then
-            local inv=p:getInventory()
-            for i=1,o.owed do
-                if not inv:AddItem("Base.Money") then break end
-                o.owed=o.owed-1
-            end
-        end
+        if o.owed and o.owed>0 then ZBayBank.refund(p,o) end
     end
 end
 

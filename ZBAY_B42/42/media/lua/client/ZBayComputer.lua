@@ -1,3 +1,4 @@
+require "ZBayBankPanel"
 require "ZBayOrders"
 require "ZBayShop"
 require "ISUI/ISPanel"
@@ -17,6 +18,12 @@ local function sprite(obj)
     return s and sprites[s:getName()]
 end
 
+local function atmSprite(obj)
+    local s=obj and obj:getSprite()
+    local name=s and s:getName()
+    if name and string.find(name,"^location_business_bank_01_6[4-7]$") then return name end
+end
+
 local function powered(sq)
     return sq:haveElectricity() or (sq:hasGridPower() and not sq:isOutside())
 end
@@ -31,6 +38,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.bank then session.bank:close() end
     if session.shop then session.shop:close() end
     if session.window then
         session.window:setVisible(false)
@@ -54,7 +62,7 @@ end
 
 local function queue(player, obj, mode)
     local sq = obj:getSquare()
-    if not sq or not sprite(obj) or player:getVehicle() then return end
+    if not sq or not (sprite(obj) or atmSprite(obj)) or player:getVehicle() then return end
     if reachable(player, sq) or luautils.walkAdj(player, sq) then
         ISTimedActionQueue.add(Action:new(player, obj, mode))
     end
@@ -68,13 +76,20 @@ function Desktop:initialise()
         b:initialise()
         self:addChild(b)
     end
-    local app = ISButton:new(self.width/2-86, self.height/2-70, 172, 108, "", self, function(panel)
+    local app = ISButton:new(self.width/2-186, self.height/2-70, 172, 108, "", self, function(panel)
         ZBayShop.open(panel.session)
     end)
     app:initialise()
     app.backgroundColor = {r=0,g=0,b=0,a=0}
     app.backgroundColorMouseOver = {r=0.7,g=1,b=1,a=0.14}
     self:addChild(app)
+    local bank=ISButton:new(self.width/2+14,self.height/2-70,172,108,"Knox Bank",self,function(panel)
+        local s=panel.session
+        ZBayBankPanel.open(s.player,s.canUse,s)
+    end)
+    bank:initialise()
+    bank.backgroundColor={r=0.06,g=0.19,b=0.32,a=1}
+    self:addChild(bank)
     button(12, "UI_ZBay_Close", function(panel) hide(panel.session) end)
     button(self.width / 2 + 6, "UI_ZBay_Off", function(panel)
         local s = panel.session
@@ -88,7 +103,7 @@ function Desktop:prerender()
     self:drawRect(3, 3, w - 6, 36, 1, 0.06, 0.15, 0.32)
     self:drawText("ZBAY  /  " .. getText("UI_ZBay_Desktop"), 14, 9, 1, 1, 1, 1, UIFont.Medium)
     self:drawRect(4, 42, w - 8, h - 100, 1, 0.02, 0.35, 0.35)
-    local x, y = w / 2, (h - 16) / 2
+    local x, y = w / 2-100, (h - 16) / 2
     self:drawRect(x - 38, y - 54, 76, 52, 1, 0.83, 0.83, 0.76)
     self:drawRect(x - 32, y - 49, 64, 38, 1, 0.05, 0.12, 0.15)
     self:drawTextCentre("ZBAY", x, y - 42, 0.5, 1, 0.78, 1, UIFont.Medium)
@@ -98,6 +113,7 @@ end
 
 local function open(session)
     if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
+    if session.bank then session.bank:bringToTop() return end
     if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
     local n = session.player:getPlayerNum()
@@ -115,12 +131,17 @@ end
 function Action:new(player, obj, mode)
     local o = ISBaseTimedAction.new(self, player)
     o.obj, o.sq, o.mode = obj, obj:getSquare(), mode
-    o.initial = sprite(obj)
+    o.initial = sprite(obj) or atmSprite(obj)
     o.maxTime = mode == "on" and 75 or 20
     return o
 end
 
 function Action:isValid()
+    if self.mode=="atm" then
+        return self.initial and self.obj:getObjectIndex()>=0 and self.obj:getSquare()==self.sq
+            and atmSprite(self.obj)==self.initial and reachable(self.character,self.sq)
+            and powered(self.sq) and ZBayOrders.localGame()
+    end
     local s = sessions[self.obj]
     return self.initial ~= nil and self.obj:getObjectIndex() >= 0
         and self.obj:getSquare() == self.sq and sprite(self.obj) == self.initial
@@ -145,7 +166,9 @@ function Action:perform()
     if self:isValid() then
         local obj, sq = self.obj, self.sq
         local s = sessions[obj]
-        if self.mode == "off" then
+        if self.mode=="atm" then
+            ZBayBankPanel.open(self.character,function() return self:isValid() end)
+        elseif self.mode == "off" then
             shutdown(s or {obj = obj, lit = self.initial})
             getSoundManager():playUISound("TelevisionOff")
         else
@@ -179,6 +202,16 @@ local function fill(index, context, objects, test)
             local list = sq:getObjects()
             for i = 0, list:size() - 1 do
                 local obj = list:get(i)
+                if atmSprite(obj) and ZBayOrders.localGame() then
+                    if test then return ISWorldObjectContextMenu.setTest() end
+                    local option=context:addOption(getText("UI_ZBay_UseATM"),player,queue,obj,"atm")
+                    if not powered(sq) then
+                        option.notAvailable=true
+                        option.toolTip=ISWorldObjectContextMenu.addToolTip()
+                        option.toolTip.description=getText("UI_ZBay_NoPower")
+                    end
+                    return
+                end
                 local id = sprite(obj)
                 if id and (not sessions[obj] or sessions[obj].player == player) then
                     if test then return ISWorldObjectContextMenu.setTest() end
@@ -199,6 +232,7 @@ local function fill(index, context, objects, test)
 end
 
 local function tick()
+    ZBayBankPanel.tick()
     for obj, s in pairs(sessions) do
         if obj:getObjectIndex() < 0 or obj:getSquare() ~= s.sq or sprite(obj) ~= s.lit
             or not reachable(s.player, s.sq) or not powered(s.sq) then

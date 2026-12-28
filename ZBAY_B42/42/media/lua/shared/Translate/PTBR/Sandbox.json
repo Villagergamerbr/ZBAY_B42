@@ -3,5 +3,9 @@
     "Sandbox_ZBay42_NormalHours": "Entrega normal (horas)",
     "Sandbox_ZBay42_ExpressHours": "Entrega expressa (horas)",
     "Sandbox_ZBay42_ExpressFee": "Frete expresso ($)",
-    "Sandbox_ZBay42_Refund": "Reembolsar cancelamentos"
+    "Sandbox_ZBay42_Refund": "Reembolsar cancelamentos",
+    "Sandbox_ZBay42_OpeningBalance": "Saldo inicial por personagem ($)",
+    "Sandbox_ZBay42_BankLimit": "Limite por depósito ou saque ($)",
+    "Sandbox_ZBay42_ATMOnly": "Permitir depósitos e saques apenas no caixa eletrônico",
+    "Sandbox_ZBay42_StatementSize": "Registros mantidos no extrato"
 }

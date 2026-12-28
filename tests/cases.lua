@@ -104,17 +104,17 @@ setPoint(dest)
 check(not O.place(player,cart,false),"no money")
 for i=1,500 do inv:AddItem("Base.Money") end
 weight=11
-check(not O.place(player,cart,false) and #inv.items==500,"overweight")
+check(not O.place(player,cart,false) and ZBayBank.cash(player)==500,"overweight")
 weight=1
-inv.items[2].locked=true
-check(not O.place(player,cart,false) and #inv.items==500,"payment rollback")
-inv.items[1].locked=false
+for i=2,500 do inv.items[i].locked=true end
+check(not O.place(player,cart,false) and ZBayBank.cash(player)==500,"payment rollback")
+for i=1,500 do inv.items[i].locked=false end
 local order=O.place(player,cart,true)
-check(order and order.eta=="01/01/2000 00:30" and #inv.items==450-total,"payment and date")
+check(order and order.eta=="01/01/2000 00:30" and ZBayBank.cash(player)==450-total,"payment and date")
 check(not O.place(player,cart,true),"repeat charge")
 check(O.cancel(player,order) and not O.cancel(player,order),"single cancel")
 advance(0)
-check(#inv.items==500,"full refund")
+check(ZBayBank.cash(player)==500,"full refund")
 cart["Base.Food1"]=2
 order=O.place(player,cart,false)
 local function copy(t)
@@ -142,18 +142,18 @@ advance(1)
 advance(2)
 check(#parcels==1 and #parcels[1].bag.items==2 and parcels[1].world==points[6],"single physical delivery")
 cart["Base.Food1"]=1
-local before=#inv.items
+local before=ZBayBank.cash(player)
 order=O.place(player,cart,true)
 missing="Base.Food1"
 advance(1)
-check(order.state=="Failed" and #inv.items==before and #parcels==1,"missing mod refund")
+check(order.state=="Failed" and ZBayBank.cash(player)==before and #parcels==1,"missing mod refund")
 missing=nil
 SandboxVars={ZBay42={ExpressFee=7,ExpressHours=2,Refund=false}}
 cart["Base.Food1"]=1
 order=O.place(player,cart,true)
 check(order.fee==7 and O.cancel(player,order),"configured fee")
 advance(2)
-check(#inv.items==before-order.total,"refund disabled")
+check(ZBayBank.cash(player)==before-order.total,"refund disabled")
 local pc2,sq2=computer(72)
 here=sq2
 menu(pc2).on.click():perform()
@@ -164,9 +164,9 @@ shop2.toggle.click()
 shop2.checkout.click()
 shop2.orderPanel:prerender()
 sq2.grid=false
-local cashBefore=#inv.items
+local cashBefore=ZBayBank.cash(player)
 shop2.orderPanel.action.click()
-check(#inv.items==cashBefore and shop2.amount>0,"outage before payment")
+check(ZBayBank.cash(player)==cashBefore and shop2.amount>0,"outage before payment")
 sq2.grid=true
 shop2.orderPanel.action.click()
 check(shop2.orderPanel.order and shop2.amount==0,"checkout panel")
@@ -177,4 +177,113 @@ shop2.orderPanel:prerender()
 sq2.grid=false
 tick()
 check(windows==0 and lights==0,"power loss in history")
+local B=ZBayBank
+player.data={}
+inv=inventory()
+local a=B.account(player)
+check(a.balance==0,"empty account")
+local bag=inv:AddItem("Base.Parcel_ExtraLarge").bag
+bag:AddItem("Base.MoneyBundle")
+bag:AddItem("Base.MoneyBundle")
+check(B.cash(player)==200 and B.move(player,135,false,false),"nested bundle deposit")
+check(B.cash(player)==65 and a.balance==135,"exact change")
+check(not B.move(player,100,true,true),"card required")
+check(B.issue(player) and not B.issue(player),"issue once")
+check(B.move(player,110,true,true) and B.cash(player)==175 and a.balance==25,"withdraw bundle")
+check(not B.move(player,26,true,true) and not B.move(player,0,false,false)
+    and not B.move(player,1.5,false,false) and not B.move(player,-1,false,false),"invalid amounts")
+local old=inv:getAllTypeRecurse("Base.CreditCard"):get(0)
+inv:Remove(old)
+check(not B.pay(player,1,1),"card absent")
+check(B.issue(player),"replacement")
+local new=inv:getAllTypeRecurse("Base.CreditCard"):get(0)
+inv:Remove(new)
+inv:AddItem(old)
+check(not B.hasCard(player),"old card revoked")
+bag:AddItem(new)
+check(B.hasCard(player),"nested card")
+SandboxVars.ZBay42.ATMOnly=true
+check(not B.move(player,175,false,false) and B.move(player,175,false,true),"ATM only")
+SandboxVars.ZBay42.ATMOnly=false
+player.data=copy(player.data)
+a=B.account(player)
+check(a.balance==200 and B.hasCard(player) and #a.entries>1,"ledger persistence")
+local other={getModData=function() return {} end,isDead=function() return false end,getInventory=function() return inv end}
+check(B.account(other).balance==0 and not B.hasCard(other),"other character")
+SandboxVars.ZBay42.Refund=true
+setPoint(point(9))
+local cardCart={["Base.Food1"]=1}
+local cardOrder=O.place(player,cardCart,true,true)
+check(cardOrder and a.balance==200-cardOrder.total and B.cash(player)==0,"card incl shipping")
+bag:Remove(new)
+check(O.cancel(player,cardOrder),"cancel card order")
+O.process(player)
+O.process(player)
+check(a.balance==200 and a.entries[1].kind=="Reversal" and B.cash(player)==0,"refund once without card")
+inv:AddItem(new)
+local atm,loc=computer(72)
+atm.name="location_business_bank_01_64"
+here=loc
+local use=menu(atm).atm.click()
+use:perform()
+local bank=buttons.UI_ZBay_Deposit.target
+bank:prerender()
+bank.amount:setText("100")
+bank.take.click()
+check(a.balance==100 and B.cash(player)==100,"ATM withdrawal")
+loc.grid=false
+bank.put.click()
+check(windows==0 and a.balance==100,"ATM outage")
+local pc3,sq3=computer(74)
+here=sq3
+menu(pc3).on.click():perform()
+buttons["Knox Bank"].click()
+bank=buttons.UI_ZBay_Deposit.target
+bank.amount:setText("100")
+bank.put.click()
+check(a.balance==200 and B.cash(player)==0,"desktop deposit")
+bank:close()
+buttons[""].click()
+local store=buttons.UI_ZBay_Search.target
+store.controls[1].plus.click()
+store.toggle.click()
+store.checkout.click()
+store.orderPanel.method.click()
+store.orderPanel:prerender()
+store.orderPanel.action.click()
+check(store.orderPanel.order.card and a.balance==200-store.orderPanel.order.total,"checkout switch")
+sq3.grid=false
+tick()
+check(windows==0,"desktop cleanup")
+for _,n in ipairs({200,1000,10000}) do
+    inv=inventory()
+    for i=1,n do inv:AddItem("Base.Money") end
+    local balance=a.balance
+    check(B.move(player,n,false,true) and inv.batches==1,"batched deposit "..n)
+    inv:AddItem(new)
+    check(B.move(player,n,true,true) and B.cash(player)==n and a.balance==balance,"roundtrip "..n)
+    check(inv:getItemCountRecurse("Base.MoneyBundle")==n/100,"bundled withdrawal")
+end
+SandboxVars.ZBay42.StatementSize=5
+SandboxVars.ZBay42.OpeningBalance=45
+SandboxVars.ZBay42.BankLimit=20
+local fresh={data={},isDead=function() return false end,
+    getInventory=function() return inv end,getModData=player.getModData}
+check(B.account(fresh).balance==45 and B.account(fresh).balance==45,"initial credit once")
+check(not B.move(player,21,false,true),"per-operation limit")
+local original=a.balance
+for i=1,6 do check(B.move(player,1,false,true),"statement transaction") end
+check(#a.entries==5 and a.entries[1].balance==original+6,"bounded history")
+advance(25)
+check(a.balance==original+6,"successful card delivery stays debited")
+local prev=a.balance
+local failed=O.place(player,{["Base.Food1"]=1},false,true)
+missing="Base.Food1"
+advance(25)
+missing=nil
+check(failed.state=="Failed" and a.balance==prev and failed.owed==0,"failed delivery returned to bank")
+local client=isClient
+isClient=function() return true end
+check(not B.move(player,1,false,true) and not B.issue(player) and not B.pay(player,1,9),"no client ledger")
+isClient=client
 return "PASS"

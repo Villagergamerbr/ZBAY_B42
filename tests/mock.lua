@@ -87,7 +87,7 @@ getTextOrNull = noop
 tryGetTexture = noop
 function player:getInventory()
     return {getItemCountRecurse=function(_,id)
-        if id=="Base.Money" then return self.cash end
+        if id=="Base.Money" then return self.cash end return 0
     end}
 end
 function product(id,category,hidden,obsolete)
@@ -137,9 +137,13 @@ player.data={}
 function getWorldMarkers()
     return {addGridSquareMarker=function() return {} end,removeGridSquareMarker=noop}
 end
+local nextID=0
 function instanceItem(id)
     if id==missing then return nil end
-    local item={id=id}
+    nextID=nextID+1
+    local item={id=id,num=nextID,meta={}}
+    function item:getID() return self.num end
+    function item:getModData() return self.meta end
     function item:getActualWeight() return weight or 1 end
     function item:getFullType() return self.id end
     function item:getWorldItem() return self.world end
@@ -163,11 +167,29 @@ function inventory()
             if v==item then table.remove(self.items,i) item.owner=nil return end
         end
     end
+    function inv:RemoveAll(id,n)
+        local keep,batch={},{}
+        for _,v in ipairs(self.items) do
+            if v.id==id and not v.locked and #batch<n then
+                batch[#batch+1]=v
+                v.owner=nil
+            else keep[#keep+1]=v end
+        end
+        self.items=keep
+        self.batches=(self.batches or 0)+1
+        return {size=function() return #batch end,get=function(_,i) return batch[i+1] end}
+    end
     function inv:contains(item) return item.owner==self end
-    function inv:getItemCountRecurse() return #self.items end
-    function inv:getAllTypeRecurse()
+    function inv:getItemCountRecurse(id) return self:getAllTypeRecurse(id):size() end
+    function inv:getAllTypeRecurse(id)
         local a={}
-        for i,v in ipairs(self.items) do a[i]=v end
+        for i,v in ipairs(self.items) do
+            if v.id==id then a[#a+1]=v end
+            if v.bag then
+                local nested=v.bag:getAllTypeRecurse(id)
+                for j=0,nested:size()-1 do a[#a+1]=nested:get(j) end
+            end
+        end
         return {size=function() return #a end,get=function(_,i) return a[i+1] end}
     end
     return inv
@@ -197,3 +219,6 @@ function setPoint(s)
     ZBayOrders.context(0,c,false)
     c["UI_ZBay_ConfirmMark "..s.x..", 0, 0"]()
 end
+
+ISTextEntryBox.setOnlyNumbers=noop
+function ISTextEntryBox:setText(text) self.text=text end

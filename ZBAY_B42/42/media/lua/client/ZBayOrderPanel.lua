@@ -38,6 +38,7 @@ function Panel:select(index)
     end
     self.prev:setVisible(not self.checkout and index>1)
     self.nextOrder:setVisible(not self.checkout and index<#self.book.list)
+    self.method:setVisible(self.checkout)
     self.mode:setVisible(self.checkout)
     self.more:setVisible(#self.lines>4)
     self:updateAction()
@@ -59,8 +60,8 @@ function Panel:submit()
     if not self.shop.session.canUse() then return end
     local p=self.player
     if self.checkout then
-        self.cash=p:getInventory():getItemCountRecurse("Base.Money")
-        local order,err=O.place(p,self.shop.cart,self.fast)
+        self.cash=ZBayBank.cash(p)
+        local order,err=O.place(p,self.shop.cart,self.fast,self.card)
         if not order then self.note=tr(err) return end
         self.checkout=false
         self.shop.status=nil
@@ -85,7 +86,12 @@ function Panel:initialise()
     self:button(w-136,8,124,"Back",Panel.close)
     self.prev=self:button(14,h-48,90,"Older",function(p) p:select(p.index-1) end)
     self.nextOrder=self:button(112,h-48,90,"Newer",function(p) p:select(p.index+1) end)
-    self.mode=self:button(14,h-48,202,"Fast",function(p)
+    self.method=self:button(169,h-48,184,"UseCard",function(p)
+        p.card=not p.card
+        p.method:setTitle(tr(p.card and "UseCash" or "UseCard"))
+        p.note=nil
+    end)
+    self.mode=self:button(14,h-48,145,"Fast",function(p)
         p.fast=not p.fast
         p.mode:setTitle(tr(p.fast and "Normal" or "Fast"))
         p.note=nil
@@ -113,12 +119,12 @@ function Panel:prerender()
         local hours,fee=O.terms(self.fast)
         line(60,tr("Destination").."   "..O.location(self.book.address))
         line(91,tr(self.fast and "Fast" or "Normal").."   /   "..hours.." h   /   "..tr("Fee").." $"..fee)
-        line(122,tr("Total").." $"..(self.shop.amount+fee).."   /   "..tr("Cash").." $"..self.cash,true)
-        line(158,tr("Limit"))
-        msg=msg or tr("ConfirmHelp")
+        line(122,tr("Total").." $"..(self.shop.amount+fee).."   /   "..tr(self.card and "Card" or "Cash").." $"..(self.card and ZBayBank.account(self.player).balance or self.cash),true)
+        line(158,tr("Limit").."   /   "..tr(self.card and "Card" or "Cash"))
+        msg=msg or tr(self.card and "CardHelp" or "ConfirmHelp")
     elseif o then
         local state=O.state(o)
-        line(60,"#"..o.id.."   /   "..tr(state).."   /   $"..o.total,true)
+        line(60,"#"..o.id.."   /   "..tr(state).."   /   $"..o.total.."   /   "..tr(o.card and "Card" or "Cash"),true)
         line(94,tr("Destination").."   "..O.location(o.address))
         line(124,tr(o.fast and "Fast" or "Normal").."   /   "..tr("Fee").." $"..o.fee.."   /   "..tr("ETA").." "..o.eta)
         if o.received then line(155,tr("Delivered").."   "..o.received)
@@ -147,7 +153,7 @@ function Panel.open(shop,checkout)
     local p=Panel:new(shop.x+(shop.width-w)/2,shop.y+(shop.height-h)/2,w,h)
     p.shop=shop
     p.player=shop.session.player
-    p.cash=p.player:getInventory():getItemCountRecurse("Base.Money")
+    p.cash=ZBayBank.cash(p.player)
     p.book=O.book(p.player)
     p.checkout=checkout
     p.fast=false

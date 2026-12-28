@@ -3,5 +3,9 @@
     "Sandbox_ZBay42_NormalHours": "Standard shipping (hours)",
     "Sandbox_ZBay42_ExpressHours": "Express shipping (hours)",
     "Sandbox_ZBay42_ExpressFee": "Express fee ($)",
-    "Sandbox_ZBay42_Refund": "Refund cancellations"
+    "Sandbox_ZBay42_Refund": "Refund cancellations",
+    "Sandbox_ZBay42_OpeningBalance": "Starting balance per character ($)",
+    "Sandbox_ZBay42_BankLimit": "Limit per deposit or withdrawal ($)",
+    "Sandbox_ZBay42_ATMOnly": "Restrict deposits and withdrawals to ATMs",
+    "Sandbox_ZBay42_StatementSize": "Statement entries to keep"
 }
