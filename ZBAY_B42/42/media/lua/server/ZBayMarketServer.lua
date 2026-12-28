@@ -1,3 +1,4 @@
+require "ZBayMotors"
 require "ZBayMarket"
 if not isServer() then return end
 local function nearComputer(p,a)
@@ -18,7 +19,17 @@ local function nearComputer(p,a)
     return false
 end
 Events.OnClientCommand.Add(function(module,command,p,args)
-    if module~="ZBayMarket" or command~="request" or not p or type(args)~="table" then return end
+    if command~="request" or not p or type(args)~="table" then return end
+    if module=="ZBayMotors" then
+        local r
+        if args.op=="mark" or nearComputer(p,args) then r=ZBayMotors.request(p,args) end
+        r=r or {msg="NoPower"}
+        r.mark=args.op=="mark"
+        r.player=p:getOnlineID()
+        sendServerCommand(p,module,"result",r)
+        return
+    end
+    if module~="ZBayMarket" then return end
     local result
     if nearComputer(p,args) then result=ZBayMarket.request(p,args) end
     result=result or {msg="NoPower",rows={},page=1,pages=1}

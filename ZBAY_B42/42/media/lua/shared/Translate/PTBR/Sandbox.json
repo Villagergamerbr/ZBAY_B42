@@ -15,5 +15,9 @@
     "Sandbox_ZBay42_MarketFee": "Comissão por venda (%)",
     "Sandbox_ZBay42_MarketSlots": "Anúncios por vendedor",
     "Sandbox_ZBay42_MarketDays": "Duração dos anúncios (dias)",
-    "Sandbox_ZBay42_MarketPrice": "Preço máximo por lote ($)"
+    "Sandbox_ZBay42_MarketPrice": "Preço máximo por lote ($)",
+    "Sandbox_ZBay42_CarStandard": "Preço de veículos padrão ($)",
+    "Sandbox_ZBay42_CarHeavy": "Preço de veículos pesados ($)",
+    "Sandbox_ZBay42_CarSport": "Preço de veículos esportivos ($)",
+    "Sandbox_ZBay42_CarDiscountPrice": "Preço do usado (% do novo)"
 }

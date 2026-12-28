@@ -318,3 +318,8 @@ function M.quote(row,n,fee)
     local price=math.max(1,math.floor(value({item=row.item,hp=row.hp,max=row.max,n=n})*0.4))
     return net({fee=fee},price)
 end
+
+function M.walletForDealer(p)
+    if not isServer() then return end
+    return account(ModData.getOrCreate("ZBayMarket42"),p:getUsername())
+end

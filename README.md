@@ -79,6 +79,29 @@ O mercado em rede é experimental. Os comandos foram simulados em Kahlua. Ainda 
 3. Reconecte o vendedor. Com a comissão padrão, espere $76 em créditos. Saque e reconecte. Confira que o crédito não reaparece. Reinicie o servidor com outro anúncio ativo e verifique a persistência.
 4. Com dois compradores, tente adquirir simultaneamente o mesmo anúncio. Somente um deve pagar e receber. Teste também retirar anúncio alheio, mudar o preço antes da confirmação, afastar-se do computador e cortar a energia.
 
+## Motors — concessionária
+
+O aplicativo lista modelos com motor, ao menos quatro rodas e um assento, incluindo veículos elegíveis de mods. Carcaças e reboques são filtrados. A prévia usa a cena 3D da B42. A capacidade nominal do porta-malas é uma referência para modelos conhecidos da B42.23. O símbolo `--` indica capacidade não mapeada. A capacidade efetiva varia com as peças e a condição.
+
+| Categoria | Novo | Usado |
+|---|---:|---:|
+| Padrão | $2.500 | $1.500 |
+| Pesado | $4.000 | $2.400 |
+| Esportivo | $5.500 | $3.300 |
+
+Os três preços-base e a porcentagem do preço de usado (60%) são configuráveis no Sandbox. Os usados recebem condição de 70 nas peças com condição positiva. A entrega é imediata, com 25% no tanque quando o veículo possui tanque padrão.
+
+### Teste em partida solo
+
+1. Em um save de teste, escolha uma área externa plana e livre no térreo, perto do computador. Fique no centro e clique com o botão direito em **Motors - Marcar vaga onde estou**. A vaga é independente do endereço de encomendas.
+2. Abra o computador e entre em **Motors**. Alterne os modelos com as setas, confira a prévia, o tamanho da vaga e os valores de novo e usado. A vaga deve estar carregada e livre de obstáculos, personagens e outros veículos. O carro é criado voltado para leste.
+3. Escolha dinheiro ou cartão. Confira o total e as coordenadas. Clique em **Comprar** e depois novamente para confirmar. A entrega consome a marcação. Verifique a chave no inventário, teste portas e ignição, inspecione peças e combustível e confira o débito. Reabra o save e confira o carro e a chave.
+4. Repita com saldo insuficiente, sem cartão e com uma vaga obstruída depois da marcação. Confira que nenhum veículo ou débito foi criado. Teste um modelo de outro mod separadamente.
+
+### [MP] Teste posterior
+
+Use um servidor de teste com dois jogadores. O pagamento usa o crédito do mercado, que pode ser abastecido na aba Mercado. Marque a mesma vaga com ambos, saia da área e tente comprar ao mesmo tempo. Confira apenas uma cobrança, um veículo visível para ambos e uma chave no inventário do comprador. Reinicie o servidor e valide novamente. A replicação de veículos e chaves ainda exige este teste real.
+
 ## Testes da lógica
 
-Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS e MP SIMULATION PASS.
+Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS, MOTORS SOLO PASS, MP SIMULATION PASS e MOTORS MP SIMULATION PASS. A criação e a física dos veículos, as chaves e a rede são simuladas.

@@ -13,7 +13,7 @@ function ISPanel:addChild(button) if button.label then buttons[button.label]=but
 buttons = {}
 function ISButton:new(x,y,w,h,label,target,callback)
     local b = ISBaseObject.new(self)
-    b.label,b.click,b.target = label,function() callback(target) end,target
+    b.label,b.click,b.target = label,function() callback(target,b) end,target
     return b
 end
 ISPanel.setVisible = noop
