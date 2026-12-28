@@ -35,9 +35,54 @@ mark()
 local pc,s=computer(72)
 here=s
 menu(pc).on.click():perform()
+local camera={}
+ISUI3DScene={}
+function ISUI3DScene:new()
+    local s={javaObject={}}
+    function s:initialise() end
+    function s:instantiate() end
+    function s:setCapture(on) camera.capture=on end
+    function s:setView(mode) camera.mode=mode end
+    function s:setVisible(on) camera.visible=on end
+    function s.javaObject:fromLua1(op,v)
+        if op=="setZoom" then camera.zoom=v end
+        if op=="zoom" then error("cursor-relative zoom") end
+    end
+    function s.javaObject:fromLua2(op,obj,id)
+        if op=="dragView" then error("preview panned") end
+        if op=="setVehicleScript" then camera.model=id end
+    end
+    function s.javaObject:fromLua3(op,x,y,z)
+        if op=="setViewRotation" then camera.pitch=x camera.yaw=y camera.roll=z end
+    end
+    return s
+end
 buttons.Motors.click()
 local panel=buttons.UI_ZBay_BuyCar.target
 panel:prerender()
+local scene=panel.preview
+check(scene and camera.mode=="UserDefined" and camera.yaw==270 and camera.pitch==0,"left view")
+check(camera.visible and camera.model==row.id and camera.zoom==4,"model loaded")
+check(not scene:onMouseMove(120,90) and camera.yaw==270,"hover")
+check(scene:onMouseDown(100,90) and camera.capture,"capture left drag")
+scene:onMouseMove(120,0)
+check(camera.yaw==0,"front")
+scene:onMouseMove(120,0)
+check(camera.yaw==90,"right")
+scene:onMouseMove(120,0)
+check(camera.yaw==180,"back")
+scene:onMouseMove(0,200)
+check(camera.pitch==90 and camera.zoom<4,"roof")
+scene:onMouseMoveOutside(0,-300)
+check(camera.pitch==-90 and camera.roll==0,"underside")
+scene:onMouseUpOutside()
+check(not camera.capture and not scene:onMouseMove(1,1),"release outside")
+scene:onMouseDown(20,30)
+scene:onMouseMove(-840,100)
+scene:onMouseUp()
+check(camera.pitch==0 and camera.yaw==270 and not camera.capture,"reverse wrap")
+scene:onMouseWheel(-1)
+check(camera.zoom==5,"centered wheel zoom")
 -- Exercise the real arrow callbacks, including the preview update.
 local original=panel.rows
 local shown
@@ -64,7 +109,7 @@ panel.rows=original
 panel:select(1)
 arrow("<",1)
 arrow(">",1)
-panel.preview=nil
+panel.preview=scene
 buttons.UI_ZBay_ShowUsed.click()
 buttons.UI_ZBay_UseCard.click()
 local acc=ZBayBank.account(player)
@@ -77,7 +122,9 @@ panel.buy.click()
 panel.buy.click()
 check(acc.balance==380 and cars==2 and points[20].auto.part.condition==70,"card and wear")
 check(points[20].auto.part.fuel==10 and acc.entries[1].kind=="CarPayment","fuel receipt")
+scene:onMouseDown(10,10)
 s.grid=false
 Events.OnTick.run()
+check(not camera.capture,"release capture on shutdown")
 check(windows==0,"cleanup")
 return "MOTORS SOLO PASS"

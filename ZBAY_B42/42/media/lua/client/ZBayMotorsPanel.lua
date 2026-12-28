@@ -45,7 +45,52 @@ function P.context(p,menu,test)
     if test then return ISWorldObjectContextMenu.setTest() end
     menu:addOption(tr("CarMark"),p,function(player) request(player,{op="mark"}) end,nil,"parking")
 end
+-- ISUI3DScene normally pans on left drag. Override only this preview.
+local function setupOrbit(scene)
+    local yaw,pitch,zoom=270,0,4
+    local function apply()
+        scene.javaObject:fromLua3("setViewRotation",pitch,yaw,0)
+        -- Leave room for the length of the car when it points up the viewport.
+        local vertical=math.abs(math.sin(pitch*math.pi/180)*math.cos(yaw*math.pi/180))
+        local fit=math.max(1,zoom-math.floor(3*vertical+0.5))
+        if scene.appliedZoom~=fit then
+            scene.javaObject:fromLua1("setZoom",fit)
+            scene.appliedZoom=fit
+        end
+    end
+    function scene:onMouseDown(x,y)
+        self.rotating=true
+        self:setCapture(true)
+        return true
+    end
+    function scene:onMouseMove(dx,dy)
+        if not self.rotating then return false end
+        yaw=yaw+dx*0.75
+        yaw=yaw-360*math.floor(yaw/360)
+        pitch=math.max(-90,math.min(90,pitch+dy*0.9))
+        apply()
+        return true
+    end
+    scene.onMouseMoveOutside=scene.onMouseMove
+    function scene:onMouseUp(x,y)
+        if not self.rotating then return false end
+        self.rotating=false
+        self:setCapture(false)
+        return true
+    end
+    scene.onMouseUpOutside=scene.onMouseUp
+    function scene:onMouseWheel(delta)
+        -- Native "zoom" shifts the origin toward the cursor. setZoom keeps it fixed.
+        zoom=math.max(1,math.min(6,zoom-delta))
+        apply()
+        return true
+    end
+    scene:setView("UserDefined")
+    apply()
+end
+
 function P:close()
+    if self.preview and self.preview.rotating then self.preview:onMouseUpOutside() end
     self:setVisible(false)
     self:removeFromUIManager()
     active[self.session.player]=nil
@@ -133,8 +178,7 @@ function P:initialise()
         local scene=ISUI3DScene:new(14,107,w-352,225)
         scene:initialise()
         scene:instantiate()
-        scene:setView("Left")
-        scene.javaObject:fromLua1("setZoom",4)
+        setupOrbit(scene)
         scene.javaObject:fromLua1("setDrawGrid",false)
         scene.javaObject:fromLua1("createVehicle","vehicle")
         self:addChild(scene)
