@@ -286,4 +286,60 @@ local client=isClient
 isClient=function() return true end
 check(not B.move(player,1,false,true) and not B.issue(player) and not B.pay(player,1,9),"no client ledger")
 isClient=client
+inv=inventory()
+inv:AddItem(new)
+local M=ZBayMarket
+local function request(a)
+    local result=M.request(player,a)
+    check(result~=nil,"market response")
+    return result
+end
+local function materials(n)
+    for i=1,n do
+        local v=inv:AddItem("Base.Nails")
+        v.hp=6
+    end
+end
+materials(6)
+local fav=inv:AddItem("Base.Nails")
+fav.fav=true
+local view=request({op="view",tab="sell"})
+local key=view.rows[1].key
+check(view.rows[1].n==6,"stock groups")
+local start=a.balance
+local sold=request({op="instant",tab="sell",seq=view.seq,n=2,key=key})
+check(sold.msg=="Sold" and a.balance>start and sold.rows[1].n==4,"instant credit")
+local posted=request({op="list",seq=sold.seq,n=1,price=99999,key=key,tab="mine"})
+check(posted.msg=="Listed","publish")
+player.data=copy(player.data)
+a=B.account(player)
+advance(12)
+local offer=request({op="view",tab="mine"}).rows[1]
+check(offer.offer and offer.hp==6,"persistent proposal")
+local revised=request({op="counter",tab="mine",id=offer.id,price=9999,seq=posted.seq})
+check(not revised.rows[1].offer,"counter")
+advance(3)
+offer=request({op="view",tab="mine"}).rows[1]
+local accepted=request({op="accept",tab="mine",id=offer.id,price=offer.offer,seq=revised.seq})
+check(accepted.msg=="Sold" and #accepted.rows==0,"accept proposal")
+local listed=request({op="list",tab="mine",key=key,price=9999,n=2,seq=accepted.seq})
+advance(170)
+local expired=request({op="view",tab="mine"}).rows[1]
+check(expired.expired,"expiry")
+local returned=request({op="cancel",tab="mine",id=expired.id,seq=listed.seq})
+check(returned.msg=="Returned" and inv.items[#inv.items].bag.items[1].hp==6,"recover condition")
+local ad=request({op="view",tab="browse"}).rows[1]
+local bought=request({op="buy",id=ad.id,price=ad.price,seq=returned.seq})
+check(bought.msg=="Bought","simulated listing")
+local marketPC,marketSq=computer(72)
+here=marketSq
+menu(marketPC).on.click():perform()
+buttons.UI_ZBay_Market.click()
+local market=buttons.UI_ZBay_browse.target
+market:prerender()
+buttons.UI_ZBay_sell.click()
+market:prerender()
+marketSq.grid=false
+tick()
+check(windows==0,"shutdown while trading")
 return "PASS"

@@ -1,3 +1,4 @@
+require "ZBayMarketPanel"
 require "ZBayBankPanel"
 require "ZBayOrders"
 require "ZBayShop"
@@ -38,6 +39,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.market then session.market:close() end
     if session.bank then session.bank:close() end
     if session.shop then session.shop:close() end
     if session.window then
@@ -76,20 +78,26 @@ function Desktop:initialise()
         b:initialise()
         self:addChild(b)
     end
-    local app = ISButton:new(self.width/2-186, self.height/2-70, 172, 108, "", self, function(panel)
+    local app = ISButton:new(self.width/2-226, self.height/2-70, 144, 108, "", self, function(panel)
         ZBayShop.open(panel.session)
     end)
     app:initialise()
     app.backgroundColor = {r=0,g=0,b=0,a=0}
     app.backgroundColorMouseOver = {r=0.7,g=1,b=1,a=0.14}
     self:addChild(app)
-    local bank=ISButton:new(self.width/2+14,self.height/2-70,172,108,"Knox Bank",self,function(panel)
+    local bank=ISButton:new(self.width/2-72,self.height/2-70,144,108,"Knox Bank",self,function(panel)
         local s=panel.session
         ZBayBankPanel.open(s.player,s.canUse,s)
     end)
     bank:initialise()
     bank.backgroundColor={r=0.06,g=0.19,b=0.32,a=1}
     self:addChild(bank)
+    local market=ISButton:new(self.width/2+82,self.height/2-70,144,108,getText("UI_ZBay_Market"),self,function(panel)
+        ZBayMarketPanel.open(panel.session)
+    end)
+    market:initialise()
+    market.backgroundColor={r=0.11,g=0.25,b=0.20,a=1}
+    self:addChild(market)
     button(12, "UI_ZBay_Close", function(panel) hide(panel.session) end)
     button(self.width / 2 + 6, "UI_ZBay_Off", function(panel)
         local s = panel.session
@@ -103,7 +111,7 @@ function Desktop:prerender()
     self:drawRect(3, 3, w - 6, 36, 1, 0.06, 0.15, 0.32)
     self:drawText("ZBAY  /  " .. getText("UI_ZBay_Desktop"), 14, 9, 1, 1, 1, 1, UIFont.Medium)
     self:drawRect(4, 42, w - 8, h - 100, 1, 0.02, 0.35, 0.35)
-    local x, y = w / 2-100, (h - 16) / 2
+    local x, y = w / 2-154, (h - 16) / 2
     self:drawRect(x - 38, y - 54, 76, 52, 1, 0.83, 0.83, 0.76)
     self:drawRect(x - 32, y - 49, 64, 38, 1, 0.05, 0.12, 0.15)
     self:drawTextCentre("ZBAY", x, y - 42, 0.5, 1, 0.78, 1, UIFont.Medium)
@@ -113,6 +121,7 @@ end
 
 local function open(session)
     if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
+    if session.market then session.market:bringToTop() return end
     if session.bank then session.bank:bringToTop() return end
     if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end

@@ -176,3 +176,20 @@ function B.refund(p,o)
     elseif not B.give(p,o.owed) then return end
     o.owed=0
 end
+
+function B.marketPay(p,n,id)
+    local a=B.account(p)
+    if not a then return false,"Solo" end
+    if not valid(n) then return false,"InvalidAmount" end
+    if not B.hasCard(p) then return false,"NeedCard" end
+    if a.balance<n then return false,"Short" end
+    record(a,"Bought",-n,id)
+    return true
+end
+
+function B.marketCredit(p,n,id,kind)
+    local a=B.account(p)
+    if not a or not valid(n) then return false end
+    record(a,kind,n,id)
+    return true
+end

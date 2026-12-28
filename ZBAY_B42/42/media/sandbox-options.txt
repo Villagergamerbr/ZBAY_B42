@@ -23,3 +23,27 @@ option ZBay42.ATMOnly
 
 option ZBay42.StatementSize
 {type = integer, min = 5, max = 500, default = 100, page = ZBay42, translation = ZBay42_StatementSize,}
+
+option ZBay42.MarketEnabled
+{type = boolean, default = true, page = ZBay42, translation = ZBay42_MarketEnabled,}
+
+option ZBay42.Bots
+{type = boolean, default = true, page = ZBay42, translation = ZBay42_Bots,}
+
+option ZBay42.MPBots
+{type = boolean, default = false, page = ZBay42, translation = ZBay42_MPBots,}
+
+option ZBay42.Instant
+{type = boolean, default = true, page = ZBay42, translation = ZBay42_Instant,}
+
+option ZBay42.MarketFee
+{type = integer, min = 0, max = 100, default = 5, page = ZBay42, translation = ZBay42_MarketFee,}
+
+option ZBay42.MarketSlots
+{type = integer, min = 1, max = 100, default = 20, page = ZBay42, translation = ZBay42_MarketSlots,}
+
+option ZBay42.MarketDays
+{type = integer, min = 1, max = 90, default = 7, page = ZBay42, translation = ZBay42_MarketDays,}
+
+option ZBay42.MarketPrice
+{type = integer, min = 1, max = 1000000, default = 100000, page = ZBay42, translation = ZBay42_MarketPrice,}

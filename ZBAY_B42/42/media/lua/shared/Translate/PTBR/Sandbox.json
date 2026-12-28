@@ -7,5 +7,13 @@
     "Sandbox_ZBay42_OpeningBalance": "Saldo inicial por personagem ($)",
     "Sandbox_ZBay42_BankLimit": "Limite por depósito ou saque ($)",
     "Sandbox_ZBay42_ATMOnly": "Permitir depósitos e saques apenas no caixa eletrônico",
-    "Sandbox_ZBay42_StatementSize": "Registros mantidos no extrato"
+    "Sandbox_ZBay42_StatementSize": "Registros mantidos no extrato",
+    "Sandbox_ZBay42_MarketEnabled": "Ativar mercado de segunda mão",
+    "Sandbox_ZBay42_Bots": "Ativar compradores e ofertas simuladas",
+    "Sandbox_ZBay42_MPBots": "[MP] Permitir simulação no servidor",
+    "Sandbox_ZBay42_Instant": "Venda imediata para comprador simulado",
+    "Sandbox_ZBay42_MarketFee": "Comissão por venda (%)",
+    "Sandbox_ZBay42_MarketSlots": "Anúncios por vendedor",
+    "Sandbox_ZBay42_MarketDays": "Duração dos anúncios (dias)",
+    "Sandbox_ZBay42_MarketPrice": "Preço máximo por lote ($)"
 }

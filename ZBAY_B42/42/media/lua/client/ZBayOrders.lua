@@ -1,3 +1,4 @@
+require "ZBayMarket"
 require "ZBayBank"
 -- Single-player orders. Only primitives and Lua tables go into player ModData.
 require "ZBayCatalog"
@@ -194,6 +195,10 @@ end
 
 Events.EveryTenMinutes.Add(function()
     if O.localGame() then
-        for i=0,getNumActivePlayers()-1 do O.process(getSpecificPlayer(i)) end
+        for i=0,getNumActivePlayers()-1 do
+            local player=getSpecificPlayer(i)
+            O.process(player)
+            ZBayMarket.soloTick(player)
+        end
     end
 end)

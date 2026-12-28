@@ -55,6 +55,30 @@ O aplicativo do computador e o caixa eletrônico acessam a mesma conta por perso
 6. Saia e recarregue o save. Confira o saldo, o extrato e a validade do cartão. Outro personagem deve ter conta independente.
 7. Para avaliar travamentos, repita o depósito com 200, 1.000 e 10.000 notas, inclusive em bolsas. Compare com maços. A suíte verifica valores e operações agrupadas em inventários simulados. Desempenho e persistência em disco exigem validação em jogo.
 
+## Mercado de segunda mão
+
+Abra **Mercado** na área de trabalho. Use **+** para selecionar uma linha e clique duas vezes no botão da operação para confirmar. Use **Atualizar** para consultar mudanças. O preço informado vale pelo lote inteiro. Cada lote admite até 100 unidades e 20 kg.
+
+- **Vender** lista materiais e ferramentas simples na raiz do inventário. Exemplos para testar são pregos, corda e serra. Retire-os das bolsas e desequipe-os. Itens favoritos, personalizados ou com estado especial são filtrados. Os lotes guardam tipo, quantidade e condição. Não use itens únicos ou de mods com atributos extras nesta versão.
+- **Meus anúncios** permite alterar o preço, aceitar proposta simulada e retirar um lote, inclusive após vencer. Os itens saem do inventário ao anunciar. A retirada e a compra entregam uma caixa diretamente no inventário, sem usar o endereço da loja.
+- **Histórico** mostra até 60 compras, vendas líquidas e retiradas recentes. A comissão padrão é de 5%, arredondada para baixo em dólares inteiros. O Sandbox permite ajustar comissão, duração (7 dias), anúncios por vendedor (20), preço máximo ($100.000), simulação e venda imediata.
+
+### Roteiro solo
+
+1. Em um save de teste, separe alguns pregos e abra **Vender**. Venda duas unidades pela opção imediata e confira o crédito líquido no extrato Knox Bank.
+2. Anuncie uma unidade por $500. Salve, recarregue e avance até 12 horas no jogo. Atualize **Meus anúncios**. Aceite a proposta ou altere o preço e aguarde mais 2 horas. Uma oferta simulada que cubra o preço conclui a venda automaticamente.
+3. Anuncie outro lote e retire-o. Abra a caixa e confira quantidade e conservação. Repita após o vencimento. Confira se uma segunda retirada é impossível.
+4. Com cartão e saldo, compre uma oferta simulada e confira o débito e a caixa. As ofertas são renovadas por dia de mundo. Desative os compradores simulados para testar o modo sem simulação.
+
+### [MP] Roteiro para um servidor de teste
+
+O mercado em rede é experimental. Os comandos foram simulados em Kahlua. Ainda falta verificar sincronização de inventário, permissões, salvamento em disco e concorrência em servidor real. Use um mundo de teste. O crédito do mercado é separado do banco solo e vinculado ao nome de usuário do servidor. A simulação por padrão fica desativada no MP.
+
+1. Com o mesmo mod no servidor e nos clientes, um vendedor anuncia dois pregos por $80 e desconecta. Confira a remoção do lote.
+2. O comprador coloca um maço de $100 no inventário principal, sem marcar como favorito. **Depositar** move o dinheiro elegível até $10.000 por ação. Compre o lote, abra a caixa e confira os dois pregos e $20 restantes.
+3. Reconecte o vendedor. Com a comissão padrão, espere $76 em créditos. Saque e reconecte. Confira que o crédito não reaparece. Reinicie o servidor com outro anúncio ativo e verifique a persistência.
+4. Com dois compradores, tente adquirir simultaneamente o mesmo anúncio. Somente um deve pagar e receber. Teste também retirar anúncio alheio, mudar o preço antes da confirmação, afastar-se do computador e cortar a energia.
+
 ## Testes da lógica
 
-Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. O resultado esperado é PASS.
+Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS e MP SIMULATION PASS.

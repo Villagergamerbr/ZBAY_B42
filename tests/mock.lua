@@ -222,3 +222,31 @@ end
 
 ISTextEntryBox.setOnlyNumbers=noop
 function ISTextEntryBox:setText(text) self.text=text end
+
+Events.OnServerCommand=event()
+Events.OnClientCommand=event()
+function getItemNameFromFullType(id) return id end
+local create=instanceItem
+function instanceItem(id)
+    local item=create(id)
+    if not item then return end
+    function item:getScriptItem() return {getDisplayCategory=function() return "Material" end} end
+    function item:getCondition() return self.hp or 10 end
+    function item:setCondition(n) self.hp=n end
+    function item:getConditionMax() return 10 end
+    function item:getCategory() return self.id=="Base.Nails" and "Item" or "Other" end
+    function item:getUses() return 1 end
+    function item:isFavorite() return self.fav end
+    for _,key in ipairs({"isEquipped","isCustomName","isCustomWeight","isCustomColor","hasModData","isFluidContainer","IsDrainable","IsWeapon","isWet","haveExtraItems","isInfected","isBloody","isBroken"}) do
+        item[key]=noop
+    end
+    return item
+end
+local oldInventory=inventory
+function inventory()
+    local inv=oldInventory()
+    function inv:getItems()
+        return {size=function() return #self.items end,get=function(_,i) return self.items[i+1] end}
+    end
+    return inv
+end
