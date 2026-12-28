@@ -59,8 +59,12 @@ function P:button(x,y,w,label,fn)
     return b
 end
 function P:select(i)
-    if #self.rows==0 then return end
-    self.index=(i-1)%#self.rows+1
+    local count=#self.rows
+    if count==0 then return end
+    -- Kahlua keeps the negative remainder when stepping back from index 1.
+    if i<1 then i=count
+    elseif i>count then i=1 end
+    self.index=i
     self.row=self.rows[self.index]
     self.confirm=false
     self.note=nil

@@ -38,6 +38,33 @@ menu(pc).on.click():perform()
 buttons.Motors.click()
 local panel=buttons.UI_ZBay_BuyCar.target
 panel:prerender()
+-- Exercise the real arrow callbacks, including the preview update.
+local original=panel.rows
+local shown
+panel.preview={
+    javaObject={fromLua2=function(_,op,object,id) shown=id end},
+    setVisible=function(self,v) self.visible=v end
+}
+panel.rows={}
+for i=1,152 do panel.rows[i]={id="Base.Test"..i} end
+panel:select(1)
+local function arrow(key,index)
+    buttons[key].click()
+    check(panel.index==index and panel.row==panel.rows[index],
+        "expected vehicle "..index..", got "..tostring(panel.index))
+    check(panel.preview.visible and shown==panel.row.id,"preview follows selection")
+end
+panel.confirm=true
+arrow("<",152)
+check(not panel.confirm,"clear confirmation when changing vehicle")
+arrow("<",151)
+arrow(">",152)
+arrow(">",1)
+panel.rows=original
+panel:select(1)
+arrow("<",1)
+arrow(">",1)
+panel.preview=nil
 buttons.UI_ZBay_ShowUsed.click()
 buttons.UI_ZBay_UseCard.click()
 local acc=ZBayBank.account(player)
