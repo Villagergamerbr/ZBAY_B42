@@ -102,6 +102,32 @@ Os três preços-base e a porcentagem do preço de usado (60%) são configuráve
 
 Use um servidor de teste com dois jogadores. O pagamento usa o crédito do mercado, que pode ser abastecido na aba Mercado. Marque a mesma vaga com ambos, saia da área e tente comprar ao mesmo tempo. Confira apenas uma cobrança, um veículo visível para ambos e uma chave no inventário do comprador. Reinicie o servidor e valide novamente. A replicação de veículos e chaves ainda exige este teste real.
 
+## Spiffo's Jackpot
+
+Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No solo, leve o cartão ativo e mantenha saldo na conta Knox Bank. Em rede, o servidor usa o crédito do Mercado. Os valores da aposta e dos prêmios aparecem no extrato solo. A aba Histórico mostra o resultado líquido das últimas 30 rodadas.
+
+| Jogo | Regras e retorno bruto |
+|---|---|
+| Duelo | Dois números de 1 a 100. O maior vence e recebe 2x. Empate devolve a aposta. A probabilidade configurada determina o resultado antes do sorteio dos números exibidos. |
+| Caça-níqueis | Três rolos com cinco símbolos. Três iguais pagam 10x, um par devolve a aposta e três diferentes perdem. |
+| Roleta | Uma casa de zero e números de 1 a 36. Escolha vermelho, preto, par ou ímpar. Acerto paga 2x. Zero perde em todas as opções. |
+| Blackjack | Baralho de 52 cartas sem reposição por mão. Ás vale 1 ou 11. Mesa para em 17. Vitória normal paga 2x, empate devolve a aposta e blackjack natural paga 2,5x arredondado para baixo, salvo empate. |
+
+### Sandbox
+
+- O aplicativo e os quatro jogos começam ativados. Cada jogo pode ser desligado separadamente.
+- Aposta mínima de $1 e máxima de $500. Use valores inteiros e mantenha o mínimo menor ou igual ao máximo.
+- Duelo começa com 50% de chance de vitória. Entre 1% e 99%, há 1% de empate e o restante é derrota. Em 0% todas as rodadas perdem. Em 100% todas vencem. Essa opção só afeta o Duelo.
+- Volume dos efeitos do aplicativo em 30% por padrão. Use 0 para silenciar os efeitos próprios. A configuração de volume geral do jogo permanece intacta.
+
+### Verificação em partida
+
+1. Abra o aplicativo sem o cartão, com saldo insuficiente e com valor inválido. Confira se o saldo não muda. Repita com cartão e saldo. Compare o extrato e o histórico após cada rodada.
+2. Confira as animações dos três rolos, a seleção da roleta e o som local. Teste o Duelo com chance de 0% e 100% em mundos de teste.
+3. Inicie uma mão de blackjack que peça uma decisão. Feche o aplicativo, desligue o computador e recarregue a partida. A mesma mão deve voltar sem novo débito. Peça carta ou pare. Confira o resultado uma única vez.
+4. Se o blackjack ou o aplicativo for desativado com uma mão aberta, o próximo acesso à conta ou ao crédito deve devolver a aposta uma única vez.
+5. [MP] Em servidor de teste, deposite pelo Mercado. Confira se a configuração do servidor prevalece, se a carta oculta permanece escondida e se a mão continua após reconectar. Verifique saldo e histórico em duas contas diferentes.
+
 ## Testes da lógica
 
-Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS, MOTORS SOLO PASS, MP SIMULATION PASS e MOTORS MP SIMULATION PASS. A criação e a física dos veículos, as chaves e a rede são simuladas.
+Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS, MOTORS SOLO PASS, JACKPOT SOLO PASS, MP SIMULATION PASS, MOTORS MP SIMULATION PASS e JACKPOT MP SIMULATION PASS. A criação e a física dos veículos, as chaves e a rede são simuladas.

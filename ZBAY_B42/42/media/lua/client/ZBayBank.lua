@@ -34,6 +34,7 @@ function B.account(p)
         data.ZBayBank={balance=0,entries={}}
         record(data.ZBayBank,"Opening",B.option("OpeningBalance",0))
     end
+    if SpiffosJackpot then SpiffosJackpot.reconcile(p,data.ZBayBank) end
     return data.ZBayBank
 end
 
@@ -196,4 +197,8 @@ end
 
 function B.carPay(p,n,id)
     return B.marketPay(p,n,id,"CarPayment")
+end
+
+function B.jackpotEntry(p,delta,kind,id)
+    record(B.account(p),kind,delta,id)
 end

@@ -1,3 +1,4 @@
+require "SpiffosJackpot"
 require "ZBayMotors"
 require "ZBayMarket"
 if not isServer() then return end
@@ -20,6 +21,14 @@ local function nearComputer(p,a)
 end
 Events.OnClientCommand.Add(function(module,command,p,args)
     if command~="request" or not p or type(args)~="table" then return end
+    if module=="SpiffosJackpot" then
+        local result
+        if nearComputer(p,args) then result=SpiffosJackpot.request(p,args) end
+        result=result or {msg="NoPower"}
+        result.player=p:getOnlineID()
+        sendServerCommand(p,module,"result",result)
+        return
+    end
     if module=="ZBayMotors" then
         local r
         if args.op=="mark" or nearComputer(p,args) then r=ZBayMotors.request(p,args) end

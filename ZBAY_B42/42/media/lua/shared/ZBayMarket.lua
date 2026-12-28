@@ -279,6 +279,7 @@ function M.request(p,a)
     end
     if enabled then update(db) else db.ads=db.ads or {} end
     local u=account(db,key)
+    if isServer() and SpiffosJackpot then SpiffosJackpot.reconcile(p,u) end
     local msg
     if not enabled and a.op~="cancel" and a.op~="cashout" then msg="Disabled"
     elseif a.op~="view" then
@@ -321,5 +322,7 @@ end
 
 function M.walletForDealer(p)
     if not isServer() then return end
-    return account(ModData.getOrCreate("ZBayMarket42"),p:getUsername())
+    local u=account(ModData.getOrCreate("ZBayMarket42"),p:getUsername())
+    if SpiffosJackpot then SpiffosJackpot.reconcile(p,u) end
+    return u
 end

@@ -19,5 +19,14 @@
     "Sandbox_ZBay42_CarStandard": "Standard vehicle price ($)",
     "Sandbox_ZBay42_CarHeavy": "Heavy-duty vehicle price ($)",
     "Sandbox_ZBay42_CarSport": "Sport vehicle price ($)",
-    "Sandbox_ZBay42_CarDiscountPrice": "Used price (% of new)"
+    "Sandbox_ZBay42_CarDiscountPrice": "Used price (% of new)",
+    "Sandbox_ZBay42_JackpotEnabled": "Enable Spiffo's Jackpot",
+    "Sandbox_ZBay42_JackpotDuel": "Enable Duel",
+    "Sandbox_ZBay42_JackpotSlots": "Enable slots",
+    "Sandbox_ZBay42_JackpotRoulette": "Enable roulette",
+    "Sandbox_ZBay42_JackpotBlackjack": "Enable blackjack",
+    "Sandbox_ZBay42_JackpotMin": "Minimum bet ($)",
+    "Sandbox_ZBay42_JackpotMax": "Maximum bet ($)",
+    "Sandbox_ZBay42_JackpotChance": "Duel - win chance (%)",
+    "Sandbox_ZBay42_JackpotVolume": "Jackpot effects volume (%)"
 }
