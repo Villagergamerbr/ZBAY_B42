@@ -169,9 +169,9 @@ Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100
 
 ## Cartões encontrados em zumbis
 
-No modo solo, quando um zumbi morre, o ZBAY identifica os cartões de crédito que já estavam no inventário dele, inclusive dentro de carteiras. Os tipos aceitos são `Base.CreditCard` e `Base.CreditCard_Stolen`. A quantidade de cartões que aparece no mundo continua a cargo do jogo. A regra não é retroativa para corpos antigos ou cartões recolhidos antes desta versão.
+No modo solo, quando um zumbi morre, o ZBAY identifica os cartões de crédito que já estavam no inventário dele, inclusive dentro de carteiras. Os tipos aceitos são `Base.CreditCard` e `Base.CreditCard_Stolen`. A quantidade de cartões que aparece no mundo continua a cargo do jogo. Se faltar a marca da morte, o ATM inicializa o saldo uma única vez. Isso também permite usar cartões antigos cuja origem já não pode ser determinada. Cartões emitidos ou revogados pelo Knox Bank e cartões entregues pela loja a partir desta versão ficam excluídos.
 
-No caixa eletrônico, abra o seletor no topo e escolha **Cartão encontrado** pelo número. O saldo e o extrato acompanham o item. Depósitos consomem dinheiro físico e saques devolvem notas e maços. O limite bancário por operação continua valendo. Para trocar de cartão após mover itens, use **Atualizar**. Se o cartão sair do inventário antes da operação, a tentativa é cancelada.
+Se houver apenas um cartão encontrado e nenhum cartão pessoal ativo no inventário, o ATM abre direto no cartão encontrado. Use o seletor no topo para voltar a **Minha conta** ou escolher outro cartão pelo número. O saldo e o extrato acompanham o item. Depósitos consomem dinheiro físico e saques devolvem notas e maços. O limite bancário por operação continua valendo. Para trocar de cartão após mover itens, use **Atualizar**. Se o cartão sair do inventário antes da operação, a tentativa é cancelada.
 
 O computador só acessa a conta pessoal. Compras, apostas e emissão de segunda via continuam vinculadas ao Knox Bank. Perder o cartão encontrado significa perder acesso ao saldo até recuperar o item.
 
@@ -206,7 +206,7 @@ Os sorteios de dinheiro e de cartões são independentes. O dinheiro é gerado n
 | ZombieBundles | Ligado | Permite agrupar notas de $1 em maços de $100 |
 | ZombieBundleChance | 100% | Chance de agrupar quando o valor sorteado atinge $100 |
 | DeliveryNotice | Ligado | Aviso visual com o número do pedido ao aguardar a área, bloquear, falhar ou entregar |
-| DeliverySound | Ligado | Efeito local depois que a caixa aparece no chão |
+| DeliverySound | Ligado | Alerta de interface local quando a caixa aparece no chão. O volume geral do jogo também se aplica |
 | DeliveryVolume | 50% | Volume do efeito de entrega. Zero silencia |
 | DeliveryStoneChance | 0% | Risco por pedido de receber uma única pedra no lugar da compra, sem reembolso |
 

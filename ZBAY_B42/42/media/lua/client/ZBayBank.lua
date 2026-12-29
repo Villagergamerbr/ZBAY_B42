@@ -142,8 +142,7 @@ function B.take(p,n)
     return false,"CashError"
 end
 
--- Only vanilla cards already present when a zombie dies qualify.
--- Never promote an issued (including revoked) Knox card or a store purchase.
+-- Issued cards (even revoked ones) and store stock cannot become loot.
 local cardTypes={CARD,"Base.CreditCard_Stolen"}
 local function initialFunds()
     if ZombRand(100)>=B.option("LootCardFunded",20) then return 0 end
@@ -155,6 +154,24 @@ local function initialFunds()
     return 1+ZombRand(threshold)
 end
 
+local function recover(card)
+    local data=card:getModData()
+    if data.ZBayIssued or data.ZBayStoreCard then return nil end
+    if not data.ZBayRecovered then
+        local a={balance=0,entries={}}
+        record(a,"Opening",initialFunds())
+        data.ZBayRecovered=a
+    end
+    return data.ZBayRecovered
+end
+
+function B.markStoreCard(item)
+    local id=item:getFullType()
+    if id==CARD or id=="Base.CreditCard_Stolen" then
+        item:getModData().ZBayStoreCard=true
+    end
+end
+
 Events.OnZombieDead.Add(function(z)
     if isClient() or isServer() or not B.option("LootCards",true) then return end
     local inv=z:getInventory()
@@ -162,17 +179,12 @@ Events.OnZombieDead.Add(function(z)
     for _,id in ipairs(cardTypes) do
         local list=inv:getAllTypeRecurse(id)
         for i=0,list:size()-1 do
-            local data=list:get(i):getModData()
-            if not data.ZBayIssued and not data.ZBayRecovered then
-                local a={balance=0,entries={}}
-                record(a,"Opening",initialFunds())
-                data.ZBayRecovered=a
-            end
+            recover(list:get(i))
         end
     end
 end)
 
-function B.foundCards(p)
+function B.foundCards(p,atATM)
     local cards={}
     if not enabled(p) or not B.option("LootCards",true) then return cards end
     for _,id in ipairs(cardTypes) do
@@ -180,7 +192,9 @@ function B.foundCards(p)
         for i=0,list:size()-1 do
             local card=list:get(i)
             local data=card:getModData()
-            if not data.ZBayIssued and data.ZBayRecovered then
+            -- Some cards appear after the death callback, e.g. newly opened wallets.
+            if atATM then recover(card) end
+            if not data.ZBayIssued and not data.ZBayStoreCard and data.ZBayRecovered then
                 cards[#cards+1]=card
             end
         end

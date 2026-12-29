@@ -50,8 +50,45 @@ rolls={0}
 Events.OnZombieDead.run(zombie)
 check(ledger(none).balance==0,"no funded cards")
 ZombRand=original
-inv:AddItem("Base.CreditCard")
-check(#B.foundCards(player)==0,"plain inventory cards ignored")
+local store=inv:AddItem("Base.CreditCard")
+B.markStoreCard(store)
+local revoked=inv:AddItem("Base.CreditCard")
+revoked:getModData().ZBayIssued=2
+check(#B.foundCards(player,true)==0,"purchased and revoked cards ignored")
+local late=inv:AddItem("Base.CreditCard")
+local machine,area=computer(72)
+machine.name="location_business_bank_01_64"
+here=area
+cfg.LootCardFunded=100
+cfg.LootCardCommon=7
+cfg.LootCardMax=8
+cfg.LootCardRare=100
+rolls={99,99,0}
+function ZombRand(max)
+    local value=table.remove(rolls,1)
+    check(value and value<max,"late card rerolled")
+    return value
+end
+menu(machine).atm.click():perform()
+local first=buttons.UI_ZBay_Deposit.target
+check(first.found==late and first.account.balance==8 and first.selector.selected==2,"unmarked card auto-selected")
+first.amount:setText("8")
+first.take.click()
+check(ledger(late).balance==0 and B.cash(player)==8 and personal.balance==1000,"late withdrawal")
+first:close()
+menu(machine).atm.click():perform()
+first=buttons.UI_ZBay_Deposit.target
+check(first.found==late and first.account.balance==0,"empty card reopens without reroll")
+first.amount:setText("8")
+first.put.click()
+check(ledger(late).balance==8 and B.cash(player)==0,"late deposit")
+first:selectAccount(nil)
+check(first.account==personal and first.selector.selected==1,"manual choice stays selected")
+first:close()
+ZombRand=original
+inv:Remove(late)
+inv:Remove(revoked)
+inv:Remove(store)
 for _,v in ipairs({bag,empty,stolen}) do corpse:Remove(v) inv:AddItem(v) end
 check(#B.foundCards(player)==3 and not B.hasCard(player),"nested cards, no personal card")
 check(not B.pay(player,1,4) and not B.marketPay(player,1,5) and not B.carPay(player,1,6),"no purchases")

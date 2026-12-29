@@ -72,7 +72,7 @@ local previousSound,previousHalo=getSoundManager,player.setHaloNote
 local sound,notice,vol=0,0,0
 function getSoundManager()
     return {playUISound=function(_,name)
-        check(name=="StoreItemParcelLarge","parcel sound")
+        check(name=="UIObjectMenuObjectPlace","parcel sound")
         sound=sound+1
         return 77
     end,getUIEmitter=function() return {setVolume=function(_,id,v) vol=v end} end}

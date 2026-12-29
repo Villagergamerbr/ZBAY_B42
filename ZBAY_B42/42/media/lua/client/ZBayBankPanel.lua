@@ -32,9 +32,14 @@ function Panel:selectAccount(card)
     self:refresh()
 end
 
-function Panel:refresh()
+function Panel:refresh(opening)
+    local personalPresent=B.hasCard(self.player)
     if self.selector then
-        self.cards=B.foundCards(self.player)
+        self.cards=B.foundCards(self.player,true)
+        if opening and not personalPresent and #self.cards==1 then
+            self.found=self.cards[1]
+            self.account=self.found:getModData().ZBayRecovered
+        end
         self.selector:clear()
         self.selector:addOption(tr("PersonalAccount"))
         local selected=1
@@ -51,9 +56,10 @@ function Panel:refresh()
         end
         self.selector.selected=selected
         self.selector:setEnabled(#self.cards>0)
+        if #self.cards==0 and not personalPresent and not self.notice then self.notice=tr("LootCardNone") end
     end
     self.cash=B.cash(self.player)
-    self.present=self.found~=nil or B.hasCard(self.player)
+    self.present=self.found~=nil or personalPresent
     self.issue:setVisible(not self.found)
     self.issue:setEnable(not self.present)
     self.issue:setTitle(tr(self.account.card and "Reissue" or "Issue"))
@@ -119,7 +125,7 @@ function Panel:initialise()
         self.selector:initialise()
         self:addChild(self.selector)
     end
-    self:refresh()
+    self:refresh(true)
 end
 
 function Panel:prerender()

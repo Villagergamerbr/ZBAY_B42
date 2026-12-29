@@ -115,6 +115,7 @@ local function pack(order)
         for i=1,n do
             local item = instanceItem(id)
             if not item or item:getFullType()~=id then return nil,"Unavailable" end
+            ZBayBank.markStoreCard(item)
             weight = weight + item:getActualWeight()
             if weight > 20.0001 then return nil,"Heavy" end
             if not bag:AddItem(item) then return nil,"Unavailable" end
@@ -183,8 +184,9 @@ local function notify(p,o)
     local volume=setting("DeliveryVolume",50)
     if volume<=0 then return end
     local mgr=getSoundManager()
+    local id=mgr:playUISound("UIObjectMenuObjectPlace")
+    if not id or id==0 then id=mgr:playUISound("UIActivatePlayButton") end
     local emitter=mgr:getUIEmitter()
-    local id=mgr:playUISound("StoreItemParcelLarge")
     if emitter and id and id~=0 then emitter:setVolume(id,volume/100) end
 end
 

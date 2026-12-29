@@ -200,5 +200,6 @@
     "UI_ZBay_LootCardMissing": "Cartão ausente. Operação cancelada. Você voltou à sua conta.",
     "UI_ZBay_LootCardHelp": "Somente saques e depósitos no caixa eletrônico. Este cartão não permite compras.",
     "UI_ZBay_StoneWarning": "Risco de receber só uma pedra, sem reembolso",
-    "UI_ZBay_StoneReceived": "Pedra recebida no lugar do pedido"
+    "UI_ZBay_StoneReceived": "Pedra recebida no lugar do pedido",
+    "UI_ZBay_LootCardNone": "Nenhum cartão válido. Leve um cartão de crédito e clique em Atualizar."
 }
