@@ -183,7 +183,7 @@ end
 Events.OnClientCommand.Add(function(module,command,p,args)
     if command~="request" or not p or type(args)~="table" then return end
     if module=="ZBayStock" then
-        local reply={player=p:getOnlineID(),msg="NoPower",op=args.op}
+        local reply={player=p:getOnlineID(),msg="NoPower",op=args.op,fromOrders=args.fromOrders==true}
         if nearComputer(p,args) and (args.op=="view" or args.op=="buy" or args.op=="cancel" or args.op=="redirect") then
             local db=prepareStock()
             local wallet=ZBayMarket.walletForDealer(p)

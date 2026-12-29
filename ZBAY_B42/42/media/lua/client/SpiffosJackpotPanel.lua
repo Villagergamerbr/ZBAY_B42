@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISTextEntryBox"
@@ -30,7 +31,7 @@ end
 function P:close()
     self.stake:unfocus()
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     active[self.session.player]=nil
     self.session.jackpot=nil
     if self.session.window then self.session.window:setVisible(true) end
@@ -270,9 +271,9 @@ function P.open(session)
     local panel=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session=session
     panel:initialise()
-    panel:addToUIManager()
+    ZBayKnoxWindows.mount(panel,session,"Jackpot")
     session.jackpot=panel
     active[session.player]=panel
-    session.window:setVisible(false)
+
     panel:send("view")
 end

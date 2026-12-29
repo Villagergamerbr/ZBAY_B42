@@ -56,6 +56,7 @@ function U.button(parent,x,y,w,h,label,fn,paint)
     local b=ISButton:new(x,y,w,h,label,parent,fn)
     b:initialise()
     b.caption=label
+    function b:setTitle(t) self.caption=t end
     b.prerender=function(self)
         local down=self.pressed or self.latched
         if paint then paint(self,down) return end
@@ -63,7 +64,7 @@ function U.button(parent,x,y,w,h,label,fn,paint)
         local d=down and 1 or 0
         if self.mouseOver then U.edge(self,3,3,self.width-6,self.height-6,C.navy,C.navy,1) end
         local y=math.floor((self.height-getTextManager():getFontHeight(UIFont.Small))/2)
-        U.text(self,self.caption,self.width/2+d,y+d,C.ink,nil,true)
+        U.text(self,self.caption,self.width/2+d,y+d,self.enable==false and C.dark or C.ink,nil,true)
     end
     b.render=function() end
     parent:addChild(b)

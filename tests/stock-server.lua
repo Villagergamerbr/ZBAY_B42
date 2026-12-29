@@ -88,8 +88,12 @@ sendClientCommand=sendNow
 sendNow(b,"ZBayStock","request",queued)
 check(wb.credit==76 and not b.data.ZBayCart[id],"MP receipt after shutdown")
 cfg.MPShipping=true
+ZBayShop.open(session)
 ZBayShop.openOrders(session)
-check(session.orders and session.orders.shop.balance==76 and not session.shop,"MP orders standalone")
+check(session.orders and session.orders.shop.balance==76 and session.shop and session.shop.balance==76,"MP orders standalone")
 session.orders:prerender()
 session.orders:close()
+session.shop:network("view")
+check(not session.shop.pending and session.shop.balance==76,"MP shop still receives replies")
+session.shop:close()
 return "STOCK MP SIMULATION PASS"

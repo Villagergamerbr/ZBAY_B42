@@ -12,7 +12,13 @@ A prévia foi renderizada a partir das chamadas de desenho do painel com fontes 
 - Abra aplicativos com dois cliques ou use **Iniciar**. Arraste um ícone até uma posição livre ou solte sobre outro para trocar as posições. Arraste a moldura para mover o computador.
 - Em **Iniciar**, alterne o fundo, a abertura por um ou dois cliques e a inicialização. **Restaurar posição dos ícones** reorganiza os atalhos. As escolhas pertencem ao personagem.
 - Confira os atalhos com o editor de economia e os minijogos habilitados e desabilitados. [MP] O atalho Meus pedidos segue a configuração de entregas agendadas.
-- Teste a troca de aplicativos e o retorno à área de trabalho. Nesta etapa, cada aplicativo mantém a própria janela. Minimização e janelas simultâneas ficam para a etapa seguinte.
+### Janelas e preferências
+
+- Arraste a barra de título. Os três botões minimizam, alternam o tamanho e fecham o aplicativo. O conteúdo dos aplicativos antigos fica centralizado ao maximizar. Em telas menores que o painel mínimo, ele abre em uma janela separada.
+- Clique na tarefa ativa para minimizar ou em outra tarefa para restaurar e alternar. Abrir o mesmo atalho recupera a janela existente. O mapa e a revisão da compra usam a mesma tarefa do aplicativo de origem.
+- **Configurações** tem quatro abas. Em **Área de trabalho**, ajuste o tamanho do monitor, cores, atalhos, sons, inicialização e comportamento das janelas. Reabra o computador para aplicar o tamanho. As opções de texto ampliado afetam títulos e atalhos.
+- Em **Loja e entregas**, escolha filtros iniciais, ordenação, pagamento, frete e avisos. O volume individual é uma porcentagem do limite do Sandbox. A aba **Diagnóstico** mantém as verificações e a confirmação de cada correção.
+- Teste o carrinho com o mapa aberto, minimize, abra o banco e volte ao mapa. Repita com a loja e Meus pedidos simultaneamente. Corte a energia com tarefas minimizadas e confirme que não restaram janelas órfãs.
 
 ## Instalação e teste manual
 

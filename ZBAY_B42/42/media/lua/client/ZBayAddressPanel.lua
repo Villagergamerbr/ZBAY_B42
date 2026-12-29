@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ISUI/ISPanel"
 require "ISUI/ISComboBox"
 require "ISUI/ISTextEntryBox"
@@ -101,7 +102,7 @@ end
 function P:close()
     self.nameBox:unfocus()
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     self.panel.addressPanel=nil
     self.panel:setVisible(true)
 end
@@ -209,11 +210,11 @@ function P.open(panel,tracking)
     if panel.addressPanel then return end
     local n=panel.player:getPlayerNum()
     local sw,sh=getPlayerScreenWidth(n),getPlayerScreenHeight(n)
-    local w,h=math.min(820,sw),math.min(610,sh)
+    local w,h=ZBayKnoxWindows.bounds(panel.shop.session,math.min(820,sw),math.min(610,sh))
     local p=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     p.player,p.panel,p.book,p.tracking=panel.player,panel,panel.book,tracking
     p:initialise()
-    p:addToUIManager()
+    ZBayKnoxWindows.mount(p,panel.shop.session,"Orders", panel)
     panel.addressPanel=p
     panel:setVisible(false)
 end

@@ -21,7 +21,14 @@ function ISButton:new(x,y,w,h,label,target,callback)
     b.label,b.click,b.target = label,function() callback(target,b) end,target
     return b
 end
-ISPanel.setVisible = noop
+function ISPanel:setVisible(v) self.visible=v end
+function ISPanel:removeChild(b) b.detached=true end
+function ISPanel:bringToTop() self.raised=true end
+function ISPanel:setWidth(w) self.width=w end
+function ISPanel:setHeight(h) self.height=h end
+ISButton.bringToTop=ISPanel.bringToTop
+ISButton.setWidth=ISPanel.setWidth
+ISButton.setHeight=ISPanel.setHeight
 windows, lights, sounds = 0, 0, 0
 function ISPanel:addToUIManager() windows = windows + 1 end
 function ISPanel:removeFromUIManager() windows = windows - 1 end
@@ -80,6 +87,9 @@ function ISButton:setVisible(v) self.visible=v end
 function ISButton:setX(x) self.x=x end
 function ISButton:setY(y) self.y=y end
 function ISButton:setCapture(v) self.captured=v end
+ISPanel.setX=ISButton.setX
+ISPanel.setY=ISButton.setY
+ISPanel.setCapture=ISButton.setCapture
 clockMS=0
 function getTimestampMs() return clockMS end
 function getTexture(path) return path end

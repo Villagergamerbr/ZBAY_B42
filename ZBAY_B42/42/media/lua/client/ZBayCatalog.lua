@@ -13,7 +13,14 @@ local function label(key, fallback)
 end
 
 -- Iterative merge sort avoids Kahlua's stack limit on large mod lists.
-local function sortRows(rows)
+local function sortRows(rows,mode)
+    local function before(a,b)
+        if mode and mode>1 and a.price~=b.price then
+            if mode==2 then return a.price<b.price end
+            return a.price>b.price
+        end
+        return a.name<b.name or (a.name==b.name and a.id<b.id)
+    end
     local count, width, temp = #rows, 1, {}
     while width < count do
         for start = 1, count, width * 2 do
@@ -23,7 +30,7 @@ local function sortRows(rows)
             for i=start,last do
                 local a,b = rows[left],rows[right]
                 if right > last or (left < middle and
-                    (a.name < b.name or (a.name == b.name and a.id < b.id))) then
+                    before(a,b)) then
                     temp[i] = a
                     left = left+1
                 else
@@ -110,6 +117,7 @@ function Catalog.filter(data, cat, sub, query, cart)
     return rows
 end
 
+Catalog.sortRows=sortRows
 function Catalog.change(data, cart, id, delta)
     if not data.byId[id] or data.byId[id].blocked or (delta ~= 1 and delta ~= -1) then return false end
     local n = (cart[id] or 0) + delta

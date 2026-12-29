@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayKnoxUI"
 require "ISUI/ISPanel"
 ZBayKnoxDesktop=ISPanel:derive("ZBayKnoxDesktop")
@@ -45,6 +46,9 @@ end
 
 function Desktop:menu(show)
     self.start.latched=show
+    if show and self.front then ZBayKnoxWindows.blur(self.front.body) end
+    ZBayKnoxWindows.show(self)
+    for _,b in ipairs(self.menuButtons) do if b.titleFn then b.caption=b.titleFn() end end
     for _,b in ipairs(self.menuButtons) do b:setVisible(show) end
     for _,b in ipairs(self.icons) do b:setVisible(not show) end
     self.selected=nil
@@ -53,13 +57,14 @@ end
 function Desktop:launch(app)
     if not self.session.canUse() then return end
     self:menu(false)
-    app.open(self.session)
+    local f=self.byApp[app.id]
+    if f then f:focus() else app.open(self.session) end
 end
 
 local function paintIcon(b)
     local d=b.target
     local x=math.floor(b.width/2)
-    local size=math.max(12,math.min(48,b.height-29))
+    local size=math.max(12,math.min(d.prefs.bigIcons and 64 or 48,b.height-29))
     local y=math.floor((b.height-size-22)/2)
     if d.selected==b or b.mouseOver then
         U.fill(b,3,2,b.width-6,b.height-4,C.navy,d.selected==b and 0.76 or 0.42)
@@ -67,9 +72,9 @@ local function paintIcon(b)
     end
     if not U.image(b,b.app.id,x-size/2,y,size,size) then U.mark(b,x-18,y+8,12) end
     local ty=y+size+2
-    U.text(b,b.app.name,x-1,ty,C.black,nil,true)
-    U.text(b,b.app.name,x+1,ty+1,C.black,nil,true)
-    U.text(b,b.app.name,x,ty,C.white,nil,true)
+    U.text(b,b.app.name,x-1,ty,C.black,d.prefs.largeText and UIFont.Medium or UIFont.Small,true)
+    U.text(b,b.app.name,x+1,ty+1,C.black,d.prefs.largeText and UIFont.Medium or UIFont.Small,true)
+    U.text(b,b.app.name,x,ty,C.white,d.prefs.largeText and UIFont.Medium or UIFont.Small,true)
 end
 
 function Desktop:addIcon(app)
@@ -111,7 +116,7 @@ function Desktop:addIcon(app)
         elseif x>=0 and x<self.width and y>=0 and y<self.height then
             local now=getTimestampMs()
             if d.prefs.singleClick or (d.selected==self and now-d.lastClick<=500) then
-                getSoundManager():playUISound("UIActivatePlayButton")
+                if not d.prefs.quiet then getSoundManager():playUISound("UIActivatePlayButton") end
                 d:launch(self.app)
             else d.selected=self d.lastClick=now end
         end
@@ -156,6 +161,7 @@ function Desktop:addMenu()
             d.prefs[field]=not d.prefs[field]
             btn.caption=title()
         end)
+        b.titleFn=title
         b.caption=title()
     end
     preference("Wallpaper","plain","Solid","Dusk")
@@ -169,7 +175,7 @@ function Desktop:finishBoot()
     if not self.boot then return end
     self.boot=nil
     self.cover:setVisible(false)
-    getSoundManager():playUISound("UIActivatePlayButton")
+    if not self.prefs.quiet then getSoundManager():playUISound("UIActivatePlayButton") end
     self.session.started=true
 end
 
@@ -177,6 +183,7 @@ function Desktop:initialise()
     ISPanel.initialise(self)
     self.prefs=ZBayOrders.preferences(self.session.player)
     self.icons={}
+    self.frames,self.byApp,self.serial={},{},0
     self.sx,self.sy=36,30
     self.sw,self.sh=self.width-72,self.height-82
     self.columns=math.max(2,math.floor(self.sw/136))
@@ -230,13 +237,13 @@ function Desktop:prerender()
     if not self.prefs.plain then U.image(self,"Dusk",x,y,w,h-40) end
     local bar=y+h-40
     U.bevel(self,x,bar,w,40,false)
-    if w>=650 then U.text(self,"KnoxOS 93",x+135,bar+10,C.dark,UIFont.Medium) end
+    if w>=650 and #self.frames==0 then U.text(self,"KnoxOS 93",x+135,bar+10,C.dark,UIFont.Medium) end
     U.bevel(self,x+w-89,bar+4,84,32,true)
     local minutes=math.floor(getGameTime():getTimeOfDay()*60)
     U.text(self,pad(math.floor(minutes/60)%24)..":"..pad(minutes%60),x+w-47,bar+10,C.ink,nil,true)
     if self.start.latched then
         U.bevel(self,x+4,self.menuY,270,bar-self.menuY,false)
-        U.fill(self,x+7,self.menuY+3,264,28,C.navy)
+        U.fill(self,x+7,self.menuY+3,264,28,ZBayKnoxWindows.color(self))
         U.text(self,"KnoxOS 93",x+15,self.menuY+6,C.white,UIFont.Medium)
     end
 end

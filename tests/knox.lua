@@ -45,10 +45,40 @@ clockMS=2700
 icon:onMouseDoubleClick(20,20)
 icon:onMouseUp(20,20)
 check(d.session.shop~=nil,"second click opens")
-d.session.shop:close()
+local shop=d.session.shop
+local sf=d.front
+shop.search.text="paper"
+sf:minimize()
+check(sf.minimized and not d.front,"minimized")
+d:launch(d.icons[4].app)
+local settings=d.session.settings
+local cf=d.front
+check(settings and #d.frames==2 and cf.id=="Settings","second window")
+cf:prerender()
+cf.task:prerender()
+settings:prerender()
+buttons.UI_ZBay_PrefAccent.click()
+buttons.UI_ZBay_PrefRemember.click()
+buttons.UI_ZBay_PrefSize.click()
+check(d.prefs.accent==2 and d.prefs.remember,"customization")
+cf:onMouseDown(50,10)
+cf:onMouseMove(5,5)
+cf:onMouseUp()
+check(cf.x>=d.sx and cf.y>=d.sy and d.prefs.positions.Settings,"clamped movement")
+cf.maxBtn.click()
+check(cf.width==d.sw and cf.height==d.sh-40,"maximized")
+cf.maxBtn.click()
+check(cf.width==settings.width+8,"restored size")
+sf.task.click()
+check(d.front==sf and not sf.minimized and shop.search.text=="paper","state restored")
+d:launch(d.icons[1].app)
+check(#d.frames==2 and d.session.shop==shop,"single instance")
+cf.exitBtn.click()
+check(#d.frames==1 and d.front==sf,"close background window")
+shop:close()
 stop()
 d=start()
-check(not d.boot and d.icons[1].slot==5,"saved layout and skip")
+check(d.width==936 and not d.boot and d.icons[1].slot==5,"saved layout and skip")
 d.start.click()
 buttons.UI_ZBay_KnoxArrange.click()
 check(d.icons[1].slot==1,"restore layout")
@@ -66,6 +96,14 @@ d.icons[1]:onMouseDown(10,10)
 d.icons[1]:onMouseUp(10,10)
 check(d.session.shop,"single click option")
 d.session.shop:close()
+d.prefs.sort=2
+d:launch(d.icons[1].app)
+local items=d.session.shop.rows
+for i=2,#items do check(items[i-1].price<=items[i].price,"ascending price") end
+d.prefs.sort=3
+d.session.shop:refresh(true)
+items=d.session.shop.rows
+for i=2,#items do check(items[i-1].price>=items[i].price,"descending price") end
 stop()
 player.data={}
 d=start()

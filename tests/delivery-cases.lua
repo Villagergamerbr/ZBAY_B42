@@ -182,6 +182,34 @@ session.shop:showCart()
 session.shop.checkout.click()
 check(session.shop.orderPanel.card and session.shop.orderPanel.fast=="EconomyShip","checkout defaults")
 session.shop:close()
+local machine,sq=computer(72)
+here=sq
+menu(machine).on.click():perform()
+local desk=buttons[""].target
+desk:finishBoot()
+desk:launch(desk.icons[1].app)
+local store=desk.session.shop
+store:showCart()
+store.checkout.click()
+local checkout=store.orderPanel
+buttons.UI_ZBay_Destinations.click()
+local mapView=checkout.addressPanel
+local task=desk.front
+check(task.body==mapView and #desk.frames==1,"nested map in store task")
+mapView:choose({x=123,y=60,z=0},true)
+task:minimize()
+desk:launch(desk.icons[3].app)
+check(desk.session.orders and #desk.frames==2,"independent order view with cart")
+task.task.click()
+check(desk.front==task and task.body==mapView and mapView.dest.x==123 and store.cart[id]==1,"map and cart restored")
+mapView:close()
+check(task.body==checkout,"back to checkout")
+checkout:close()
+check(task.body==store,"back to shop")
+task:minimize()
+sq.grid=false
+Events.OnTick.run()
+check(windows==0 and #desk.frames==0,"outage closes minimized and active tasks")
 ISPanel.addChild=oldAdd
 UIWorldMap=nil
 ZBayPostOffices=offices

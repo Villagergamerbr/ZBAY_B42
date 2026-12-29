@@ -240,7 +240,7 @@ function O.notify(p,o)
         p:setHaloNote("ZBAY #"..o.id.." - "..tr(o.state=="Delivered" and o.stone and "StoneReceived" or o.state))
     end
     if prefs.muteSound or o.state~="Delivered" or not setting("DeliverySound",true) then return end
-    local volume=setting("DeliveryVolume",50)
+    local volume=setting("DeliveryVolume",50)*(prefs.deliveryLevel or 100)/100
     if volume<=0 then return end
     local mgr=getSoundManager()
     local id=mgr:playUISound("UIObjectMenuObjectPlace")

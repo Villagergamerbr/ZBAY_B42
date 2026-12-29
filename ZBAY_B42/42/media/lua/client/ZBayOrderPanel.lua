@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayAddressPanel"
 local D=ZBayDelivery
 require "ISUI/ISPanel"
@@ -19,7 +20,7 @@ end
 function Panel:close()
     if self.addressPanel then self.addressPanel:close() end
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     self.shop.orderPanel=nil
     if self.shop.standalone then
         self.shop.session.orders=nil
@@ -215,11 +216,11 @@ function Panel.open(shop,checkout)
     p.fast=D.mode(prefs.shipping)
     p.card=not isClient() and prefs.card==true
     p:initialise()
-    p:addToUIManager()
+    ZBayKnoxWindows.mount(p,shop.session,"Orders", not shop.standalone and shop or nil)
     shop.orderPanel=p
     if shop.standalone then
         shop.session.orders=p
-        shop.session.window:setVisible(false)
+
     else
         shop.search:unfocus()
         shop:setVisible(false)

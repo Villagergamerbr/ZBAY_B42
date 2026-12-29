@@ -44,6 +44,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.window then session.window.closing=true end
     if session.orders then session.orders:close() end
     if session.settings then session.settings:close() end
     if session.economy then session.economy:close() end
@@ -100,19 +101,13 @@ local function apps(session)
 end
 
 local function open(session)
-    if session.orders then (session.orders.addressPanel or session.orders):bringToTop() return end
-    if session.settings then session.settings:bringToTop() return end
-    if session.economy then session.economy:bringToTop() return end
-    if isClient() then ZBayEconomyPanel.sync(session) end
-    if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
-    if session.jackpot then session.jackpot:bringToTop() return end
-    if session.motors then session.motors:bringToTop() return end
-    if session.market then session.market:bringToTop() return end
-    if session.bank then session.bank:bringToTop() return end
-    if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
+    if isClient() then ZBayEconomyPanel.sync(session) end
     local n = session.player:getPlayerNum()
-    local w, h = math.min(936,getPlayerScreenWidth(n)),math.min(594,getPlayerScreenHeight(n))
+    local size=ZBayOrders.preferences(session.player).monitorSize
+    local width,height=1056,810
+    if size==2 then width,height=936,704 elseif size==3 then width,height=1200,884 end
+    local w,h=math.min(width,getPlayerScreenWidth(n)),math.min(height,getPlayerScreenHeight(n))
     local x = getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2
     local y = getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2
     local panel = Desktop:new(x, y, w, h)

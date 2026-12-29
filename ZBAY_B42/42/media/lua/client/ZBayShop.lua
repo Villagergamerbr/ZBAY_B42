@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayOrderPanel"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
@@ -9,7 +10,17 @@ ZBayShop = ISPanel:derive("ZBayShop")
 local Shop = ZBayShop
 local C = ZBayCatalog
 local S,E=ZBayStock,ZBayEconomy
-local active={}
+local active,history={},{}
+local function syncPeer(peer,reply)
+    if not peer then return end
+    peer.balance=reply.balance
+    if reply.seq then peer.seq=reply.seq end
+    local panel=peer.orderPanel
+    if panel and not panel.checkout then
+        local n=#panel.book.list
+        panel:select(panel.index==0 and n or math.min(panel.index,n))
+    end
+end
 local submitted={}
 Events.OnGameStart.Add(function() submitted={} end)
 
@@ -35,7 +46,7 @@ function Shop:network(op,panel)
     if self.pending or not self.session.canUse() then return end
     local p,s=self.session.player,self.session.sq
     local db=E.data()
-    local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ(),revision=db.revision,stockRev=db.stockRev}
+    local a={op=op,fromOrders=self.standalone==true,x=s:getX(),y=s:getY(),z=s:getZ(),revision=db.revision,stockRev=db.stockRev}
     if panel then
         a.address=panel.book.address
         a.fee=panel.fee
@@ -67,7 +78,8 @@ function Shop:network(op,panel)
 end
 Events.OnServerCommand.Add(function(module,command,r)
     if module~="ZBayStock" then return end
-    local p=active[r.player]
+    local p,peer=active[r.player],history[r.player]
+    if r.fromOrders then p,peer=peer,p end
     if command=="arrival" then
         for i=0,getNumActivePlayers()-1 do
             local pl=getSpecificPlayer(i)
@@ -80,6 +92,7 @@ Events.OnServerCommand.Add(function(module,command,r)
                 book.list[index]=r.order
                 ZBayOrders.refreshPickups(pl)
                 ZBayOrders.notify(pl,r.order)
+                syncPeer(peer,r)
                 if p then
                     p.balance=r.balance
                     if p.orderPanel and not p.orderPanel.checkout then p.orderPanel:select(p.orderPanel.index) end
@@ -101,12 +114,15 @@ Events.OnServerCommand.Add(function(module,command,r)
             end
         end
     end
-    if not p then return end
-    p.pending=false
-    p.balance=r.balance
-    local book=ZBayOrders.book(p.session.player)
+    if not p and not peer then return end
+    if p then p.pending=false end
+    local owner=(p or peer).session.player
+    local book=ZBayOrders.book(owner)
     if r.orders then book.list=r.orders elseif r.op=="view" then book.list={} end
-    ZBayOrders.refreshPickups(p.session.player)
+    ZBayOrders.refreshPickups(owner)
+    syncPeer(peer,r)
+    if not p then return end
+    p.balance=r.balance
     p.seq=r.seq
     p.status=tr(r.msg)..(r.balance and "   $"..r.balance or "")
     if not p.standalone then p:refresh(false) end
@@ -140,13 +156,15 @@ function Shop:refresh(reset)
         self.rows = C.filter(self.data, nil, nil, "", self.cart)
     else
         self.rows = C.filter(self.data, cat, sub, self.search:getText())
-        if self.onlyDeals then
+        local prefs=ZBayOrders.preferences(self.session.player)
+        if self.onlyDeals or prefs.inStock then
             local offers={}
             for _,r in ipairs(self.rows) do
-                if r.discount>0 then offers[#offers+1]=r end
+                if (not self.onlyDeals or r.discount>0) and (not prefs.inStock or r.left>0) then offers[#offers+1]=r end
             end
             self.rows=offers
         end
+        if prefs.sort==2 or prefs.sort==3 then self.rows=C.sortRows(self.rows,prefs.sort) end
     end
     self.pages = math.max(1, math.ceil(#self.rows / self.capacity))
     self.page = math.min(self.pages, math.max(1, self.page))
@@ -237,6 +255,8 @@ function Shop:initialise()
         p.deals:setTitle(tr(p.onlyDeals and "Catalog" or "Deals"))
         p:refresh(true)
     end)
+    self.onlyDeals=ZBayOrders.preferences(self.session.player).deals==true
+    if self.onlyDeals then self.deals:setTitle(tr("Catalog")) end
     table.insert(self.filters,self.deals)
     self.controls = {}
     self.line = math.max(54,2*getTextManager():getFontHeight(UIFont.Small)+12)
@@ -340,7 +360,7 @@ function Shop:close()
     if self.orderPanel then self.orderPanel:close() end
     self.search:unfocus()
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     self.session.shop = nil
     if self.session.window then self.session.window:setVisible(true) end
 end
@@ -352,11 +372,11 @@ function Shop.openOrders(session)
     local source={standalone=true,session=session,amount=0,network=Shop.network,
         x=getPlayerScreenLeft(n),y=getPlayerScreenTop(n),width=getPlayerScreenWidth(n),height=getPlayerScreenHeight(n)}
     function source:detach()
-        if isClient() then active[session.player:getOnlineID()]=nil end
+        if isClient() then history[session.player:getOnlineID()]=nil end
     end
     ZBayOrderPanel.open(source,false)
     if isClient() then
-        active[session.player:getOnlineID()]=source
+        history[session.player:getOnlineID()]=source
         source:network("view")
     end
 end
@@ -365,15 +385,15 @@ function Shop.open(session)
     if session.shop then session.shop:bringToTop() return end
     local n = session.player:getPlayerNum()
     local sw,sh = getPlayerScreenWidth(n),getPlayerScreenHeight(n)
-    local w,h = math.min(840,sw),math.min(630,sh)
+    local w,h = ZBayKnoxWindows.bounds(session,math.min(840,sw),math.min(630,sh))
     local panel = Shop:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session = session
     panel:initialise()
-    panel:addToUIManager()
+    ZBayKnoxWindows.mount(panel,session,"Shop")
     session.shop = panel
     if isClient() then
         active[session.player:getOnlineID()]=panel
         panel:network("view")
     end
-    session.window:setVisible(false)
+
 end

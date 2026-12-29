@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayStock"
 require "ZBayEconomy"
 require "ZBayCatalog"
@@ -26,7 +27,7 @@ function P:close()
     self.search:unfocus()
     self.price:unfocus()
     self.stock:unfocus()
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     self.session.economy=nil
     if self.session.window then self.session.window:setVisible(true) end
 end
@@ -160,8 +161,8 @@ function P.open(s)
         getPlayerScreenTop(n)+(getPlayerScreenHeight(n)-386)/2,620,386)
     p.session=s
     p:initialise()
-    p:addToUIManager()
+    ZBayKnoxWindows.mount(p,s,"Economy")
     s.economy=p
-    s.window:setVisible(false)
+
     if isClient() then active[s.player:getOnlineID()]=p end
 end

@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayOrders"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
@@ -154,7 +155,7 @@ local Panel=ISPanel:derive("ZBayDiagnosticsPanel")
 local function tr(key) return getText("UI_ZBay_Diag"..key) end
 
 function Panel:close()
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     self.session.settings=nil
     if self.session.window then self.session.window:setVisible(true) end
 end
@@ -188,73 +189,122 @@ function Panel:repair()
     self.note=tr(ok and "Done" or "Changed")
 end
 
-function Panel:initialise()
-    ISPanel.initialise(self)
-    self.moveWithMouse=true
-    local function button(x,y,w,key,fn)
-        local b=ISButton:new(x,y,w,30,tr(key),self,fn)
-        b:initialise()
-        self:addChild(b)
-        return b
-    end
-    local w=self.width
-    button(w-116,7,104,"Back",Panel.close)
-    self.prev=button(16,266,42,"Prev",function(p) p:select(p.index-1) end)
-    self.nextBtn=button(68,266,42,"Next",function(p) p:select(p.index+1) end)
-    button(w-390,266,166,"Scan",Panel.refresh)
-    self.fix=button(w-214,266,198,"Review",Panel.repair)
-    local prefs=O.preferences(self.session.player)
-    local half=math.floor((w-42)/2)
-    local function toggle(x,y,key,field)
-        local function label() return tr(key).."  /  "..tr(prefs[field] and "Off" or "On") end
-        local b=button(x,y,half,key,function(panel,btn)
-            prefs[field]=not prefs[field]
-            btn:setTitle(label())
-        end)
-        b:setTitle(label())
-    end
-    toggle(16,390,"Notice","muteNotice")
-    toggle(26+half,390,"Sound","muteSound")
-    local function payment() return tr("Payment").."  /  "..getText(isClient() and "UI_ZBay_Wallet" or prefs.card and "UI_ZBay_Card" or "UI_ZBay_Cash") end
-    local pay=button(16,430,half,"Payment",function(panel,btn)
-        prefs.card=not prefs.card
-        btn:setTitle(payment())
-    end)
-    pay:setEnable(not isClient())
-    pay:setTitle(payment())
-    local function shipping() return tr("Shipping").."  /  "..getText("UI_ZBay_"..D.mode(prefs.shipping)) end
-    local ship=button(26+half,430,half,"Shipping",function(panel,btn)
-        prefs.shipping=prefs.shipping=="Fast" and "EconomyShip" or prefs.shipping=="EconomyShip" and "Normal" or "Fast"
-        btn:setTitle(shipping())
-    end)
-    ship:setTitle(shipping())
+local U=ZBayKnoxUI
+local C=U.colors
+local function desktopText(k) return getText("UI_ZBay_Knox"..k) end
+local function prefText(k) return getText("UI_ZBay_Pref"..k) end
+
+function Panel:tab(name)
+    self.section=name
+    for _,b in ipairs(self.options) do b:setVisible(b.section==name) end
+    for id,b in pairs(self.tabs) do b.latched=id==name end
     self:refresh()
 end
 
-function Panel:prerender()
-    ISPanel.prerender(self)
+function Panel:initialise()
+    ISPanel.initialise(self)
+    self.moveWithMouse=true
+    self.options,self.tabs={},{}
+    local prefs=O.preferences(self.session.player)
     local w=self.width
-    self:drawRect(0,0,w,self.height,1,0.055,0.095,0.125)
-    self:drawRect(0,0,w,44,1,0.06,0.18,0.31)
-    self:drawText("ZBAY  /  "..tr("Title"),16,10,1,1,1,1,UIFont.Medium)
-    self:drawRect(14,87,w-28,157,1,0.10,0.16,0.20)
-    local function line(y,t) self:drawText(t,24,y,0.92,0.96,1,1,UIFont.Small) end
-    self:setStencilRect(14,45,w-28,216)
-    line(57,tr(O.localGame() and "Scope" or "MP"))
-    local row=self.row
-    if row then
-        self:drawText(self.index.." / "..#self.rows.."     "..row.label,24,99,1,0.82,0.46,1,UIFont.Medium)
-        line(137,tr(row.code))
-        line(166,tr(row.action or "Manual"))
-        line(199,row.detail)
-    else
-        self:drawText(tr("Clean"),24,116,0.45,1,0.8,1,UIFont.Medium)
-        line(161,tr("Safe"))
+    local function button(section,x,y,width,label,fn)
+        local b=U.button(self,x,y,width,32,label,fn)
+        b.section=section
+        self.options[#self.options+1]=b
+        return b
     end
-    self:clearStencilRect()
-    line(316,self.note or tr("Hint"))
-    self:drawRect(0,349,w,32,1,0.06,0.18,0.31)
-    line(356,tr("Personal"))
+    local names={"Desktop","Shop","Report","About"}
+    local tw=math.floor((w-32)/4)
+    for i,key in ipairs(names) do
+        local name=key
+        self.tabs[name]=U.button(self,16+(i-1)*tw,16,tw-3,33,prefText(name),function(p) p:tab(name) end)
+    end
+    U.button(self,w-130,430,112,32,tr("Back"),Panel.close)
+    self.prev=button("Report",24,303,42,tr("Prev"),function(p) p:select(p.index-1) end)
+    self.nextBtn=button("Report",74,303,42,tr("Next"),function(p) p:select(p.index+1) end)
+    button("Report",w-404,303,166,tr("Scan"),Panel.refresh)
+    self.fix=button("Report",w-228,303,204,tr("Review"),Panel.repair)
+    local col=math.floor((w-60)/2)
+    local function option(section,i,key,field,title,cycle)
+        local btn=button(section,24+(i%2)*(col+12),112+math.floor(i/2)*43,col,key,function(p)
+            if cycle then prefs[field]=cycle(prefs[field]) else prefs[field]=not prefs[field] end
+        end)
+        btn.labelFn=function() return key.."  /  "..title(prefs[field]) end
+        return btn
+    end
+    local function yes(v) return tr(v and "On" or "Off") end
+    local function no(v) return yes(not v) end
+    option("Desktop",0,desktopText("Wallpaper"),"plain",function(v) return desktopText(v and "Solid" or "Dusk") end)
+    option("Desktop",1,prefText("Accent"),"accent",function(v)
+        return prefText(v==2 and "Teal" or v==3 and "Plum" or "Blue")
+    end,function(v) return (v or 1)%3+1 end)
+    option("Desktop",2,desktopText("Click"),"singleClick",function(v) return desktopText(v and "Single" or "Double") end)
+    option("Desktop",3,desktopText("Startup"),"skipBoot",no)
+    option("Desktop",4,prefText("Remember"),"remember",yes)
+    option("Desktop",5,prefText("Max"),"maxWindows",yes)
+    option("Desktop",6,prefText("Icons"),"bigIcons",yes)
+    option("Desktop",7,prefText("Text"),"largeText",yes)
+    option("Desktop",8,prefText("Sounds"),"quiet",no)
+    button("Desktop",36+col,284,col,prefText("Reset"),function(p)
+        prefs.positions=nil
+        prefs.iconSlots=nil
+        if p.session.window.byApp then p.session.window:layout() end
+    end)
+    option("Desktop",10,prefText("Size"),"monitorSize",function(v)
+        return prefText(v==2 and "Compact" or v==3 and "Large" or "Default")
+    end,function(v) return (v or 1)%3+1 end)
+    option("Shop",0,tr("Payment"),"card",function(v)
+        return getText(isClient() and "UI_ZBay_Wallet" or v and "UI_ZBay_Card" or "UI_ZBay_Cash")
+    end):setEnable(not isClient())
+    option("Shop",1,tr("Shipping"),"shipping",function(v) return getText("UI_ZBay_"..D.mode(v)) end,
+        function(v) return v=="Fast" and "EconomyShip" or v=="EconomyShip" and "Normal" or "Fast" end)
+    option("Shop",2,tr("Notice"),"muteNotice",no)
+    option("Shop",3,tr("Sound"),"muteSound",no)
+    option("Shop",4,prefText("Deals"),"deals",yes)
+    option("Shop",5,prefText("Available"),"inStock",yes)
+    option("Shop",6,prefText("Sort"),"sort",function(v)
+        return prefText(v==2 and "Low" or v==3 and "High" or "Name")
+    end,function(v) return (v or 1)%3+1 end)
+    option("Shop",7,prefText("Volume"),"deliveryLevel",function(v) return (v or 100).."%" end,
+        function(v) return (v or 100)%100+25 end)
+    self:tab("Desktop")
+end
+
+function Panel:prerender()
+    local w=self.width
+    U.bevel(self,0,0,w,self.height,false)
+    U.bevel(self,14,58,w-28,354,true)
+    local function line(y,t,font) U.text(self,t,25,y,C.ink,font) end
+    for _,btn in ipairs(self.options) do
+        if btn.labelFn and btn.section==self.section then btn.caption=btn.labelFn() end
+    end
+    if self.section=="Report" then
+        line(74,tr(O.localGame() and "Scope" or "MP"))
+        local row=self.row
+        self:setStencilRect(22,101,w-44,185)
+        if row then
+            line(116,self.index.." / "..#self.rows.."     "..row.label,UIFont.Medium)
+            line(157,tr(row.code))
+            line(193,tr(row.action or "Manual"))
+            line(230,row.detail)
+        else
+            line(132,tr("Clean"),UIFont.Medium)
+            line(179,tr("Safe"))
+        end
+        self:clearStencilRect()
+        line(359,self.note or tr("Hint"))
+    elseif self.section=="About" then
+        U.mark(self,30,89,18)
+        U.text(self,"KnoxOS 93   /   ZBAY B42",105,95,C.navy,UIFont.Medium)
+        line(167,prefText("Guide"))
+        line(202,prefText("Guide2"))
+        line(237,prefText("Guide3"))
+        line(320,"KNOX SYSTEMS     /     1993")
+    else
+        line(73,prefText(self.section),UIFont.Medium)
+        line(369,prefText(self.section=="Desktop" and "DesktopHint" or "ShopHint"))
+    end
+    line(436,prefText("Saved"))
 end
 
 function R.open(s)
@@ -266,6 +316,6 @@ function R.open(s)
     p.session=s
     p:initialise()
     s.settings=p
-    s.window:setVisible(false)
-    p:addToUIManager()
+
+    ZBayKnoxWindows.mount(p,s,"Settings")
 end

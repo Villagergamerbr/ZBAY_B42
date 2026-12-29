@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ISUI/ISComboBox"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
@@ -26,7 +27,7 @@ end
 function Panel:close()
     self.amount:unfocus()
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     active[self.player]=nil
     if self.session then
         self.session.bank=nil
@@ -201,9 +202,9 @@ function Panel.open(p,canUse,session)
     panel.atm=not session
     panel.account,panel.page=a,1
     panel:initialise()
-    panel:addToUIManager()
+    ZBayKnoxWindows.mount(panel,session,"Bank")
     active[p]=panel
-    if session then session.bank=panel session.window:setVisible(false) end
+    if session then session.bank=panel end
 end
 
 function Panel.tick()

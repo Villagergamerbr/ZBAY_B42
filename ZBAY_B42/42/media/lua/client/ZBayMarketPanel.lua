@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISTextEntryBox"
@@ -15,7 +16,7 @@ function P:close()
     self.qty:unfocus()
     self.price:unfocus()
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     active[self.session.player]=nil
     self.session.market=nil
     if self.session.window then self.session.window:setVisible(true) end
@@ -184,10 +185,10 @@ function P.open(session)
     local p=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     p.session=session
     p:initialise()
-    p:addToUIManager()
+    ZBayKnoxWindows.mount(p,session,"Market")
     session.market=p
     active[session.player]=p
-    session.window:setVisible(false)
+
     p:send("view")
 end
 Events.OnServerCommand.Add(function(module,command,data)

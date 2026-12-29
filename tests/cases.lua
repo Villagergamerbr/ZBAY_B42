@@ -25,7 +25,7 @@ for i=72,75 do
     check(windows==1 and lights==1 and o.name=="appliances_com_01_"..(i+4),"startup")
     if i==73 then
         buttons.UI_ZBay_DiagSettings.click()
-        check(windows==2,"settings window")
+        check(windows==1 and buttons.UI_ZBay_DiagSettings.target.session.settings.knoxFrame,"settings window")
     end
     if i==72 then
         buttons.UI_ZBay_Close.click()

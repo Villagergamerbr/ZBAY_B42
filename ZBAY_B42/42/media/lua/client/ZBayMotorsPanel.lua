@@ -1,3 +1,4 @@
+require "ZBayKnoxWindows"
 require "ZBayMotors"
 require "ZBayBank"
 require "ISUI/ISPanel"
@@ -101,7 +102,7 @@ end
 function P:close()
     if self.preview and self.preview.rotating then self.preview:onMouseUpOutside() end
     self:setVisible(false)
-    self:removeFromUIManager()
+    ZBayKnoxWindows.remove(self)
     active[self.session.player]=nil
     self.session.motors=nil
     if self.session.window then self.session.window:setVisible(true) end
@@ -262,9 +263,9 @@ function P.open(session)
     local panel=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session=session
     panel:initialise()
-    panel:addToUIManager()
+    ZBayKnoxWindows.mount(panel,session,"Motors")
     session.motors=panel
     active[session.player]=panel
-    session.window:setVisible(false)
+
     panel:send("view")
 end
