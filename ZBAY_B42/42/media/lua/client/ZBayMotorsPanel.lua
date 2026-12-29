@@ -3,6 +3,7 @@ require "ZBayMotors"
 require "ZBayBank"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
+require "ISUI/ISTextEntryBox"
 require "Vehicles/ISUI/ISUI3DScene"
 ZBayMotorsPanel=ISPanel:derive("ZBayMotorsPanel")
 local P=ZBayMotorsPanel
@@ -95,11 +96,17 @@ local function setupOrbit(scene)
         apply()
         return true
     end
+    function scene:resetCamera()
+        if self.rotating then self:onMouseUpOutside() end
+        yaw,pitch,zoom=270,0,4
+        apply()
+    end
     scene:setView("UserDefined")
     apply()
 end
 
 function P:close()
+    self.search:unfocus()
     if self.preview and self.preview.rotating then self.preview:onMouseUpOutside() end
     self:setVisible(false)
     ZBayKnoxWindows.remove(self)
@@ -107,25 +114,62 @@ function P:close()
     self.session.motors=nil
     if self.session.window then self.session.window:setVisible(true) end
 end
-function P:button(x,y,w,label,fn)
-    local b=ISButton:new(x,y,w,32,label,self,fn)
-    b:initialise()
-    self:addChild(b)
-    return b
+local theme={ink={0.145,0.14,0.16},paper={1,0.976,0.90},action={0.65,0.14,0.075},tint={1,0.75,0.31}}
+local sand={0.91,0.88,0.8}
+local sortKeys={"CarDefault","ShopSort1","ShopSort2","ShopSort3"}
+local function name(r)
+    return getTextOrNull("IGUI_VehicleName"..r.name) or r.name
 end
-function P:catalog()
+
+function P:button(x,y,w,label,fn,primary)
+    return ZBayKnoxUI.appButton(self,x,y,w,30,label,fn,theme,primary)
+end
+function P:catalog(keep)
     local db=ZBayEconomy.data()
     self.revision=db.revision
+    self.query=self.search:getText()
+    local needle=string.lower(self.query)
     self.rows={}
+    local labels,prices={},{}
     for _,r in ipairs(D.catalog().rows) do
-        if not db.cars[r.id] or not db.cars[r.id].blocked then table.insert(self.rows,r) end
+        if (not db.cars[r.id] or not db.cars[r.id].blocked) and (self.kind==0 or self.kind==r.kind) then
+            local label=name(r)
+            if needle=="" or string.find(string.lower(label.." "..r.id),needle,1,true) then
+                self.rows[#self.rows+1]=r
+                labels[r.id]=label
+                if self.sortMode>2 then prices[r.id]=D.price(r,self.used) end
+            end
+        end
     end
+    if self.sortMode>1 then
+        table.sort(self.rows,function(a,b)
+            local x,y=a.id,b.id
+            if prices[x]~=prices[y] then
+                if self.sortMode==3 then return prices[x]<prices[y] end
+                return prices[x]>prices[y]
+            end
+            if labels[x]~=labels[y] then return labels[x]<labels[y] end
+            return x<y
+        end)
+    end
+    self.classButton:setTitle(tr(self.kind==0 and "CarClasses" or "Class"..self.kind))
+    self.sortButton:setTitle(tr(sortKeys[self.sortMode]))
+    local index=1
+    if keep and self.row then
+        for i,v in ipairs(self.rows) do if v.id==self.row.id then index=i break end end
+    end
+    self:select(index)
 end
 function P:select(i)
     self.keyConfirm=false
     local count=#self.rows
+    self.previous:setEnable(count>0)
+    self.forward:setEnable(count>0)
+    self.note=nil
     if count==0 then
         self.row=nil
+        self.index=1
+        self.reset:setEnable(false)
         self.confirm=false
         self.buy:setEnable(false)
         if self.preview then self.preview:setVisible(false) end
@@ -136,6 +180,7 @@ function P:select(i)
     elseif i>count then i=1 end
     self.index=i
     self.row=self.rows[self.index]
+    self.buy:setEnable(not self.pending and self.data.spot~=nil)
     self.confirm=false
     self.note=nil
     if self.preview then
@@ -143,10 +188,13 @@ function P:select(i)
             self.preview.javaObject:fromLua2("setVehicleScript","vehicle",self.row.id)
         end)
         self.preview:setVisible(ok)
+        self.hasModel=ok
+        self.reset:setEnable(ok)
     end
 end
 function P:send(op)
     if self.pending or not self.session.canUse() then return end
+    if self.search:getText()~=self.query then self:catalog() end
     local s=self.session.sq
     local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ()}
     if op=="duplicate" then
@@ -179,29 +227,75 @@ function P:send(op)
     self.note=tr("Loading")
     request(self.session.player,a)
 end
+function P:knoxResize(w,h)
+    self:setWidth(w)
+    self:setHeight(h)
+    local pos=ZBayKnoxUI.place
+    pos(self.key,w-312,8,186,30)
+    pos(self.back,w-116,8,103,30)
+    pos(self.search,104,54,w-526,29)
+    pos(self.classButton,w-414,54,145,29)
+    pos(self.sortButton,w-262,54,151,29)
+    pos(self.clear,w-104,54,91,29)
+    pos(self.forward,w-57,91,44,30)
+    if self.preview then pos(self.preview,14,131,w-292,h-269) end
+    pos(self.reset,w-397,h-132,119,27)
+    pos(self.wear,13,h-99,142,31)
+    if self.payment then pos(self.payment,162,h-99,144,31) end
+    pos(self.reload,w-328,h-99,113,31)
+    pos(self.buy,w-208,h-99,195,31)
+end
+
 function P:initialise()
     ISPanel.initialise(self)
-    local w=self.width
+    local w,h=self.width,self.height
+    self.restWidth,self.restHeight=w,h
     self.moveWithMouse=true
-    self.backgroundColor={r=0.065,g=0.10,b=0.13,a=1}
     self.data={}
     self.used=false
     self.card=false
-    self:catalog()
-    self:button(w-334,8,188,tr("KeyCopy"),function(p) p:send("duplicate") end)
-    self:button(w-136,8,120,tr("Back"),P.close)
-    self:button(14,60,44,"<",function(p) if not p.pending then p:select(p.index-1) end end)
-    self:button(w-58,60,44,">",function(p) if not p.pending then p:select(p.index+1) end end)
-    self:button(14,353,162,tr("ShowUsed"),function(p,b)
+    self.kind,self.sortMode=0,1
+    self.key=self:button(0,0,188,tr("KeyCopy"),function(p) p:send("duplicate") end)
+    self.back=self:button(0,0,120,tr("Back"),P.close)
+    self.search=ISTextEntryBox:new("",104,54,w-526,29)
+    self.search:initialise()
+    self:addChild(self.search)
+    self.search:setMaxTextLength(80)
+    self.search.backgroundColor={r=0.145,g=0.14,b=0.16,a=1}
+    self.search.onCommandEntered=function() self.search:unfocus() end
+    self.classButton=self:button(0,0,145,tr("CarClasses"),function(p)
+        if p.pending then return end
+        p.kind=(p.kind+1)%4
+        p:catalog()
+    end)
+    self.sortButton=self:button(0,0,151,tr("CarDefault"),function(p)
+        if p.pending then return end
+        p.sortMode=p.sortMode%#sortKeys+1
+        p:catalog()
+    end)
+    self.clear=self:button(0,0,91,tr("CarReset"),function(p)
+        if p.pending then return end
+        p.search:setText("")
+        p.kind,p.sortMode=0,1
+        p:catalog()
+    end)
+    self.previous=self:button(13,91,44,"<",function(p) if not p.pending then p:select(p.index-1) end end)
+    self.forward=self:button(0,0,44,">",function(p) if not p.pending then p:select(p.index+1) end end)
+    self.reset=self:button(0,0,119,tr("CarCamera"),function(p)
+        if p.preview then p.preview:resetCamera() end
+    end)
+    self.reset:setEnable(false)
+    self.wear=self:button(0,0,142,tr("ShowUsed"),function(p,b)
         if p.pending then return end
         p.used=not p.used
         p.note=nil
         p.keyConfirm=false
         p.confirm=false
+        if p.sortMode>2 then p:catalog(true) end
         b:setTitle(tr(p.used and "ShowNew" or "ShowUsed"))
     end)
     if not isClient() then
-        self:button(184,353,145,tr("UseCard"),function(p,b)
+        self.payment=self:button(0,0,144,tr("UseCard"),function(p,b)
             if p.pending then return end
             p.card=not p.card
             p.note=nil
@@ -209,12 +303,11 @@ function P:initialise()
             b:setTitle(tr(p.card and "UseCash" or "UseCard"))
         end)
     end
-    self:button(w-342,353,115,tr("Refresh"),function(p) p:send("view") end)
-    self.buy=self:button(w-219,353,205,tr("BuyCar"),function(p) p:send("buy") end)
+    self.reload=self:button(0,0,115,tr("Refresh"),function(p) p:send("view") end)
+    self.buy=self:button(0,0,195,tr("BuyCar"),function(p) p:send("buy") end,true)
     self.buy:setEnable(false)
-    self.index=1
-    local ok=pcall(function()
-        local scene=ISUI3DScene:new(14,107,w-352,225)
+    pcall(function()
+        local scene=ISUI3DScene:new(14,131,w-292,h-269)
         scene:initialise()
         scene:instantiate()
         setupOrbit(scene)
@@ -223,43 +316,66 @@ function P:initialise()
         self:addChild(scene)
         self.preview=scene
     end)
-    self:select(1)
+    self:knoxResize(w,h)
+    self:catalog()
 end
+
 function P:prerender()
-    if self.revision~=ZBayEconomy.data().revision then
+    if not self.pending and (self.revision~=ZBayEconomy.data().revision or self.search:getText()~=self.query) then
         self:catalog()
-        self:select(1)
-        self.buy:setEnable(self.row~=nil and self.data.spot~=nil)
     end
     ISPanel.prerender(self)
-    local w,r=self.width,self.row
-    local function line(x,y,str,bright)
-        self:drawText(str,x,y,bright and 0.57 or 0.9,1,0.92,1,bright and UIFont.Medium or UIFont.Small)
+    local U,w,h,r=ZBayKnoxUI,self.width,self.height,self.row
+    local ink,cream,red,gold=theme.ink,theme.paper,theme.action,theme.tint
+    local function line(y,str,color) U.clipped(self,str,14,y,w-28,color or ink) end
+    U.fill(self,0,0,w,h,cream)
+    U.fill(self,0,0,w,45,ink)
+    U.fill(self,0,45,w,3,red)
+    U.image(self,"Motors",12,4,40,37)
+    U.text(self,"Muldraugh Motors",61,10,cream,UIFont.Medium)
+    for i=1,3 do U.fill(self,255+i*9,12,5,21,i==3 and gold or red) end
+    U.text(self,tr("Search"),15,60,ink)
+    U.fill(self,0,87,w,38,sand)
+    U.fill(self,12,129,w-288,h-265,ink)
+    U.fill(self,0,h-103,w,39,sand)
+    if not r then
+        U.text(self,tr("None"),w/2,96,ink,UIFont.Medium,true)
+    else
+        U.text(self,self.index.." / "..#self.rows,69,98,ink)
+        U.clipped(self,name(r),168,95,w-236,ink,UIFont.Medium)
+        local x=w-263
+        local function spec(y,t,c,font) U.clipped(self,t,x,y,250,c or ink,font) end
+        spec(132,tr(self.used and "UsedCar" or "NewCar"),red,UIFont.Medium)
+        spec(163,tr("Class"..r.kind).."    /    "..tr("Seats").." "..r.seats)
+        spec(188,tr("Trunk").." "..(r.capacity or "--"))
+        spec(213,tr("Space").." "..(r.rx*2+1).." x "..(r.ry*2+1))
+        spec(238,tr("CarFuel"))
+        U.fill(self,x,266,246,1,sand)
+        spec(276,tr("Total").."  $"..D.price(r,self.used),red,UIFont.Medium)
+        local method=isClient() and "Wallet" or (self.card and "Card" or "Cash")
+        local balance=method=="Cash" and self.cash or self.data.balance
+        spec(308,tr(method).." $"..(balance or 0))
+        if balance then
+            local left=balance-D.price(r,self.used)
+            spec(333,tr(left<0 and "MissingFunds" or "ShopAfter").." $"..math.abs(left),left<0 and red or ink)
+        end
+        if not self.hasModel then U.clipped(self,r.id,32,210,w-341,cream) end
     end
-    self:drawRect(1,1,w-2,46,1,0.06,0.19,0.32)
-    line(16,11,"ZBAY   /   Muldraugh Motors",true)
-    if not r then line(20,115,self.note or tr("None")) return end
-    self:drawTextCentre(self.index.." / "..#self.rows.."     "..(getTextOrNull("IGUI_VehicleName"..r.name) or r.name),w/2,65,1,1,1,1,UIFont.Medium)
-    local x=w-318
-    line(x,108,tr(self.used and "UsedCar" or "NewCar"),true)
-    line(x,141,tr("Class"..r.kind).."   /   "..tr("Seats").." "..r.seats)
-    line(x,169,tr("Trunk").." "..(r.capacity or "--"))
-    line(x,197,tr("Space").." "..(r.rx*2+1).." x "..(r.ry*2+1))
-    line(x,225,tr("CarFuel"))
-    line(x,254,tr("Total").." $"..D.price(r,self.used),true)
-    local method=isClient() and "Wallet" or (self.card and "Card" or "Cash")
-    line(x,292,tr(method).." $"..(method=="Cash" and self.cash or self.data.balance or 0))
-    if not self.preview then line(30,170,r.id) end
-    line(14,397,self.data.spot and (tr("Destination").." "..coords(self.data.spot)) or tr("CarMarkHelp"))
-    line(14,429,self.note or tr("CarHelp"))
+    U.clipped(self,tr("CarOrbit"),15,h-128,w-414,ink)
+    line(h-61,self.data.spot and (tr("Destination").." "..coords(self.data.spot)) or tr("CarMarkHelp"))
+    line(h-41,self.note or tr("CarHelp"),red)
     local last=self.data.last
-    if last then line(14,461,tr("CarLast").." "..last.id.."   /   $"..last.price.."   /   "..coords(last)) end
+    if last then
+        local previous=D.catalog().byId[last.id]
+        line(h-21,tr("CarLast").."  "..(previous and name(previous) or last.id).."   /   $"..last.price.."   /   "..coords(last))
+    end
 end
+
 function P.open(session)
     if session.motors then session.motors:bringToTop() return end
     local n=session.player:getPlayerNum()
     local sw,sh=getPlayerScreenWidth(n),getPlayerScreenHeight(n)
-    local w,h=math.min(784,sw),500
+    local w,h=ZBayKnoxWindows.bounds(session,math.min(736,sw),math.min(490,sh))
     local panel=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session=session
     panel:initialise()

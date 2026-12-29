@@ -392,5 +392,17 @@
     "UI_ZBay_MapPlayer": "You",
     "UI_ZBay_MapMail": "Post offices",
     "UI_ZBay_MapSaved": "Saved",
-    "UI_ZBay_MapOff": "Map unavailable."
+    "UI_ZBay_MapOff": "Map unavailable.",
+    "UI_ZBay_FleaTag": "Secondhand market",
+    "UI_ZBay_FleaUnits": "units",
+    "UI_ZBay_FleaCondition": "Condition",
+    "UI_ZBay_FleaUnit": "Per unit",
+    "UI_ZBay_FleaTime": "Time left",
+    "UI_ZBay_FleaNetPay": "Net proceeds",
+    "UI_ZBay_FleaWeight": "Lot weight",
+    "UI_ZBay_CarClasses": "All classes",
+    "UI_ZBay_CarDefault": "Default order",
+    "UI_ZBay_CarCamera": "Reset view",
+    "UI_ZBay_CarOrbit": "Drag to rotate. Scroll to zoom.",
+    "UI_ZBay_CarReset": "Clear"
 }

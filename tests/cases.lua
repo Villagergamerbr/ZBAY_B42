@@ -396,7 +396,24 @@ menu(marketPC).on.click():perform()
 buttons.UI_ZBay_Market.click()
 local market=buttons.UI_ZBay_browse.target
 market:prerender()
+local marketFrame=market.knoxFrame
+local base=market.lines[1].width
+marketFrame:toggle()
+check(market.lines[1].width>base and market.tabs.browse.latched,"wider market")
+marketFrame:toggle()
+check(market.lines[1].width==base,"restore market")
 buttons.UI_ZBay_sell.click()
+market:prerender()
+buttons.UI_ZBay_history.click()
+check(market.current and market.current.kind and market.current.title,"history selected")
+market.lines[1]:prerender()
+market:prerender()
+local savedLot=player.data.ZBayMarket.people.solo.history[1]
+check(savedLot.id==market.current.id and savedLot~=market.current and not savedLot.title and not savedLot.icon,"no UI data in saved history")
+market.confirm="pending"
+market:choose(2)
+check(market.current and market.current~=savedLot and not market.confirm,"changing selection clears confirmation")
+market:send("view","mine",1)
 market:prerender()
 marketSq.grid=false
 tick()

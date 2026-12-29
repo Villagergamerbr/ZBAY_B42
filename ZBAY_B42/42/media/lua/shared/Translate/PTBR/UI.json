@@ -392,5 +392,17 @@
     "UI_ZBay_MapPlayer": "Você",
     "UI_ZBay_MapMail": "Correios",
     "UI_ZBay_MapSaved": "Salvos",
-    "UI_ZBay_MapOff": "Mapa indisponível."
+    "UI_ZBay_MapOff": "Mapa indisponível.",
+    "UI_ZBay_FleaTag": "Mercado de segunda mão",
+    "UI_ZBay_FleaUnits": "unid.",
+    "UI_ZBay_FleaCondition": "Condição",
+    "UI_ZBay_FleaUnit": "Por unidade",
+    "UI_ZBay_FleaTime": "Tempo restante",
+    "UI_ZBay_FleaNetPay": "Receita líquida",
+    "UI_ZBay_FleaWeight": "Peso do lote",
+    "UI_ZBay_CarClasses": "Todas as classes",
+    "UI_ZBay_CarDefault": "Ordem original",
+    "UI_ZBay_CarCamera": "Redefinir vista",
+    "UI_ZBay_CarOrbit": "Arraste para girar. Use a roda para ampliar.",
+    "UI_ZBay_CarReset": "Limpar"
 }

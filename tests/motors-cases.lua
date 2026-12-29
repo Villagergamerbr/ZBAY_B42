@@ -60,6 +60,8 @@ local camera={}
 ISUI3DScene={}
 function ISUI3DScene:new()
     local s={javaObject={}}
+    s.setX,s.setY=ISPanel.setX,ISPanel.setY
+    s.setWidth,s.setHeight=ISPanel.setWidth,ISPanel.setHeight
     function s:initialise() end
     function s:instantiate() end
     function s:setCapture(on) camera.capture=on end
@@ -104,6 +106,31 @@ scene:onMouseUp()
 check(camera.pitch==0 and camera.yaw==270 and not camera.capture,"reverse wrap")
 scene:onMouseWheel(-1)
 check(camera.zoom==5,"centered wheel zoom")
+panel.reset.click()
+check(camera.zoom==4 and camera.yaw==270 and camera.pitch==0,"reset camera")
+local frame=panel.knoxFrame
+local initial=scene.width
+frame:toggle()
+check(scene.width>initial and scene.height>220,"maximize preview")
+frame:toggle()
+check(scene.width==initial,"restore preview")
+panel.confirm=true
+panel.search:setText("no such car")
+panel:prerender()
+check(not panel.row and not panel.buy.enabled and not panel.confirm and not camera.visible,"empty filter clears purchase")
+panel.search:setText("carnorm")
+panel:prerender()
+check(panel.row and panel.row.id==row.id and camera.visible,"live model search")
+panel.classButton.click()
+check(panel.kind==1 and #panel.rows==1,"standard class")
+panel.classButton.click()
+check(panel.kind==2 and not panel.row,"heavy class")
+panel.clear.click()
+check(panel.row and panel.kind==0 and panel.search:getText()=="","reset filters")
+panel.sortButton.click()
+panel.sortButton.click()
+check(panel.sortMode==3 and panel.row,"price sorting")
+panel.clear.click()
 -- Exercise the real arrow callbacks, including the preview update.
 local original=panel.rows
 local shown

@@ -94,3 +94,32 @@ function U.monitor(p,x,y,w,h)
     fill(p,x+w-37,by+8,23,6,C.mint)
     fill(p,x+w-36,by+8,21,2,C.white)
 end
+
+function U.clipped(p,text,x,y,width,color,font)
+    if width<=0 then return end
+    p:setStencilRect(x,y,width,26)
+    U.text(p,text,x,y,color,font)
+    p:clearStencilRect()
+end
+
+function U.place(b,x,y,w,h)
+    b:setX(x)
+    b:setY(y)
+    b:setWidth(w)
+    b:setHeight(h)
+end
+
+-- A pressed tab retains its application color until another tab is selected.
+function U.appButton(p,x,y,w,h,label,callback,palette,primary)
+    return U.button(p,x,y,w,h,label,callback,function(b,down)
+        local bg,fg=palette.paper,palette.ink
+        if b.enable==false then bg,fg=U.colors.face,U.colors.dark
+        elseif down then bg,fg=palette.ink,U.colors.white
+        elseif b.mouseOver then bg=palette.tint
+        elseif primary then bg,fg=palette.action,U.colors.white end
+        U.fill(b,0,0,b.width,b.height,bg)
+        U.edge(b,0,0,b.width,b.height,down and palette.ink or U.colors.white,down and U.colors.white or palette.ink,1)
+        local y=math.floor((b.height-getTextManager():getFontHeight(UIFont.Small))/2)
+        U.text(b,b.caption,b.width/2,y,fg,nil,true)
+    end)
+end
