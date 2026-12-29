@@ -163,8 +163,9 @@ Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100
 | quickDelivery, Refund | ExpressFee e Refund |
 | ShowGamble, GambleSetVolume | JackpotEnabled e JackpotVolume |
 | customRandSellItems | Simulação parcial via Bots e MPBots, estoque limitado tratado separadamente |
-| zombieDropMoney, minZombieMoney, maxZombieMoney, ChangeStone | Pendentes na etapa de loot |
-| ShowBenz, setVolume, FixTool | Sem equivalente direto nesta etapa |
+| zombieDropMoney, minZombieMoney, maxZombieMoney | ZombieCash, ZombieCashMin, ZombieCashMax e chances de dinheiro e maços |
+| ChangeStone, setVolume | DeliveryStoneChance e DeliveryVolume |
+| ShowBenz, FixTool | Sem equivalente direto nesta etapa |
 
 ## Cartões encontrados em zumbis
 
@@ -191,3 +192,33 @@ Com os padrões, 80% começam vazios, 19% entre $1 e $150 e 1% entre $151 e $500
 1. Para forçar cartões vazios, configure a chance de saldo em 0%. Para garantir saldo comum, use 100% com saldo e 0% de saldo alto. Para garantir saldo alto, use 100% em ambas. Mantenha os tetos padrão. Em cada cenário, procure cartões em zumbis mortos após a configuração.
 2. Leve dois cartões ao ATM, um dentro de uma bolsa. Selecione um deles e deposite $100. Saque $35 e confira o acréscimo líquido de $65 apenas no cartão selecionado. Guarde-o e recolha-o. Salve, recarregue o mundo e confira o mesmo saldo e extrato.
 3. Retire o cartão do inventário com o ATM aberto e tente sacar. A operação deve falhar sem afetar a conta pessoal. Guarde o cartão pessoal e tente pagar uma compra com os encontrados. O pagamento por cartão deve ser recusado.
+
+## Dinheiro em zumbis e eventos de entrega
+
+Os sorteios de dinheiro e de cartões são independentes. O dinheiro é gerado na morte, em solo ou no servidor. Não há varredura de cadáveres antigos. Se o inventário já tiver notas ou maços, inclusive dentro de bolsas, o ZBAY preserva o dinheiro existente e não acrescenta outro valor. Os limites se aplicam apenas ao dinheiro gerado pelo ZBAY.
+
+| Opção Sandbox | Padrão | Comportamento |
+| --- | --- | --- |
+| ZombieCash | Ligado | Habilita dinheiro nos zumbis |
+| ZombieCashChance | 20% | Chance por zumbi sem dinheiro |
+| ZombieCashMin | $1 | Menor valor sorteado |
+| ZombieCashMax | $150 | Maior valor sorteado |
+| ZombieBundles | Ligado | Permite agrupar notas de $1 em maços de $100 |
+| ZombieBundleChance | 100% | Chance de agrupar quando o valor sorteado atinge $100 |
+| DeliveryNotice | Ligado | Aviso visual com o número do pedido ao aguardar a área, bloquear, falhar ou entregar |
+| DeliverySound | Ligado | Efeito local depois que a caixa aparece no chão |
+| DeliveryVolume | 50% | Volume do efeito de entrega. Zero silencia |
+| DeliveryStoneChance | 0% | Risco por pedido de receber uma única pedra no lugar da compra, sem reembolso |
+
+Os limites de dinheiro vão de $1 a $500 e incluem os extremos. Se o mínimo exceder o máximo, vale o mínimo. A conversão em maços preserva o valor sorteado. Ativar muitos drops com notas avulsas pode aumentar bastante a quantidade de objetos em hordas.
+
+Os eventos de entrega valem para os pedidos da loja em modo solo. Se houver risco de pedra, a revisão mostra a chance antes do pagamento. O resultado fica salvo no pedido após o pagamento. Alterações posteriores, bloqueios, redirecionamentos e recargas não refazem o sorteio. Pedidos anteriores à atualização seguem com o conteúdo original. Falhas técnicas continuam com devolução integral.
+
+### Teste em jogo
+
+1. Em um mundo de teste, configure chance de dinheiro em 100%, mínimo e máximo em $125 e maços em 100%. Mate novos zumbis. Nos corpos sem dinheiro prévio, confira um maço e 25 notas. Deposite o total no Knox Bank.
+2. Desative os maços e confira 125 notas. Com chance de dinheiro em 0%, o loot nativo ainda pode aparecer. Verifique que os cartões continuam independentes.
+3. Faça uma entrega expressa. Bloqueie o endereço no vencimento, espere mais um ciclo de 10 minutos e libere o local. Confira um aviso por mudança de estado e um único efeito ao receber a caixa. Repita com som desligado e depois com avisos desligados.
+4. Em um save de teste, configure o risco em 100%, confira o alerta antes de pagar e peça um produto barato. Recarregue durante o transporte. Confira a pedra, o histórico e a ausência de estorno. Volte o risco a 0% para entregas normais.
+5. Confira no console se as opções do Sandbox aparecem sem erros de formatação em português e inglês.
+6. [MP] Em servidor de teste, dois clientes devem ver o mesmo dinheiro em cada cadáver e conseguir recolhê-lo uma única vez.

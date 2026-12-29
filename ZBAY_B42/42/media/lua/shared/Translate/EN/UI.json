@@ -198,5 +198,7 @@
     "UI_ZBay_PersonalAccount": "My account",
     "UI_ZBay_LootCard": "Found card",
     "UI_ZBay_LootCardMissing": "Card missing. Operation cancelled. Your account is selected.",
-    "UI_ZBay_LootCardHelp": "ATM withdrawals and deposits only. This card cannot pay for purchases."
+    "UI_ZBay_LootCardHelp": "ATM withdrawals and deposits only. This card cannot pay for purchases.",
+    "UI_ZBay_StoneWarning": "Risk of a stone instead of the entire order, without refund",
+    "UI_ZBay_StoneReceived": "Stone received instead of the order"
 }

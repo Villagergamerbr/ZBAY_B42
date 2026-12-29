@@ -6,7 +6,11 @@ local function event()
     e.Add = function(fn) e.run = fn end
     return e
 end
-Events = {OnZombieDead=event(), OnFillWorldObjectContextMenu=event(), OnTick=event(), OnGameStart=event()}
+local death=event()
+local listeners={}
+death.Add=function(fn) table.insert(listeners,fn) end
+death.run=function(z) for _,fn in ipairs(listeners) do fn(z) end end
+Events = {OnZombieDead=death, OnFillWorldObjectContextMenu=event(), OnTick=event(), OnGameStart=event()}
 ISPanel = ISBaseObject:derive("Panel")
 ISButton = ISBaseObject:derive("Button")
 function ISPanel:addChild(button) if button.label then buttons[button.label]=button end end
@@ -30,7 +34,7 @@ function getPlayerScreenWidth() return 1280 end
 function getPlayerScreenHeight() return 720 end
 function getPlayerScreenLeft() return 0 end
 getPlayerScreenTop = getPlayerScreenLeft
-function getSoundManager() return {playUISound=function() sounds=sounds+1 end} end
+function getSoundManager() return {getUIEmitter=noop,playUISound=function() sounds=sounds+1 end} end
 function getCell() return {
     addLamppost=function() lights=lights+1 return {} end,
     removeLamppost=function() lights=lights-1 end
@@ -132,6 +136,7 @@ function getCell()
     return c
 end
 player.Say=noop
+player.setHaloNote=noop
 function player:getModData() return self.data end
 player.data={}
 function getWorldMarkers()
@@ -160,6 +165,10 @@ function inventory()
         table.insert(self.items,item)
         item.owner=self
         return item
+    end
+    function inv:AddItems(id,n)
+        self.calls=(self.calls or 0)+1
+        for i=1,n do self:AddItem(id) end
     end
     function inv:Remove(item)
         if item.locked then return end

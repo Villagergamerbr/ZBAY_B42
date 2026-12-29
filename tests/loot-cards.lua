@@ -1,5 +1,6 @@
 local function check(ok,msg) if not ok then error(msg) end end
 local cfg=SandboxVars.ZBay42
+cfg.ZombieCash=false
 local B=ZBayBank
 local inv=inventory()
 function player:getInventory() return inv end

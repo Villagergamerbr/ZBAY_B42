@@ -74,6 +74,10 @@ local function setting(key, fallback)
     return fallback
 end
 
+function O.stoneChance()
+    return setting("DeliveryStoneChance",0)
+end
+
 function O.terms(fast)
     if fast then return setting("ExpressHours",1),setting("ExpressFee",50) end
     return setting("NormalHours",24),0
@@ -101,6 +105,11 @@ local function pack(order)
     if not box then return nil,"Unavailable" end
     box:setName("ZBAY #" .. order.id)
     local bag = box:getInventory()
+    if order.stone then
+        local stone=instanceItem("Base.Stone2")
+        if not stone or not bag:AddItem(stone) then return nil,"Unavailable" end
+        return box
+    end
     local weight = 0
     for id,n in pairs(order.items) do
         for i=1,n do
@@ -137,6 +146,9 @@ function O.place(p,cart,fast,card)
     if o.card then paid,err=ZBayBank.pay(p,o.total,o.id)
     else paid,err=ZBayBank.take(p,o.total) end
     if not paid then return nil,err end
+    -- Roll once after payment. Redirects and reloads cannot change the result.
+    local risk=O.stoneChance()
+    o.stone=risk>0 and ZombRand(100)<risk
     book.list[o.id] = o
     for id in pairs(o.items) do cart[id]=nil end
     return o
@@ -163,6 +175,19 @@ function O.redirect(p,o)
     return true
 end
 
+local function notify(p,o)
+    if setting("DeliveryNotice",true) then
+        p:setHaloNote("ZBAY #"..o.id.." - "..tr(o.state=="Delivered" and o.stone and "StoneReceived" or o.state))
+    end
+    if o.state~="Delivered" or not setting("DeliverySound",true) then return end
+    local volume=setting("DeliveryVolume",50)
+    if volume<=0 then return end
+    local mgr=getSoundManager()
+    local emitter=mgr:getUIEmitter()
+    local id=mgr:playUISound("StoreItemParcelLarge")
+    if emitter and id and id~=0 then emitter:setVolume(id,volume/100) end
+end
+
 local function deliver(p,o)
     local s=square(o.address)
     if not s then o.state="Waiting" return end
@@ -177,8 +202,6 @@ local function deliver(p,o)
     if not box:getWorldItem() then o.state="Blocked" return end
     o.state="Delivered"
     o.received=dateAfter(0)
-    getSoundManager():playUISound("StoreItemParcelLarge")
-    p:Say("ZBAY #"..o.id.." - "..tr("Delivered"))
 end
 
 function O.process(p)
@@ -187,7 +210,11 @@ function O.process(p)
     if not b then return end
     for _,o in ipairs(b.list) do
         if o.state=="Preparing" or o.state=="Transit" or o.state=="Waiting" or o.state=="Blocked" then
-            if now()>=o.due then deliver(p,o) end
+            if now()>=o.due then
+                local previous=o.state
+                deliver(p,o)
+                if previous~=o.state then notify(p,o) end
+            end
         end
         if o.owed and o.owed>0 then ZBayBank.refund(p,o) end
     end

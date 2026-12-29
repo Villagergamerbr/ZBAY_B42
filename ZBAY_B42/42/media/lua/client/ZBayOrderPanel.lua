@@ -127,13 +127,15 @@ function Panel:prerender()
         line(91,tr(self.fast and "Fast" or "Normal").."   /   "..hours.." h   /   "..tr("Fee").." $"..fee)
         line(122,tr("Total").." $"..(self.shop.amount+fee).."   /   "..tr(self.card and "Card" or "Cash").." $"..(self.card and ZBayBank.account(self.player).balance or self.cash),true)
         line(158,tr("Limit").."   /   "..tr(self.card and "Card" or "Cash"))
-        msg=msg or tr(self.card and "CardHelp" or "ConfirmHelp")
+        local risk=O.stoneChance()
+        if risk>0 then msg=msg or (tr("StoneWarning").." "..risk.."%")
+        else msg=msg or tr(self.card and "CardHelp" or "ConfirmHelp") end
     elseif o then
         local state=O.state(o)
         line(60,"#"..o.id.."   /   "..tr(state).."   /   $"..o.total.."   /   "..tr(o.card and "Card" or "Cash"),true)
         line(94,tr("Destination").."   "..O.location(o.address))
         line(124,tr(o.fast and "Fast" or "Normal").."   /   "..tr("Fee").." $"..o.fee.."   /   "..tr("ETA").." "..o.eta)
-        if o.received then line(155,tr("Delivered").."   "..o.received)
+        if o.received then line(155,tr(o.stone and "StoneReceived" or "Delivered").."   "..o.received)
         elseif state=="Waiting" or state=="Blocked" then
             line(155,tr("NewPoint").."   "..O.location(self.book.address))
             msg=tr("Retry")
