@@ -121,7 +121,11 @@ end
 
 ISPanel.prerender=noop
 ISPanel.drawRect=noop
-ISPanel.drawText=noop
+function ISPanel:drawText(str,x,y,r,g,b,a,font)
+    if type(str)~="string" or type(x)~="number" or type(y)~="number" then
+        error("drawText expects text, x, y")
+    end
+end
 ISPanel.drawTextCentre=noop
 ISPanel.drawTextRight=noop
 ISPanel.setStencilRect=noop

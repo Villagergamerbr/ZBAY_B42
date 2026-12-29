@@ -212,17 +212,17 @@ function Panel:prerender()
     self:drawRect(0,0,w,44,1,0.06,0.18,0.31)
     self:drawText("ZBAY  /  "..tr("Title"),16,10,1,1,1,1,UIFont.Medium)
     self:drawRect(14,87,w-28,157,1,0.10,0.16,0.20)
-    local function line(y,t) self:drawText(24,y,t,0.92,0.96,1,1,UIFont.Small) end
+    local function line(y,t) self:drawText(t,24,y,0.92,0.96,1,1,UIFont.Small) end
     self:setStencilRect(14,45,w-28,216)
     line(57,tr(O.localGame() and "Scope" or "MP"))
     local row=self.row
     if row then
-        self:drawText(24,99,self.index.." / "..#self.rows.."     "..row.label,1,0.82,0.46,1,UIFont.Medium)
+        self:drawText(self.index.." / "..#self.rows.."     "..row.label,24,99,1,0.82,0.46,1,UIFont.Medium)
         line(137,tr(row.code))
         line(166,tr(row.action or "Manual"))
         line(199,row.detail)
     else
-        self:drawText(24,116,tr("Clean"),0.45,1,0.8,1,UIFont.Medium)
+        self:drawText(tr("Clean"),24,116,0.45,1,0.8,1,UIFont.Medium)
         line(161,tr("Safe"))
     end
     self:clearStencilRect()
