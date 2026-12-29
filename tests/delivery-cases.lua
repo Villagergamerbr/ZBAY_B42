@@ -174,6 +174,10 @@ check(spans.center and spans.edge and spans.center>spans.edge,"round map pin")
 map:onMouseDown(123,60)
 map:onMouseUp(123,60)
 check(view.dest.x==123 and view.dest.y==60,"map selection")
+view.focusDest.click()
+check(api.cx==123.5 and api.cy==60.5,"center on destination")
+view.locate.click()
+check(api.cx==player:getSquare():getX()+0.5 and view.dest.x==123,"center on player without changing destination")
 function map:getMouseX() return 80 end
 function map:getMouseY() return 50 end
 map:onMouseDown(100,60)
@@ -191,11 +195,43 @@ panel.action.click()
 panel.action.click()
 check(panel.order and panel.order.mode=="Pickup","pickup checkout")
 panel.track.click()
+panel.addressPanel:prerender()
+panel.addressPanel:knoxResize(960,590)
+check(panel.addressPanel.map.width==928 and panel.addressPanel.map.height==413,"tracking map maximizes")
 check(panel.addressPanel.moveWithMouse and panel.addressPanel.tracking.office=="near","track immutable address")
 shop:close()
 ZBayShop.openOrders(session)
 check(session.orders and not session.shop and session.orders.order==panel.order,"independent orders")
 session.orders:prerender()
+local history=session.orders
+local savedBook=history.book
+local fixture={list={}}
+for i=1,12 do
+    fixture.list[i]={id=i,state=i%2==0 and "Cancelled" or "AwaitPickup",address=panel.order.address,
+        fee=0,total=10,owed=0,qty=1,items={[id]=1},eta="12:00"}
+end
+history.book=fixture
+history:select(12)
+check(history.picks[1].entry.id==12 and history.pageSize==5,"newest first")
+history.prev.click()
+check(history.order.id==7,"next group of orders")
+history.picks[2].click()
+check(history.order.id==6,"select visible order")
+history.filterButton.click()
+check(#history.matches==6 and history.order.id==11,"active orders")
+history.picks[1]:prerender()
+fixture.list[9].state="Delivered"
+history.filterTick=1
+history:prerender()
+check(#history.matches==5 and history.order.id==11,"refresh background delivery")
+fixture.list[9].state="AwaitPickup"
+history.filterButton.click()
+check(history.order.id==12 and #history.matches==6,"closed orders")
+history:knoxResize(976,600)
+check(history.pageSize>5 and not history.prev.enabled,"wide history")
+history.filterButton.click()
+history.book=savedBook
+history:select(#savedBook.list)
 session.orders:close()
 check(not session.orders,"orders returns to desktop")
 local prefs=O.preferences(player)

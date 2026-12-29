@@ -167,6 +167,14 @@ d.icons[1]:onMouseUp(10,10)
 check(d.session.shop,"single click option")
 check(d.session.shop.saved.favorites[id],"favorites survive reopening")
 d.session.shop:close()
+d:launch(d.icons[2].app)
+local bank=d.session.bank
+bank.presets[3].click()
+d.front:toggle()
+check(bank.width==d.sw-8 and bank.amount:getText()=="100","bank input on maximize")
+d.front:toggle()
+check(bank.width==bank.restWidth and bank.amount:getText()=="100","bank input on restore")
+bank:close()
 d.prefs.sort=2
 d:launch(d.icons[1].app)
 local items=d.session.shop.rows

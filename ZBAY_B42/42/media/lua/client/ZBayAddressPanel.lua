@@ -114,6 +114,7 @@ function P:choose(a,center)
     self.nameBox:setVisible(not self.tracking and not (a and a.office))
     self.remove:setVisible(not self.tracking and a~=nil and not a.office)
     self.use:setEnable(a~=nil)
+    if self.focusDest then self.focusDest:setEnable(a~=nil) end
     self.use:setTitle(tr(a and a.office and "FreePickup" or "SaveDestination"))
     self.saved.selected=1
     self.post.selected=1
@@ -153,6 +154,40 @@ function P:reload()
     end
     self.post:setEnabled(#self.offices>0)
 end
+function P:center(player)
+    if not self.map then return end
+    local a=self.dest
+    if player then a=self.player:getSquare() end
+    if not a then return end
+    self.map.drag=nil
+    if player then self.map.mapAPI:centerOn(a:getX()+0.5,a:getY()+0.5)
+    else self.map.mapAPI:centerOn(a.x+0.5,a.y+0.5) end
+end
+
+function P:knoxResize(w,h)
+    self:setWidth(w)
+    self:setHeight(h)
+    local half=math.floor((w-44)/2)
+    self.saved:setWidth(half)
+    self.post:setX(28+half)
+    self.post:setWidth(half)
+    self.back:setX(w-135)
+    self.nameBox:setWidth(w-380)
+    self.nameBox:setY(h-53)
+    self.remove:setX(w-352)
+    self.remove:setY(h-53)
+    self.use:setX(w-224)
+    self.use:setY(h-53)
+    if self.map then
+        self.map:setWidth(w-32)
+        self.map:setHeight(h-(self.tracking and 177 or 218))
+        self.locate:setX(w-248)
+        self.locate:setY(h-(self.tracking and 75 or 116))
+        self.focusDest:setX(w-129)
+        self.focusDest:setY(self.locate.y)
+    end
+end
+
 function P:initialise()
     ISPanel.initialise(self)
     self.moveWithMouse=true
@@ -160,15 +195,18 @@ function P:initialise()
     local function add(c) c:initialise() self:addChild(c) return c end
     local w,h=self.width,self.height
     local half=math.floor((w-44)/2)
+    self.restWidth,self.restHeight=w,h
     self.offices=D.branches(self.player)
     self.saved=add(ISComboBox:new(16,53,half,30,self,function(p,c) p:choose(p.book.addresses[c.selected-1],true) end))
     self.post=add(ISComboBox:new(28+half,53,half,30,self,function(p,c) p:choose(p.offices[c.selected-1],true) end))
     self:reload()
     self.nameBox=add(ISTextEntryBox:new("",16,h-53,w-380,34))
     self.nameBox:setMaxTextLength(30)
-    self.remove=add(ISButton:new(w-352,h-53,116,34,tr("DeleteAddress"),self,P.delete))
-    self.use=add(ISButton:new(w-224,h-53,208,34,tr("SaveDestination"),self,P.save))
-    add(ISButton:new(w-135,8,119,30,tr("Back"),self,P.close))
+    local button=ZBayKnoxUI.button
+    self.remove=button(self,w-352,h-53,116,34,tr("DeleteAddress"),P.delete)
+    self.use=button(self,w-224,h-53,208,34,tr("SaveDestination"),P.save)
+    self.back=button(self,w-135,8,119,30,tr("Back"),P.close)
+    self.nameBox.backgroundColor={r=0.04,g=0.18,b=0.32,a=1}
     if self.tracking then
         self.saved:setVisible(false)
         self.post:setVisible(false)
@@ -179,7 +217,10 @@ function P:initialise()
         map.owner=self
         add(map)
         self.map=map
+        self.locate=button(self,0,0,113,27,tr("MapMe"),function(p) p:center(true) end)
+        self.focusDest=button(self,0,0,113,27,tr("Destination"),function(p) p:center(false) end)
     end
+    self:knoxResize(w,h)
     self:choose(self.tracking or self.book.address,true)
     if self.map and not self.dest then
         local s=self.player:getSquare()
@@ -188,31 +229,58 @@ function P:initialise()
 end
 function P:prerender()
     ISPanel.prerender(self)
-    local function line(y,t) self:drawText(t,16,y,0.82,0.96,1,1,UIFont.Small) end
-    line(15,tr(self.tracking and "Track" or "Destinations"))
-    if self.tracking then
-        local o=self.panel.order
-        line(54,"ZBAY-"..o.id.."   /   "..tr(O.state(o)).."   /   "..O.location(self.dest))
-        line(73,tr("PlacedAt").." "..(o.placed or "--").."   /   "..tr("ETA").." "..o.eta
-            ..(o.delay and "   /   +"..o.delay.." h" or ""))
+    local U,w,h=ZBayKnoxUI,self.width,self.height
+    local blue,ink=U.colors.navy,U.colors.ink
+    local function line(y,t,c)
+        self:setStencilRect(15,y,w-30,23)
+        U.text(self,t,16,y,c or ink)
+        self:clearStencilRect()
     end
-    if not self.map and not self.tracking then line(114,tr("MarkHelp")) end
-    local h=self.height
-    line(h-105,self.note or (self.map and tr("MapHint") or tr("SavedAddresses")))
+    U.fill(self,0,0,w,h,{0.9,0.93,0.96})
+    U.fill(self,0,0,w,43,blue)
+    U.fill(self,0,43,w,3,U.colors.amber)
+    U.image(self,"Orders",13,5,32,32)
+    U.text(self,tr(self.tracking and "Track" or "Destinations"),56,9,U.colors.white,UIFont.Medium)
+    if self.map then
+        U.text(self,tr(self.tracking and "MapPan" or "MapChoose"),205,14,U.colors.white)
+    end
     if self.tracking then
-        local o=self.panel.order
+        local o=self.trackedOrder
+        if self.panel.order and self.panel.order.id==o.id then o=self.panel.order end
+        line(51,"ZBAY #"..o.id.."   /   "..tr(O.state(o)).."   /   "..O.location(self.dest),blue)
+        line(72,tr("PlacedAt").." "..(o.placed or "--").."   /   "..tr("ETA").." "..o.eta
+            ..(o.delay and "   /   +"..o.delay.." h" or ""))
         local dist=math.floor(D.distance(self.player,self.dest))
-        line(h-80,tr("Destination").."   "..dist.." m   /   "..tr(o.mode or (o.fast and "Fast" or "Normal"))
-            .."   /   "..tr("Fee").." $"..o.fee..(o.received and "   /   "..tr("Delivered").." "..o.received or ""))
-    else line(h-82,O.location(self.dest)..(self.dest and self.dest.office and "   /   "..tr("FreePickup") or "   "..tr("NameHint"))) end
+        line(h-36,tr("Destination").."   "..dist.." m   /   "..tr(o.mode or (o.fast and "Fast" or "Normal"))
+            .."   /   "..tr("Fee").." $"..o.fee..(o.received and "   /   "..tr("Delivered").." "..o.received or ""),blue)
+    else
+        line(h-82,self.note or O.location(self.dest)..(self.dest and self.dest.office and "   /   "..tr("FreePickup") or "   "..tr("NameHint")),blue)
+    end
+    if not self.map then
+        line(121,tr("MapOff"))
+        if not self.tracking then line(150,tr("MarkHelp")) end
+        return
+    end
+    U.edge(self,14,91,w-28,self.map.height+4,ink,U.colors.white,2)
+    local y=self.locate.y+5
+    local function legend(x,r,g,b,key)
+        disk(self,x,y+9,6,0.06,0.12,0.2)
+        disk(self,x,y+9,4,r,g,b)
+        U.text(self,tr(key),x+10,y,ink)
+    end
+    legend(22,0.2,1,0.4,"MapPlayer")
+    legend(106,1,0.24,0.24,"Destination")
+    legend(217,1,0.72,0.12,"MapMail")
+    legend(330,0.1,0.75,1,"MapSaved")
 end
 function P.open(panel,tracking)
     if panel.addressPanel then return end
     local n=panel.player:getPlayerNum()
     local sw,sh=getPlayerScreenWidth(n),getPlayerScreenHeight(n)
-    local w,h=ZBayKnoxWindows.bounds(panel.shop.session,math.min(820,sw),math.min(610,sh))
+    local w,h=ZBayKnoxWindows.bounds(panel.shop.session,math.min(720,sw),math.min(486,sh))
     local p=P:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     p.player,p.panel,p.book,p.tracking=panel.player,panel,panel.book,tracking
+    p.trackedOrder=tracking and panel.order or nil
     p:initialise()
     ZBayKnoxWindows.mount(p,panel.shop.session,"Orders", panel)
     panel.addressPanel=p
