@@ -191,7 +191,7 @@ function instanceItem(id)
     function item:getName() return self.name end
     function item:setName(name) self.name=name end
     function item:getInventory() return self.bag end
-    if id=="Base.Parcel_ExtraLarge" or id=="ZBY.GeneratorCrate" then item.bag=inventory() end
+    if id=="Base.Parcel_ExtraLarge" or id=="ZBY.FreightCrate" then item.bag=inventory() end
     return item
 end
 function inventory()
@@ -248,6 +248,7 @@ function point(x)
     s.getVehicleContainer=noop
     function s:isFree() return not self.blocked end
     function s:AddWorldInventoryItem(box)
+        if string.find(box:getFullType(),".Generator",1,true) then return box end
         table.insert(parcels,box)
         box.world=self
         return box

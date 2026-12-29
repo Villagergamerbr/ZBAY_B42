@@ -105,7 +105,8 @@ function D.pack(order)
     local limit,err=D.parcelLimit(order.items)
     if err then return nil,err end
     local large=limit==40 and not order.stone
-    local box = instanceItem(large and "ZBY.GeneratorCrate" or "Base.Parcel_ExtraLarge")
+    -- B42 treats any full type containing ".Generator" as a placed IsoGenerator.
+    local box = instanceItem(large and "ZBY.FreightCrate" or "Base.Parcel_ExtraLarge")
     if not box then return nil,"Unavailable" end
     box:setName("ZBAY #" .. order.id)
     local bag = box:getInventory()

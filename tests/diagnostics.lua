@@ -71,5 +71,23 @@ ZBayOrders.process(player)
 check(#parcels==before+1 and find("Format"),"received flag prevents replay")
 o.state="Failed"
 check(find("Failed") and not R.apply(player,retry),"never replay closed orders")
+-- A saved order from the old crate must recover once, without a second payment.
+local generator={id=2,qty=1,total=100,due=0,state="Blocked",address=o.address,items={["Base.Generator"]=1}}
+book.list[2]=generator
+local pending=find("Late")
+local oldWeight=weight
+weight=40
+check(pending and R.apply(player,pending) and generator.state=="Delivered","retry generator delivery")
+local crate=parcels[before+2]
+check(crate and crate:getFullType()=="ZBY.FreightCrate" and crate:getName()=="ZBAY #2","numbered freight crate")
+check(crate:getInventory().items[1]:getFullType()=="Base.Generator","generator inside")
+ZBayOrders.process(player)
+check(not R.apply(player,pending) and #parcels==before+2 and bank.balance==10,"no duplicate or charge")
+local timed={id=3,qty=1,total=100,due=0,state="Transit",address=o.address,items={["Base.Generator_Yellow"]=1}}
+book.list[3]=timed
+ZBayOrders.process(player)
+check(timed.state=="Delivered" and timed.received and parcels[before+3]:getWorldItem()==here,"scheduled crate reaches ground")
+check(parcels[before+3]:getInventory().items[1]:getFullType()=="Base.Generator_Yellow","ordered variant preserved")
+weight=oldWeight
 player.data,ModData.get,here=oldData,oldGet,oldHere
 return "DIAGNOSTICS PASS"

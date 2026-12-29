@@ -8,7 +8,7 @@ do
     for _,id in ipairs({"Base.Generator","Base.Generator_Yellow","Base.Generator_Old","Base.Generator_Blue"}) do
         weight=id=="Base.Generator_Blue" and 30 or 40
         local box=parcel({[id]=1})
-        check(box and box:getFullType()=="ZBY.GeneratorCrate" and box:getInventory().items[1]:getFullType()==id,"dedicated generator crate")
+        check(box and box:getFullType()=="ZBY.FreightCrate" and box:getInventory().items[1]:getFullType()==id,"dedicated generator crate")
     end
     weight=1
     check(not parcel({["Base.Generator"]=2}),"two generators")

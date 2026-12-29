@@ -5,6 +5,20 @@ module ZBY
         Base
     }
 
+    item FreightCrate
+    {
+        DisplayCategory = Container,
+        ItemType = base:container,
+        Icon = Parcel1,
+        WorldStaticModel = Parcel1,
+        Weight = 1.0,
+        Capacity = 40,
+        OpenSound = OpenParcelLarge,
+        CloseSound = CloseParcelLarge,
+        PutInSound = StoreItemParcelLarge,
+    }
+
+    /* Kept for packages already stored in saves. */
     item GeneratorCrate
     {
         DisplayCategory = Container,

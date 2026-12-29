@@ -49,11 +49,13 @@ local shop=d.session.shop
 local sf=d.front
 local count=#shop.rows
 check(shop.basket==false and shop.checkout.visible==false and shop.up.visible==false,"cart starts hidden with booleans")
+check(shop.width==720 and shop.height==490,"compact shop")
+local activeColor=shop.go.color
 local width=shop.controls[1].open.width
 shop.go.click()
-check(not shop.filtersOpen and not shop.flags.favorite.visible and shop.controls[1].open.width>width,"collapse search")
+check(shop.go.color~=activeColor and shop.go.hoverColor~=activeColor and not shop.filtersOpen and not shop.flags.favorite.visible and shop.controls[1].open.width>width,"collapse search")
 shop.go.click()
-check(shop.filtersOpen and shop.flags.favorite.visible and shop.controls[1].open.width==width,"restore search")
+check(shop.go.color==activeColor and shop.filtersOpen and shop.flags.favorite.visible and shop.controls[1].open.width==width,"restore search")
 check(count>4900,"large catalog")
 shop:onMouseWheel(count)
 check(shop.controls[shop.capacity].row==shop.rows[count],"last item reachable")
@@ -88,6 +90,10 @@ shop:sync()
 check(shop.parcelLimit==20,"ordinary limit restored")
 shop.back.click()
 shop.toggle.click()
+shop.controls[1].open:prerender()
+shop.controls[1].open.click()
+check(shop.apply.x+shop.apply.width<shop.back.x and shop.back.x+shop.back.width<shop.sideRows[1].open.x,"compact details fit")
+shop.back.click()
 shop.sideRows[1].open:prerender()
 shop.view.click()
 shop.controls[1].open:prerender()

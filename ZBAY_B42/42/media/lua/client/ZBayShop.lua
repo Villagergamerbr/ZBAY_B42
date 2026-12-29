@@ -199,7 +199,7 @@ local function clipped(p,s,x,y,w,c,font)
 end
 paint=function(b,down)
     local on=b.latched or down
-    local bg=on and blue or b.mouseOver and gold or b.color or pale
+    local bg=on and blue or b.mouseOver and (b.hoverColor or gold) or b.color or pale
     if b.enable==false then bg=pale end
     U.fill(b,0,0,b.width,b.height,bg)
     U.edge(b,0,0,b.width,b.height,border,blue,1)
@@ -236,6 +236,7 @@ local function kg(n) return math.floor(n*100+0.5)/100 .." kg" end
 local function product(p,c,b)
     local r=c.row
     if not r then return end
+    if b.mouseOver then p.hoverId=r.id end
     local w=b.width
     local n=p.cart[r.id] or 0
     local grid=p.grid and not c.side and not p.detail
@@ -267,12 +268,18 @@ local function product(p,c,b)
         clipped(b,r.name,8,57,w-16,link)
         clipped(b,kg(r.weight).."    "..stock(r),8,80,w-16,r.left==0 and red or ink)
     else
+        if w<406 then
+            icon(b,r,6,6,34)
+            clipped(b,r.name,46,4,w-78,link)
+            clipped(b,kg(r.weight).."   "..stock(r),46,25,w-52,r.left==0 and red or ink)
+            clipped(b,"$"..r.price.."   "..priceNote(r),8,51,w-119,green)
+            return
+        end
         icon(b,r,6,10,36)
         clipped(b,r.name,48,5,w-205,link)
         clipped(b,kg(r.weight).."   "..stock(r).."   "..priceNote(r),48,29,w-162,r.left==0 and red or ink)
         U.text(b,"$"..r.price,w-143,5,green)
     end
-    if b.mouseOver then p.hoverId=r.id end
 end
 
 function Shop:assign(c,n)
@@ -344,8 +351,9 @@ local function bind(p,list,i,r,x,y,w,h,side)
         pos(c.minus,x+12,by-6,30,28)
         pos(c.plus,x+109,by-6,30,28)
         pos(p.quantity,x+46,by-6,59,28)
-        pos(p.apply,x+146,by-6,100,28)
-        pos(p.back,right-96,w<360 and by-45 or by-6,96,28)
+        pos(p.apply,x+144,by-6,w<360 and 74 or 100,28)
+        local backWidth=w<360 and 72 or 96
+        pos(p.back,right-backWidth,by-6,backWidth,28)
         p.quantity:setText(tostring(n))
     else
         pos(c.minus,right-101,by,26,25)
@@ -361,7 +369,7 @@ function Shop:layoutRows()
     local width=w-left-14-pane
     local area=h-129
     local cols=self.grid and math.max(1,math.floor(width/201)) or 1
-    local line=self.grid and 144 or 62
+    local line=self.grid and 144 or (width<410 and 82 or 62)
     local lines=math.max(1,math.floor(area/line))
     self.columns,self.capacity=cols,cols*lines
     self.limit=math.max(0,math.ceil(#self.rows/cols)-lines)
@@ -527,11 +535,14 @@ function Shop:initialise()
     self.go=self:button(0,0,68,tr("Search"),function(p)
         ZBayKnoxWindows.blur(p)
         p.filtersOpen=not p.filtersOpen
+        p.go.color=p.filtersOpen and gold or pale
+        p.go.hoverColor=p.filtersOpen and gold or border
         for _,b in ipairs(p.filterControls) do b:setVisible(p.filtersOpen) end
         for _,b in pairs(p.flags) do b:setVisible(p.filtersOpen) end
         find()
     end)
-    self.go.color=gold
+    self.go.hoverColor=gold
+    self.go.color=self.filtersOpen and gold or pale
     self.instant=isClient() and not E.option("MPShipping",true)
     self.orders=self:button(0,0,111,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end)
     self.orders:setVisible(not self.instant)
@@ -576,12 +587,12 @@ function Shop:initialise()
     flag("mods","ShopMods",378)
     local clearFilters=self:button(7,413,150,tr("ShopReset"),reset)
     self.filterControls={self.category,self.sub,self.sort,self.minimum,self.maximum,clearFilters}
-    self.recent=self:button(277,49,110,tr("ShopRecent"),function(p)
+    self.recent=self:button(116,49,110,tr("ShopRecent"),function(p)
         p.section=p.section~="Recent" and "Recent" or nil
         p.sortOverride=nil
         find()
     end)
-    self.feature=self:button(168,49,105,tr("ShopFeatured"),function(p)
+    self.feature=self:button(7,49,105,tr("ShopFeatured"),function(p)
         p.section=p.section~="Feature" and "Feature" or nil
         find()
     end)
@@ -662,7 +673,7 @@ function Shop:prerender()
     U.fill(self,0,45,w,3,gold)
     U.fill(self,0,48,w,29,pale)
     if self.filtersOpen then U.fill(self,0,77,163,h-77,pale) end
-    clipped(self,self:funds(),399,54,w-512,blue)
+    clipped(self,self:funds(),238,54,w-351,blue)
     if self.filtersOpen then
         U.text(self,tr("ShopFilter"),8,80,blue)
         U.text(self,tr("ShopPrices"),8,196,ink)
@@ -715,8 +726,8 @@ function Shop.open(session)
     if session.shop then session.shop:bringToTop() return end
     local n = session.player:getPlayerNum()
     local sw,sh = getPlayerScreenWidth(n),getPlayerScreenHeight(n)
-    local w,h = ZBayKnoxWindows.bounds(session,math.min(840,sw),math.min(630,sh))
-    w,h=math.max(w,math.min(sw,795)),math.max(h,math.min(sh,480))
+    local w,h = ZBayKnoxWindows.bounds(session,math.min(720,sw),math.min(490,sh))
+    w,h=math.max(w,math.min(sw,720)),math.max(h,math.min(sh,480))
     local panel = Shop:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session = session
     panel:initialise()
