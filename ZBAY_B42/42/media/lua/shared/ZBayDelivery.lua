@@ -82,8 +82,30 @@ function D.dateAfter(hours)
 end
 
 -- Build off-map first. Never publish a partial parcel.
+-- A generator ships alone. Recompute on the server and at delivery, never trust a client limit.
+local generators={
+    ["Base.Generator"]=true, ["Base.Generator_Yellow"]=true,
+    ["Base.Generator_Blue"]=true, ["Base.Generator_Old"]=true
+}
+function D.parcelLimit(items)
+    local generator,lines=false,0
+    for id,n in pairs(items) do
+        lines=lines+1
+        if generators[id] then
+            if n~=1 then return 20,"GeneratorAlone" end
+            generator=true
+        end
+    end
+    if not generator then return 20 end
+    if lines>1 then return 20,"GeneratorAlone" end
+    return 40
+end
+
 function D.pack(order)
-    local box = instanceItem("Base.Parcel_ExtraLarge")
+    local limit,err=D.parcelLimit(order.items)
+    if err then return nil,err end
+    local large=limit==40 and not order.stone
+    local box = instanceItem(large and "ZBY.GeneratorCrate" or "Base.Parcel_ExtraLarge")
     if not box then return nil,"Unavailable" end
     box:setName("ZBAY #" .. order.id)
     local bag = box:getInventory()
@@ -99,7 +121,7 @@ function D.pack(order)
             if not item or item:getFullType()~=id then return nil,"Unavailable" end
             if id=="Base.CreditCard" or id=="Base.CreditCard_Stolen" then item:getModData().ZBayStoreCard=true end
             weight = weight + item:getActualWeight()
-            if weight > 20.0001 then return nil,"Heavy" end
+            if weight > limit+0.0001 then return nil,"Heavy" end
             if not bag:AddItem(item) then return nil,"Unavailable" end
         end
     end
