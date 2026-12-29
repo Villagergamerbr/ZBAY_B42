@@ -2,6 +2,26 @@ local function check(ok,m) if not ok then error(m) end end
 local D,O=ZBayDelivery,ZBayOrders
 local cfg=SandboxVars.ZBay42
 local offices=ZBayPostOffices
+-- Open the list from every registered door, including distant map regions.
+check(#offices>=9,"post office registry")
+for _,door in ipairs(offices) do
+    local visitor={getSquare=function() return {
+        getX=function() return door.x end,getY=function() return door.y end,getZ=function() return door.z end
+    } end}
+    local list=D.branches(visitor)
+    check(#list==#offices and list[1].office==door.office,"nearest office "..door.name)
+    local previous=-1
+    for _,a in ipairs(list) do
+        local dx,dy=a.x-door.x,a.y-door.y
+        local squared=dx*dx+dy*dy
+        check(squared>=previous,"branch order from "..door.name)
+        previous=squared
+        local dest=D.destination({office=a.office})
+        check(dest and dest.x==a.x and dest.y==a.y and dest.z==0,"registered destination")
+        local _,cost=D.quote(visitor,dest,true,100)
+        check(cost==0,"free pickup at "..a.name)
+    end
+end
 ZBayPostOffices={{office="far",name="Test B",x=9000,y=0,z=0},{office="near",name="Test A",x=100,y=0,z=0}}
 cfg.LimitedStock=false
 cfg.FeeKm=2
