@@ -29,7 +29,10 @@ function ISPanel:new(x,y,w,h)
     p.width,p.height,p.x,p.y = w,h,x,y
     return p
 end
-function getText(key) return key end
+function getText(key,arg)
+    if key=="UI_ZBay_WelcomeHolder" then return "Welcome, "..arg.."." end
+    return key
+end
 function getPlayerScreenWidth() return 1280 end
 function getPlayerScreenHeight() return 720 end
 function getPlayerScreenLeft() return 0 end
@@ -77,8 +80,11 @@ function ISButton:setEnable(v) self.enabled=v end
 function ISButton:setTitle(v) self.title=v end
 ISComboBox = ISBaseObject:derive("Combo")
 ISComboBox.setVisible = noop
-ISComboBox.addOption = noop
-ISComboBox.clear = noop
+function ISComboBox:addOption(label)
+    self.options=self.options or {}
+    table.insert(self.options,label)
+end
+function ISComboBox:clear() self.options={} end
 ISComboBox.setEnabled = noop
 ISTextEntryBox = ISBaseObject:derive("Search")
 ISTextEntryBox.setVisible = noop
@@ -89,6 +95,9 @@ UIFont = {Small=1,Medium=2}
 function getTextManager() return {getFontHeight=function() return 16 end} end
 getTextOrNull = noop
 tryGetTexture = noop
+function player:getDescriptor()
+    return {getFullname=function() return "Alex Silva" end}
+end
 function player:getInventory()
     return {getItemCountRecurse=function(_,id)
         if id=="Base.Money" then return self.cash end return 0
@@ -153,6 +162,7 @@ function instanceItem(id)
     function item:getFullType() return self.id end
     function item:getWorldItem() return self.world end
     function item:getContainer() return self.owner end
+    function item:getName() return self.name end
     function item:setName(name) self.name=name end
     function item:getInventory() return self.bag end
     if id=="Base.Parcel_ExtraLarge" then item.bag=inventory() end

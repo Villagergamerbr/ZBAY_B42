@@ -10,6 +10,19 @@ local B=ZBayBank
 local active={}
 local function tr(k) return getText("UI_ZBay_"..k) end
 
+-- B42 stores the holder in the display name, e.g. "Credit Card: Jane Doe".
+-- Names are labels only. The selected object still owns the ledger.
+local function clean(s)
+    if not s then return nil end
+    local name=string.match(s,"^%s*(.-)%s*$")
+    if name and name~="" then return name end
+end
+
+local function cardHolder(card)
+    local name=card:getName() or ""
+    return clean(string.match(name,"^.-:%s*(.+)$") or string.match(name,"%(([^()]+)%)$"))
+end
+
 function Panel:close()
     self.amount:unfocus()
     self:setVisible(false)
@@ -34,6 +47,9 @@ end
 
 function Panel:refresh(opening)
     local personalPresent=B.hasCard(self.player)
+    local desc=self.player:getDescriptor()
+    local personalName=desc and clean(desc:getFullname())
+    self.holder=personalName
     if self.selector then
         self.cards=B.foundCards(self.player,true)
         if opening and not personalPresent and #self.cards==1 then
@@ -41,11 +57,24 @@ function Panel:refresh(opening)
             self.account=self.found:getModData().ZBayRecovered
         end
         self.selector:clear()
-        self.selector:addOption(tr("PersonalAccount"))
+        local own=tr("PersonalAccount")
+        self.selector:addOption(personalName and (own.." - "..personalName) or own)
         local selected=1
+        local names,counts={},{}
         for i,card in ipairs(self.cards) do
-            self.selector:addOption(tr("LootCard").." #"..card:getID())
-            if card==self.found then selected=i+1 end
+            local name=cardHolder(card) or tr("LootCard")
+            names[i]=name
+            counts[name]=(counts[name] or 0)+1
+        end
+        for i,card in ipairs(self.cards) do
+            local name=names[i]
+            local label=name
+            if counts[name]>1 then label=name.." #"..card:getID() end
+            self.selector:addOption(label)
+            if card==self.found then
+                selected=i+1
+                self.holder=cardHolder(card)
+            end
         end
         if self.found and selected==1 then
             self.found=nil
@@ -58,6 +87,7 @@ function Panel:refresh(opening)
         self.selector:setEnabled(#self.cards>0)
         if #self.cards==0 and not personalPresent and not self.notice then self.notice=tr("LootCardNone") end
     end
+    self.greeting=self.holder and getText("UI_ZBay_WelcomeHolder",self.holder) or tr("Welcome")
     self.cash=B.cash(self.player)
     self.present=self.found~=nil or personalPresent
     self.issue:setVisible(not self.found)
@@ -107,7 +137,7 @@ function Panel:initialise()
     self.backgroundColor={r=0.065,g=0.10,b=0.13,a=1}
     local w=self.width
     self:button(w-128,7,112,"Back",Panel.close)
-    self.issue=self:button(w-194,98,178,"Issue",function(p) p:operate("Issue") end)
+    self.issue=self:button(w-194,111,178,"Issue",function(p) p:operate("Issue") end)
     self.amount=ISTextEntryBox:new("",16,155,w-334,32)
     self.amount:initialise()
     self:addChild(self.amount)
@@ -134,9 +164,12 @@ function Panel:prerender()
     local a=self.account
     self:drawRect(1,1,w-2,46,1,0.06,0.19,0.32)
     self:drawText("KNOX BANK   /   "..tr(self.atm and "ATM" or "Bank"),16,11,1,1,1,1,UIFont.Medium)
-    self:drawText(tr("Balance").." $"..a.balance,16,60,0.55,1,0.79,1,UIFont.Medium)
-    self:drawTextRight(tr("Cash").." $"..self.cash,w-16,60,1,1,1,1,UIFont.Medium)
-    self:drawText(tr(self.found and "LootCardHelp" or self.present and "CardPresent" or "NeedCard"),16,104,1,1,1,1,UIFont.Small)
+    self:setStencilRect(14,48,w-28,30)
+    self:drawText(self.greeting,16,51,1,1,1,1,UIFont.Medium)
+    self:clearStencilRect()
+    self:drawText(tr("Balance").." $"..a.balance,16,80,0.55,1,0.79,1,UIFont.Medium)
+    self:drawTextRight(tr("Cash").." $"..self.cash,w-16,80,1,1,1,1,UIFont.Medium)
+    self:drawText(tr(self.found and "LootCardHelp" or self.present and "CardPresent" or "NeedCard"),16,119,1,1,1,1,UIFont.Small)
     local hint=tr("Amount").." $"..B.option("BankLimit",10000)
     if not self.atm and B.option("ATMOnly",false) then hint=tr("VisitATM") end
     self:drawText(self.notice or hint,16,198,1,0.88,0.62,1,UIFont.Small)

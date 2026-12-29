@@ -56,6 +56,7 @@ local revoked=inv:AddItem("Base.CreditCard")
 revoked:getModData().ZBayIssued=2
 check(#B.foundCards(player,true)==0,"purchased and revoked cards ignored")
 local late=inv:AddItem("Base.CreditCard")
+late:setName("Cartão de Crédito: Ana D'Ávila")
 local machine,area=computer(72)
 machine.name="location_business_bank_01_64"
 here=area
@@ -72,6 +73,7 @@ end
 menu(machine).atm.click():perform()
 local first=buttons.UI_ZBay_Deposit.target
 check(first.found==late and first.account.balance==8 and first.selector.selected==2,"unmarked card auto-selected")
+check(first.greeting=="Welcome, Ana D'Ávila." and first.selector.options[2]=="Ana D'Ávila","holder label")
 first.amount:setText("8")
 first.take.click()
 check(ledger(late).balance==0 and B.cash(player)==8 and personal.balance==1000,"late withdrawal")
@@ -83,6 +85,7 @@ first.amount:setText("8")
 first.put.click()
 check(ledger(late).balance==8 and B.cash(player)==0,"late deposit")
 first:selectAccount(nil)
+check(first.greeting=="Welcome, Alex Silva.","personal greeting")
 check(first.account==personal and first.selector.selected==1,"manual choice stays selected")
 first:close()
 ZombRand=original
@@ -97,13 +100,20 @@ cfg.BankLimit=20
 check(not B.move(player,21,true,true,standard),"bank limit")
 cfg.BankLimit=10000
 check(not B.move(player,151,true,true,standard),"insufficient")
+standard:setName("Credit Card: Jamie Lee")
+empty:setName("Credit Card: Jamie Lee")
+stolen:setName("Credit Card")
 local atm,loc=computer(72)
 atm.name="location_business_bank_01_64"
 here=loc
 menu(atm).atm.click():perform()
 local panel=buttons.UI_ZBay_Deposit.target
 check(panel.selector and panel.account==personal,"default personal")
+check(panel.selector.options[2]~=panel.selector.options[3],"same name, distinct options")
+panel:selectAccount(stolen)
+check(panel.greeting=="UI_ZBay_Welcome","unnamed card")
 panel:selectAccount(standard)
+check(panel.greeting=="Welcome, Jamie Lee.","duplicate holder greeting")
 panel:prerender()
 panel.amount:setText("125")
 panel.take.click()
@@ -126,6 +136,7 @@ local session={window=ISPanel:new(0,0,10,10)}
 ZBayBankPanel.open(player,function() return true end,session)
 local desktop=session.bank
 desktop:selectAccount(empty)
+check(desktop.greeting=="Welcome, Alex Silva.","desktop greeting")
 check(not desktop.selector and desktop.account==personal,"no desktop access")
 desktop:close()
 check(B.issue(player) and B.pay(player,10,7) and personal.balance==990 and ledger(empty).balance==90,"personal payments preserved")

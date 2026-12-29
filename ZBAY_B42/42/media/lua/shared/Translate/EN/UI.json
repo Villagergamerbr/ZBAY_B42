@@ -201,5 +201,7 @@
     "UI_ZBay_LootCardHelp": "ATM withdrawals and deposits only. This card cannot pay for purchases.",
     "UI_ZBay_StoneWarning": "Risk of a stone instead of the entire order, without refund",
     "UI_ZBay_StoneReceived": "Stone received instead of the order",
-    "UI_ZBay_LootCardNone": "No usable credit card. Carry a credit card and press Refresh."
+    "UI_ZBay_LootCardNone": "No usable credit card. Carry a credit card and press Refresh.",
+    "UI_ZBay_WelcomeHolder": "Welcome, %1.",
+    "UI_ZBay_Welcome": "Welcome."
 }

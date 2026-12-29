@@ -201,5 +201,7 @@
     "UI_ZBay_LootCardHelp": "Somente saques e depósitos no caixa eletrônico. Este cartão não permite compras.",
     "UI_ZBay_StoneWarning": "Risco de receber só uma pedra, sem reembolso",
     "UI_ZBay_StoneReceived": "Pedra recebida no lugar do pedido",
-    "UI_ZBay_LootCardNone": "Nenhum cartão válido. Leve um cartão de crédito e clique em Atualizar."
+    "UI_ZBay_LootCardNone": "Nenhum cartão válido. Leve um cartão de crédito e clique em Atualizar.",
+    "UI_ZBay_WelcomeHolder": "Bem-vindo, %1.",
+    "UI_ZBay_Welcome": "Bem-vindo."
 }
