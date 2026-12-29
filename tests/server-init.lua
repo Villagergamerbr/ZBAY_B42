@@ -8,6 +8,7 @@ local terminal,area=computer(72)
 points[0]=area
 function shopper(name,id)
     local p={name=name,id=id,bag=inventory(),sq=area}
+    function p:getModData() self.data=self.data or {} return self.data end
     function p:getUsername() return self.name end
     function p:getOnlineID() return self.id end
     function p:getInventory() return self.bag end

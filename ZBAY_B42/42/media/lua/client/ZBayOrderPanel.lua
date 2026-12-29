@@ -1,3 +1,5 @@
+require "ZBayAddressPanel"
+local D=ZBayDelivery
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ZBayOrders"
@@ -7,7 +9,15 @@ local Panel = ZBayOrderPanel
 local O = ZBayOrders
 local function tr(k) return getText("UI_ZBay_"..k) end
 
+function Panel:quote()
+    local a=self.book.address
+    self.hours,self.fee,self.km=D.quote(self.player,a,self.fast,self.weight)
+    self.total=self.shop.amount+self.fee
+    self.mode:setVisible(self.checkout and not (a and a.office))
+end
+
 function Panel:close()
+    if self.addressPanel then self.addressPanel:close() end
     self:setVisible(false)
     self:removeFromUIManager()
     self.shop.orderPanel=nil
@@ -38,8 +48,9 @@ function Panel:select(index)
     end
     self.prev:setVisible(not self.checkout and index>1)
     self.nextOrder:setVisible(not self.checkout and index<#self.book.list)
-    self.method:setVisible(self.checkout)
-    self.mode:setVisible(self.checkout)
+    self.method:setVisible(self.checkout and not isClient())
+    self:quote()
+    self.track:setVisible(not self.checkout and self.order~=nil)
     self.more:setVisible(#self.lines>4)
     self:updateAction()
 end
@@ -57,17 +68,22 @@ function Panel:updateAction()
 end
 
 function Panel:submit()
-    if not self.shop.session.canUse() then return end
+    if self.shop.pending or not self.shop.session.canUse() then return end
     local p=self.player
     if self.checkout then
-        self.cash=ZBayBank.cash(p)
+        if not isClient() then self.cash=ZBayBank.cash(p) end
         if self.stamp~=ZBayStock.stamp() then
             self:close()
             self.shop:refresh(true)
             self.shop.status=tr("Reprice")
             return
         end
-        local order,err=O.place(p,self.shop.cart,self.fast,self.card)
+        if not self.book.address then ZBayAddressPanel.open(self) return end
+        local expected=self.total
+        self:quote()
+        if expected~=self.total then self.note=tr("Reprice") return end
+        if isClient() then self.shop:network("buy",self) return end
+        local order,err=O.place(p,self.shop.cart,self.fast,self.card,self.total)
         if not order then self.note=tr(err) return end
         self.checkout=false
         self.shop.status=nil
@@ -76,8 +92,10 @@ function Panel:submit()
         self.note=tr("Placed")
     elseif self.order and O.state(self.order)=="Preparing" then
         if not self.cancelPending then self.cancelPending=true self.note=nil self:updateAction() return end
+        if isClient() then self.shop:network("cancel",self) return end
         if O.cancel(p,self.order) then O.process(p) end
         self:select(self.index)
+    elseif self.order and isClient() then self.shop:network("redirect",self)
     elseif self.order and O.redirect(p,self.order) then
         O.process(p)
         self:select(self.index)
@@ -90,6 +108,8 @@ function Panel:initialise()
     self.moveWithMouse=true
     local w,h=self.width,self.height
     self:button(w-136,8,124,"Back",Panel.close)
+    self:button(w-302,8,156,"Destinations",function(p) ZBayAddressPanel.open(p) end)
+    self.track=self:button(w-160,243,144,"Track",function(p) if p.order then ZBayAddressPanel.open(p,p.order.address) end end)
     self.prev=self:button(14,h-48,90,"Older",function(p) p:select(p.index-1) end)
     self.nextOrder=self:button(112,h-48,90,"Newer",function(p) p:select(p.index+1) end)
     self.method=self:button(169,h-48,184,"UseCard",function(p)
@@ -98,8 +118,11 @@ function Panel:initialise()
         p.note=nil
     end)
     self.mode=self:button(14,h-48,145,"Fast",function(p)
-        p.fast=not p.fast
-        p.mode:setTitle(tr(p.fast and "Normal" or "Fast"))
+        if D.mode(p.fast)=="Normal" then p.fast="Fast"
+        elseif p.fast=="Fast" then p.fast="EconomyShip"
+        else p.fast=false end
+        p.mode:setTitle(tr(p.fast=="Fast" and "EconomyShip" or p.fast=="EconomyShip" and "Normal" or "Fast"))
+        p:quote()
         p.note=nil
     end)
     self.more=self:button(w-160,198,144,"More",function(p)
@@ -122,25 +145,29 @@ function Panel:prerender()
     local o=self.order
     local msg=self.note
     if self.checkout then
-        local hours,fee=O.terms(self.fast)
+        local hours,fee=self.hours,self.fee
         line(60,tr("Destination").."   "..O.location(self.book.address))
-        line(91,tr(self.fast and "Fast" or "Normal").."   /   "..hours.." h   /   "..tr("Fee").." $"..fee)
-        line(122,tr("Total").." $"..(self.shop.amount+fee).."   /   "..tr(self.card and "Card" or "Cash").." $"..(self.card and ZBayBank.account(self.player).balance or self.cash),true)
-        line(158,tr("Limit").."   /   "..tr(self.card and "Card" or "Cash"))
+        line(91,tr(self.book.address and self.book.address.office and "Pickup" or D.mode(self.fast)).."   /   "..hours.." h   /   "..tr("Fee").." $"..fee.."   /   "..self.weight.." kg   /   "..math.floor(self.km*1000).." m")
+        line(122,tr("Total").." $"..(self.shop.amount+fee).."   /   "..tr(isClient() and "Wallet" or self.card and "Card" or "Cash").." $"..(isClient() and (self.shop.balance or 0) or self.card and ZBayBank.account(self.player).balance or self.cash),true)
+        line(158,tr("Limit").."   /   "..tr("LossRisk").." "..ZBayEconomy.option("LossChance",0).."%   /   "..tr("DelayRisk").." "..ZBayEconomy.option("DelayChance",0).."%")
         local risk=O.stoneChance()
         if risk>0 then msg=msg or (tr("StoneWarning").." "..risk.."%")
-        else msg=msg or tr(self.card and "CardHelp" or "ConfirmHelp") end
+        else msg=msg or tr(isClient() and "MPPaid" or self.card and "CardHelp" or "ConfirmHelp") end
     elseif o then
         local state=O.state(o)
-        line(60,"#"..o.id.."   /   "..tr(state).."   /   $"..o.total.."   /   "..tr(o.card and "Card" or "Cash"),true)
+        line(60,"ZBAY-"..o.id.."   /   "..tr(state).."   /   $"..o.total.."   /   "..tr(isClient() and "Wallet" or o.card and "Card" or "Cash"),true)
         line(94,tr("Destination").."   "..O.location(o.address))
-        line(124,tr(o.fast and "Fast" or "Normal").."   /   "..tr("Fee").." $"..o.fee.."   /   "..tr("ETA").." "..o.eta)
+        line(124,tr(o.mode or (o.fast and "Fast" or "Normal")).."   /   "..tr("Fee").." $"..o.fee.."   /   "..tr("ETA").." "..o.eta)
         if o.received then line(155,tr(o.stone and "StoneReceived" or "Delivered").."   "..o.received)
         elseif state=="Waiting" or state=="Blocked" then
             line(155,tr("NewPoint").."   "..O.location(self.book.address))
             msg=tr("Retry")
         elseif state=="Cancelled" or state=="Failed" then
             line(155,tr("Refunded").." $"..((o.refund or state=="Failed") and o.total-o.owed or 0))
+        elseif state=="Lost" then
+            line(155,tr(o.lossRefund and "Refunded" or "NoRefund").." $"..(o.lossRefund and o.total or 0))
+        elseif state=="AwaitPickup" then line(155,tr("CollectHelp"))
+        elseif state=="Delayed" then line(155,tr("Delayed").." +"..o.delay.." h")
         elseif state=="Preparing" then
             msg=msg or tr(o.refund and "AllowRefund" or "NoRefund")
         end
@@ -151,17 +178,19 @@ function Panel:prerender()
         if text then line(194+(i-1)*27,text) end
     end
     self:clearStencilRect()
+    if o and o.placed and not msg then msg=tr("PlacedAt").." "..o.placed end
     if msg then line(h-90,msg) end
 end
 
 function Panel.open(shop,checkout)
     if shop.orderPanel then return end
-    if not O.localGame() then shop.status=tr("Solo") return end
+    if isClient() and not ZBayEconomy.option("MPShipping",true) and checkout then return end
     local w,h=math.min(shop.width,690),422
     local p=Panel:new(shop.x+(shop.width-w)/2,shop.y+(shop.height-h)/2,w,h)
     p.shop=shop
     p.player=shop.session.player
-    p.cash=ZBayBank.cash(p.player)
+    p.cash=isClient() and 0 or ZBayBank.cash(p.player)
+    p.weight=checkout and D.weight(shop.cart) or 0
     p.book=O.book(p.player)
     p.checkout=checkout
     p.stamp=shop.stamp

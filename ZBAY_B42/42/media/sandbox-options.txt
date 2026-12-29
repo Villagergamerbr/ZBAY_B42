@@ -1,175 +1,217 @@
 VERSION = 1,
 
-option ZBay42.NormalHours
-{type = integer, min = 1, max = 168, default = 24, page = ZBay42, translation = ZBay42_NormalHours,}
-
-option ZBay42.ExpressHours
-{type = integer, min = 1, max = 168, default = 1, page = ZBay42, translation = ZBay42_ExpressHours,}
-
-option ZBay42.ExpressFee
-{type = integer, min = 0, max = 10000, default = 50, page = ZBay42, translation = ZBay42_ExpressFee,}
-
-option ZBay42.Refund
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_Refund,}
-
-option ZBay42.OpeningBalance
-{type = integer, min = 0, max = 1000000, default = 0, page = ZBay42, translation = ZBay42_OpeningBalance,}
-
-option ZBay42.BankLimit
-{type = integer, min = 1, max = 100000, default = 10000, page = ZBay42, translation = ZBay42_BankLimit,}
-
-option ZBay42.ATMOnly
-{type = boolean, default = false, page = ZBay42, translation = ZBay42_ATMOnly,}
-
-option ZBay42.StatementSize
-{type = integer, min = 5, max = 500, default = 100, page = ZBay42, translation = ZBay42_StatementSize,}
-
 option ZBay42.MarketEnabled
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_MarketEnabled,}
-
-option ZBay42.Bots
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_Bots,}
-
-option ZBay42.MPBots
-{type = boolean, default = false, page = ZBay42, translation = ZBay42_MPBots,}
-
-option ZBay42.Instant
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_Instant,}
-
-option ZBay42.MarketFee
-{type = integer, min = 0, max = 100, default = 5, page = ZBay42, translation = ZBay42_MarketFee,}
-
-option ZBay42.MarketSlots
-{type = integer, min = 1, max = 100, default = 20, page = ZBay42, translation = ZBay42_MarketSlots,}
-
-option ZBay42.MarketDays
-{type = integer, min = 1, max = 90, default = 7, page = ZBay42, translation = ZBay42_MarketDays,}
-
-option ZBay42.MarketPrice
-{type = integer, min = 1, max = 1000000, default = 100000, page = ZBay42, translation = ZBay42_MarketPrice,}
-
-option ZBay42.CarStandard
-{type = integer, min = 1, max = 1000000, default = 2500, page = ZBay42, translation = ZBay42_CarStandard,}
-
-option ZBay42.CarHeavy
-{type = integer, min = 1, max = 1000000, default = 4000, page = ZBay42, translation = ZBay42_CarHeavy,}
-
-option ZBay42.CarSport
-{type = integer, min = 1, max = 1000000, default = 5500, page = ZBay42, translation = ZBay42_CarSport,}
-
-option ZBay42.CarDiscountPrice
-{type = integer, min = 1, max = 100, default = 60, page = ZBay42, translation = ZBay42_CarDiscountPrice,}
+{type = boolean, default = true, page = ZBay42General, translation = ZBay42_MarketEnabled,}
 
 option ZBay42.JackpotEnabled
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_JackpotEnabled,}
-
-option ZBay42.JackpotDuel
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_JackpotDuel,}
-
-option ZBay42.JackpotSlots
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_JackpotSlots,}
-
-option ZBay42.JackpotRoulette
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_JackpotRoulette,}
-
-option ZBay42.JackpotBlackjack
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_JackpotBlackjack,}
-
-option ZBay42.JackpotMin
-{type = integer, min = 1, max = 1000000, default = 1, page = ZBay42, translation = ZBay42_JackpotMin,}
-
-option ZBay42.JackpotMax
-{type = integer, min = 1, max = 1000000, default = 500, page = ZBay42, translation = ZBay42_JackpotMax,}
-
-option ZBay42.JackpotChance
-{type = integer, min = 0, max = 100, default = 50, page = ZBay42, translation = ZBay42_JackpotChance,}
-
-option ZBay42.JackpotVolume
-{type = integer, min = 0, max = 100, default = 30, page = ZBay42, translation = ZBay42_JackpotVolume,}
-
-option ZBay42.ItemMin
-{type = integer, min = 1, max = 1000000, default = 1, page = ZBay42, translation = ZBay42_ItemMin,}
-
-option ZBay42.ItemMax
-{type = integer, min = 1, max = 1000000, default = 100, page = ZBay42, translation = ZBay42_ItemMax,}
-
-option ZBay42.Variation
-{type = integer, min = 0, max = 90, default = 0, page = ZBay42, translation = ZBay42_Variation,}
-
-option ZBay42.Resale
-{type = integer, min = 1, max = 100, default = 40, page = ZBay42, translation = ZBay42_Resale,}
+{type = boolean, default = true, page = ZBay42General, translation = ZBay42_JackpotEnabled,}
 
 option ZBay42.EconomyEditor
-{type = boolean, default = false, page = ZBay42, translation = ZBay42_EconomyEditor,}
+{type = boolean, default = false, page = ZBay42General, translation = ZBay42_EconomyEditor,}
 
-option ZBay42.LootCards
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_LootCards,}
+option ZBay42.ItemMin
+{type = integer, min = 1, max = 1000000, default = 1, page = ZBay42Economy, translation = ZBay42_ItemMin,}
 
-option ZBay42.LootCardFunded
-{type = integer, min = 0, max = 100, default = 20, page = ZBay42, translation = ZBay42_LootCardFunded,}
+option ZBay42.ItemMax
+{type = integer, min = 1, max = 1000000, default = 100, page = ZBay42Economy, translation = ZBay42_ItemMax,}
 
-option ZBay42.LootCardRare
-{type = integer, min = 0, max = 100, default = 5, page = ZBay42, translation = ZBay42_LootCardRare,}
+option ZBay42.Variation
+{type = integer, min = 0, max = 90, default = 0, page = ZBay42Economy, translation = ZBay42_Variation,}
 
-option ZBay42.LootCardCommon
-{type = integer, min = 1, max = 1000000, default = 150, page = ZBay42, translation = ZBay42_LootCardCommon,}
-
-option ZBay42.LootCardMax
-{type = integer, min = 1, max = 1000000, default = 500, page = ZBay42, translation = ZBay42_LootCardMax,}
-
-option ZBay42.ZombieCash
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_ZombieCash,}
-
-option ZBay42.ZombieCashChance
-{type = integer, min = 0, max = 100, default = 20, page = ZBay42, translation = ZBay42_ZombieCashChance,}
-
-option ZBay42.ZombieCashMin
-{type = integer, min = 1, max = 500, default = 1, page = ZBay42, translation = ZBay42_ZombieCashMin,}
-
-option ZBay42.ZombieCashMax
-{type = integer, min = 1, max = 500, default = 150, page = ZBay42, translation = ZBay42_ZombieCashMax,}
-
-option ZBay42.ZombieBundles
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_ZombieBundles,}
-
-option ZBay42.ZombieBundleChance
-{type = integer, min = 0, max = 100, default = 100, page = ZBay42, translation = ZBay42_ZombieBundleChance,}
-
-option ZBay42.DeliveryNotice
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_DeliveryNotice,}
-
-option ZBay42.DeliverySound
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_DeliverySound,}
-
-option ZBay42.DeliveryVolume
-{type = integer, min = 0, max = 100, default = 50, page = ZBay42, translation = ZBay42_DeliveryVolume,}
-
-option ZBay42.DeliveryStoneChance
-{type = integer, min = 0, max = 100, default = 0, page = ZBay42, translation = ZBay42_DeliveryStoneChance,}
+option ZBay42.Resale
+{type = integer, min = 1, max = 100, default = 40, page = ZBay42Economy, translation = ZBay42_Resale,}
 
 option ZBay42.LimitedStock
-{type = boolean, default = true, page = ZBay42, translation = ZBay42_LimitedStock,}
+{type = boolean, default = true, page = ZBay42Stock, translation = ZBay42_LimitedStock,}
 
 option ZBay42.StockMin
-{type = integer, min = 1, max = 999, default = 1, page = ZBay42, translation = ZBay42_StockMin,}
+{type = integer, min = 1, max = 999, default = 1, page = ZBay42Stock, translation = ZBay42_StockMin,}
 
 option ZBay42.StockMax
-{type = integer, min = 1, max = 999, default = 30, page = ZBay42, translation = ZBay42_StockMax,}
+{type = integer, min = 1, max = 999, default = 30, page = ZBay42Stock, translation = ZBay42_StockMax,}
 
 option ZBay42.RestockHours
-{type = integer, min = 1, max = 8760, default = 72, page = ZBay42, translation = ZBay42_RestockHours,}
+{type = integer, min = 1, max = 8760, default = 72, page = ZBay42Stock, translation = ZBay42_RestockHours,}
 
 option ZBay42.RestockPercent
-{type = integer, min = 0, max = 100, default = 50, page = ZBay42, translation = ZBay42_RestockPercent,}
+{type = integer, min = 0, max = 100, default = 50, page = ZBay42Stock, translation = ZBay42_RestockPercent,}
 
 option ZBay42.StockEmpty
-{type = integer, min = 0, max = 100, default = 15, page = ZBay42, translation = ZBay42_StockEmpty,}
+{type = integer, min = 0, max = 100, default = 15, page = ZBay42Stock, translation = ZBay42_StockEmpty,}
 
 option ZBay42.DailyOffers
-{type = integer, min = 0, max = 100, default = 10, page = ZBay42, translation = ZBay42_DailyOffers,}
+{type = integer, min = 0, max = 100, default = 10, page = ZBay42Stock, translation = ZBay42_DailyOffers,}
 
 option ZBay42.DiscountMax
-{type = integer, min = 0, max = 90, default = 35, page = ZBay42, translation = ZBay42_DiscountMax,}
+{type = integer, min = 0, max = 90, default = 35, page = ZBay42Stock, translation = ZBay42_DiscountMax,}
 
 option ZBay42.DemandMax
-{type = integer, min = 0, max = 200, default = 50, page = ZBay42, translation = ZBay42_DemandMax,}
+{type = integer, min = 0, max = 200, default = 50, page = ZBay42Stock, translation = ZBay42_DemandMax,}
+
+option ZBay42.EconomyHours
+{type = integer, min = 1, max = 336, default = 48, page = ZBay42Delivery, translation = ZBay42_EconomyHours,}
+
+option ZBay42.NormalHours
+{type = integer, min = 1, max = 168, default = 24, page = ZBay42Delivery, translation = ZBay42_NormalHours,}
+
+option ZBay42.ExpressHours
+{type = integer, min = 1, max = 168, default = 1, page = ZBay42Delivery, translation = ZBay42_ExpressHours,}
+
+option ZBay42.NormalFee
+{type = integer, min = 0, max = 10000, default = 0, page = ZBay42Delivery, translation = ZBay42_NormalFee,}
+
+option ZBay42.ExpressFee
+{type = integer, min = 0, max = 10000, default = 50, page = ZBay42Delivery, translation = ZBay42_ExpressFee,}
+
+option ZBay42.FeeKm
+{type = integer, min = 0, max = 500, default = 2, page = ZBay42Delivery, translation = ZBay42_FeeKm,}
+
+option ZBay42.FeeKg
+{type = integer, min = 0, max = 500, default = 1, page = ZBay42Delivery, translation = ZBay42_FeeKg,}
+
+option ZBay42.Refund
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_Refund,}
+
+option ZBay42.AddressLimit
+{type = integer, min = 1, max = 50, default = 10, page = ZBay42Delivery, translation = ZBay42_AddressLimit,}
+
+option ZBay42.DeliveryMap
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_DeliveryMap,}
+
+option ZBay42.PostPickup
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_PostPickup,}
+
+option ZBay42.PickupHours
+{type = integer, min = 1, max = 336, default = 24, page = ZBay42Delivery, translation = ZBay42_PickupHours,}
+
+option ZBay42.PickupRadius
+{type = integer, min = 1, max = 30, default = 4, page = ZBay42Delivery, translation = ZBay42_PickupRadius,}
+
+option ZBay42.DelayChance
+{type = integer, min = 0, max = 100, default = 0, page = ZBay42Delivery, translation = ZBay42_DelayChance,}
+
+option ZBay42.DelayHours
+{type = integer, min = 1, max = 168, default = 12, page = ZBay42Delivery, translation = ZBay42_DelayHours,}
+
+option ZBay42.LossChance
+{type = integer, min = 0, max = 100, default = 0, page = ZBay42Delivery, translation = ZBay42_LossChance,}
+
+option ZBay42.LossRefund
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_LossRefund,}
+
+option ZBay42.DeliveryNotice
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_DeliveryNotice,}
+
+option ZBay42.DeliverySound
+{type = boolean, default = true, page = ZBay42Delivery, translation = ZBay42_DeliverySound,}
+
+option ZBay42.DeliveryVolume
+{type = integer, min = 0, max = 100, default = 50, page = ZBay42Delivery, translation = ZBay42_DeliveryVolume,}
+
+option ZBay42.DeliveryStoneChance
+{type = integer, min = 0, max = 100, default = 0, page = ZBay42Delivery, translation = ZBay42_DeliveryStoneChance,}
+
+option ZBay42.OpeningBalance
+{type = integer, min = 0, max = 1000000, default = 0, page = ZBay42Bank, translation = ZBay42_OpeningBalance,}
+
+option ZBay42.BankLimit
+{type = integer, min = 1, max = 100000, default = 10000, page = ZBay42Bank, translation = ZBay42_BankLimit,}
+
+option ZBay42.ATMOnly
+{type = boolean, default = false, page = ZBay42Bank, translation = ZBay42_ATMOnly,}
+
+option ZBay42.StatementSize
+{type = integer, min = 5, max = 500, default = 100, page = ZBay42Bank, translation = ZBay42_StatementSize,}
+
+option ZBay42.Bots
+{type = boolean, default = true, page = ZBay42Market, translation = ZBay42_Bots,}
+
+option ZBay42.Instant
+{type = boolean, default = true, page = ZBay42Market, translation = ZBay42_Instant,}
+
+option ZBay42.MarketFee
+{type = integer, min = 0, max = 100, default = 5, page = ZBay42Market, translation = ZBay42_MarketFee,}
+
+option ZBay42.MarketSlots
+{type = integer, min = 1, max = 100, default = 20, page = ZBay42Market, translation = ZBay42_MarketSlots,}
+
+option ZBay42.MarketDays
+{type = integer, min = 1, max = 90, default = 7, page = ZBay42Market, translation = ZBay42_MarketDays,}
+
+option ZBay42.MarketPrice
+{type = integer, min = 1, max = 1000000, default = 100000, page = ZBay42Market, translation = ZBay42_MarketPrice,}
+
+option ZBay42.CarStandard
+{type = integer, min = 1, max = 1000000, default = 2500, page = ZBay42Motors, translation = ZBay42_CarStandard,}
+
+option ZBay42.CarHeavy
+{type = integer, min = 1, max = 1000000, default = 4000, page = ZBay42Motors, translation = ZBay42_CarHeavy,}
+
+option ZBay42.CarSport
+{type = integer, min = 1, max = 1000000, default = 5500, page = ZBay42Motors, translation = ZBay42_CarSport,}
+
+option ZBay42.CarDiscountPrice
+{type = integer, min = 1, max = 100, default = 60, page = ZBay42Motors, translation = ZBay42_CarDiscountPrice,}
+
+option ZBay42.JackpotDuel
+{type = boolean, default = true, page = ZBay42Jackpot, translation = ZBay42_JackpotDuel,}
+
+option ZBay42.JackpotSlots
+{type = boolean, default = true, page = ZBay42Jackpot, translation = ZBay42_JackpotSlots,}
+
+option ZBay42.JackpotRoulette
+{type = boolean, default = true, page = ZBay42Jackpot, translation = ZBay42_JackpotRoulette,}
+
+option ZBay42.JackpotBlackjack
+{type = boolean, default = true, page = ZBay42Jackpot, translation = ZBay42_JackpotBlackjack,}
+
+option ZBay42.JackpotMin
+{type = integer, min = 1, max = 1000000, default = 1, page = ZBay42Jackpot, translation = ZBay42_JackpotMin,}
+
+option ZBay42.JackpotMax
+{type = integer, min = 1, max = 1000000, default = 500, page = ZBay42Jackpot, translation = ZBay42_JackpotMax,}
+
+option ZBay42.JackpotChance
+{type = integer, min = 0, max = 100, default = 50, page = ZBay42Jackpot, translation = ZBay42_JackpotChance,}
+
+option ZBay42.JackpotVolume
+{type = integer, min = 0, max = 100, default = 30, page = ZBay42Jackpot, translation = ZBay42_JackpotVolume,}
+
+option ZBay42.ZombieCash
+{type = boolean, default = true, page = ZBay42Loot, translation = ZBay42_ZombieCash,}
+
+option ZBay42.ZombieCashChance
+{type = integer, min = 0, max = 100, default = 20, page = ZBay42Loot, translation = ZBay42_ZombieCashChance,}
+
+option ZBay42.ZombieCashMin
+{type = integer, min = 1, max = 500, default = 1, page = ZBay42Loot, translation = ZBay42_ZombieCashMin,}
+
+option ZBay42.ZombieCashMax
+{type = integer, min = 1, max = 500, default = 150, page = ZBay42Loot, translation = ZBay42_ZombieCashMax,}
+
+option ZBay42.ZombieBundles
+{type = boolean, default = true, page = ZBay42Loot, translation = ZBay42_ZombieBundles,}
+
+option ZBay42.ZombieBundleChance
+{type = integer, min = 0, max = 100, default = 100, page = ZBay42Loot, translation = ZBay42_ZombieBundleChance,}
+
+option ZBay42.LootCards
+{type = boolean, default = true, page = ZBay42Loot, translation = ZBay42_LootCards,}
+
+option ZBay42.LootCardFunded
+{type = integer, min = 0, max = 100, default = 20, page = ZBay42Loot, translation = ZBay42_LootCardFunded,}
+
+option ZBay42.LootCardRare
+{type = integer, min = 0, max = 100, default = 5, page = ZBay42Loot, translation = ZBay42_LootCardRare,}
+
+option ZBay42.LootCardCommon
+{type = integer, min = 1, max = 1000000, default = 150, page = ZBay42Loot, translation = ZBay42_LootCardCommon,}
+
+option ZBay42.LootCardMax
+{type = integer, min = 1, max = 1000000, default = 500, page = ZBay42Loot, translation = ZBay42_LootCardMax,}
+
+option ZBay42.MPBots
+{type = boolean, default = false, page = ZBay42MP, translation = ZBay42_MPBots,}
+
+option ZBay42.MPShipping
+{type = boolean, default = true, page = ZBay42MP, translation = ZBay42_MPShipping,}

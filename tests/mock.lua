@@ -105,7 +105,7 @@ function player:getInventory()
 end
 function product(id,category,hidden,obsolete)
     return {getFullName=function() return id end, getModuleName=function() return "Base" end,
-        getDisplayName=function() return "Item "..id end, getDisplayCategory=function() return category end,
+        getActualWeight=function() return 1 end,getDisplayName=function() return "Item "..id end, getDisplayCategory=function() return category end,
         isHidden=function() return hidden end, getObsolete=function() return obsolete end,
         getIcon=noop,getIconsForTexture=noop,
         getItemType=function() return {getTranslationName=function() return "Kind" end,

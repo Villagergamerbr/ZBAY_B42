@@ -27,7 +27,7 @@ O catálogo usa os itens carregados na partida e ignora duplicatas, itens oculto
 ## Pedidos e entregas em modo solo
 
 1. Fique no ponto desejado ao ar livre, no térreo e sem veículo. Clique com o botão direito e escolha **ZBAY - Entregar onde estou**. Confira o marcador e clique com o botão direito novamente para confirmar as coordenadas. Não precisa de caixa de correio.
-2. Na loja, abra **Carrinho → Revisar pedido**. Confira endereço, prazo, frete e total. O botão à esquerda alterna a modalidade. A entrega normal leva 24 horas de jogo e tem frete grátis. A expressa leva 1 hora e custa $50 de frete por padrão. Ajuste os prazos, o frete expresso e o reembolso nas opções Sandbox do ZBAY.
+2. Na loja, abra **Carrinho → Revisar pedido**. Confira endereço, prazo, frete e total. O botão à esquerda alterna a modalidade. Confira o cálculo do frete em **Endereços e modalidades**. Ajuste as tarifas e os riscos na página **ZBAY - Entregas**.
 3. Selecione **Confirmar e pagar**. Cada pedido cabe em uma única caixa de até 20 kg. Confira se a cobrança inclui o frete uma única vez e se o carrinho esvazia. Sem endereço, dinheiro ou espaço na caixa, o pedido deve ser recusado sem cobrança.
 4. Consulte **Meus pedidos** na loja. Use **Anterior** e **Próximo** para consultar outros pedidos. Até a metade do prazo, teste cancelar e confirmar. O padrão é reembolso integral pelo meio de pagamento original, inclusive do frete. Teste também com o reembolso desativado em outro mundo.
 5. Faça um pedido expresso, desligue o computador e recarregue o save antes do prazo. Confira a previsão e avance o tempo. O processamento ocorre a cada 10 minutos de jogo, mesmo com o computador desligado. Procure uma única encomenda ZBAY no chão e abra pelo inventário do jogo. Verifique quantidades e IDs. Recarregue novamente e confirme que não apareceu outra caixa.
@@ -36,7 +36,7 @@ O catálogo usa os itens carregados na partida e ignora duplicatas, itens oculto
 
 ## Knox Bank
 
-O aplicativo do computador e o caixa eletrônico acessam a mesma conta por personagem. O saldo, a referência do cartão ativo e o extrato ficam no ModData do personagem. O cartão pessoal emitido pelo Knox Bank identifica a conta. Os cartões recuperados de zumbis têm saldo próprio. O modo multijogador permanece desativado para as operações bancárias e os pedidos.
+O aplicativo do computador e o caixa eletrônico acessam a mesma conta por personagem. O saldo, a referência do cartão ativo e o extrato ficam no ModData do personagem. O cartão pessoal emitido pelo Knox Bank identifica a conta. Os cartões recuperados de zumbis têm saldo próprio. O Knox Bank opera em solo. Em rede, a loja cobra o crédito do FleaNet.
 
 | Opção Sandbox | Padrão | Efeito |
 |---|---|---|
@@ -130,18 +130,18 @@ Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No
 
 ## Testes da lógica
 
-Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. Os resultados esperados são PASS, MOTORS SOLO PASS, JACKPOT SOLO PASS, MP SIMULATION PASS, MOTORS MP SIMULATION PASS e JACKPOT MP SIMULATION PASS. A criação e a física dos veículos, as chaves e a rede são simuladas.
+Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. O teste inclui cenários de compra, estoque e entrega. A criação e a física dos veículos, as chaves e a rede são simuladas.
 
 ## Economia e Sandbox
 
-Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100. Se o mínimo exceder o máximo, vale o mínimo. A loja usa preços por categoria interna, com alguns valores individuais, como $3 para abacate e $18 para martelo. Categorias desconhecidas partem de $12. Esses valores iniciais ainda precisam de balanceamento em jogo.
+Na página **ZBAY - Economia** do Sandbox, os valores iniciais para itens vão de $1 a $100. Se o mínimo exceder o máximo, vale o mínimo. A loja usa preços por categoria interna, com alguns valores individuais, como $3 para abacate e $18 para martelo. Categorias desconhecidas partem de $12. Esses valores iniciais ainda precisam de balanceamento em jogo.
 
 - **Variação diária** aceita de 0 a 90%. Começa desativada. Com 20%, cada preço automático varia até 20% para cima ou para baixo a partir do valor base, com arredondamento para dólares inteiros. A data e o identificador determinam o resultado. Reabrir o jogo no mesmo dia preserva a cotação. O preço pode se repetir após a meia-noite.
 - **Venda imediata** paga 40% por padrão, considerando condição e quantidade antes da comissão. O valor bruto mínimo é $1 por lote. Os anúncios dos jogadores mantêm preços próprios.
 - **Editor de economia** começa desligado. Ative para exibir **Economia** na área de trabalho. Busque pelo identificador ou nome, alterne itens e veículos e salve. O preço 0 volta ao cálculo automático e mantém os bloqueios escolhidos. **Restaurar padrão** remove a regra inteira. Preços manuais de itens respeitam os limites e ficam fora da oscilação. O desconto dos usados incide sobre o preço do veículo novo.
 - O bloqueio da loja é independente do FleaNet. Liberar um item no FleaNet preserva os requisitos de segurança do inventário. Bloquear encerra anúncios ativos na próxima atualização do mercado. Retire o lote em **Meus anúncios**. Pedidos pagos continuam com o total registrado.
 - As regras ficam no ModData global do mundo em `ZBayEconomy42`, versão 1. Desabilitar o editor mantém os ajustes salvos. O mod não importa arquivos Lua do ZBAY antigo.
-- [MP] Só administradores com o editor habilitado podem salvar. O servidor valida o computador, o identificador e a revisão, envia a lista ao abrir o computador e distribui as alterações. O Knox Bank e as entregas agendadas continuam em modo solo. A compra em rede usa o crédito do FleaNet e entrega imediata no inventário.
+- [MP] Só administradores com o editor habilitado podem salvar. O servidor valida o computador, o identificador e a revisão, envia a lista ao abrir o computador e distribui as alterações. O Knox Bank continua em modo solo. Em rede, a compra usa o crédito do FleaNet.
 
 ### Teste manual de economia
 
@@ -249,5 +249,34 @@ O carrinho não reserva produtos. O pagamento confirma a baixa. Cancelar antes d
 1. Em um mundo solo de teste, ligue o editor, use reposição de 50% a cada hora e deixe os preços automáticos. Compare Food, ToolWeapon e Base.Generator. Ajuste um alimento para duas unidades, compre ambas e confira o aviso de esgotado. Cancele antes do envio e confira a devolução.
 2. Esgote o alimento novamente. Salve, recarregue antes da reposição e verifique a quantidade. Com a capacidade padrão de 30, aguarde uma hora para repor 15 e outra para completar 30.
 3. Em **Ofertas**, compare os produtos antes e depois da meia-noite. Confira o preço de um item sem oferta após várias vendas e depois de uma reposição. Fixe um preço no editor e confira que ele permanece estável.
-4. [MP] Em servidor de teste, abasteça o crédito pelo FleaNet. A loja usa esse crédito e entrega imediatamente uma caixa no inventário. Limites por compra de 40 produtos distintos, 999 unidades no total e 20 kg. Confira o valor no carrinho e clique duas vezes em **[MP] Comprar**.
+4. [MP] Em servidor de teste, abasteça o crédito pelo FleaNet. Para testar a entrega imediata, desative **[MP] Entregas agendadas**. Limites por compra de 40 produtos distintos, 999 unidades no total e 20 kg. Confira o valor no carrinho e clique duas vezes em **[MP] Comprar**.
 5. [MP] Ajuste o estoque para uma unidade. Faça dois jogadores confirmarem simultaneamente. Confira apenas uma cobrança, uma caixa e o estoque zerado para ambos. Reinicie o servidor e valide persistência, conteúdo da caixa e permissões. O teste automatizado simula mensagens em Kahlua. A replicação real ainda exige validação.
+
+## Endereços e modalidades
+
+O Sandbox tem 10 páginas ZBAY. Geral reúne os controles de ativação. Economia, Estoque, Entregas, Knox Bank, FleaNet, Muldraugh Motors, Spiffo's Jackpot, Loot e Multiplayer agrupam as opções específicas. As 58 opções anteriores mantêm os mesmos nomes internos e padrões. Há 14 opções novas. Passe o mouse sobre uma delas para consultar a finalidade e o padrão.
+
+Em **Carrinho → Revisar pedido → Endereços**, selecione um endereço salvo ou clique no mapa. Arraste para mover, use a roda para ampliar e salve com um nome opcional. Verde indica o personagem, azul os endereços, vermelho o destino e amarelo as agências. Ao salvar o mesmo ponto com outro nome, o registro é atualizado. O limite inicial é de dez endereços. Também é possível marcar pelo botão direito em um local externo livre no térreo. O endereço antigo é incorporado à lista na primeira abertura.
+
+A loja verifica se o destino está livre ao marcar e ao entregar quando a área está carregada. Um bloqueio permite redirecionar para outro endereço residencial pelo histórico. Trocar o destino padrão não altera compras pagas. Use **Meus pedidos → Rastrear** para consultar o ponto da compra, o código, a previsão, o estado e o horário de chegada.
+
+| Modalidade | Prazo padrão | Frete |
+| --- | --- | --- |
+| Econômica | 48 horas | Metade do valor normal |
+| Normal | 24 horas | Tarifa base de $0 mais distância e peso |
+| Expressa | 1 hora | Tarifa base de $50 mais distância e peso |
+| Retirada nos correios | 24 horas | Sempre $0 |
+
+O cálculo usa a distância em linha reta da posição do comprador ao destino na confirmação, com 1.000 quadrados por km. O padrão é $2 por km e $1 por kg de peso nominal dos produtos. O total é arredondado ao dólar mais próximo. Para restaurar as tarifas antigas, zere os dois adicionais. Os pedidos já pagos mantêm valores e prazos.
+
+As agências são ordenadas por distância e usam as portas cadastradas em `ZBAY_B42/42/media/lua/shared/ZBayPostOffices.lua`. A lista fica desativada enquanto não houver portas verificadas. A retirada acontece automaticamente no próximo ciclo de dez minutos do jogo quando o comprador estiver no mesmo andar, a até quatro quadrados da porta, fora de veículo. A caixa vai para o inventário. Pedidos prontos não expiram. Não há tarifa por peso ou distância na retirada.
+
+Atraso e extravio começam em zero. O atraso acrescenta de uma até 12 horas por padrão. O extravio devolve o total com frete por padrão. Os resultados são sorteados uma vez após o pagamento. O extravio tem prioridade sobre o risco de pedra. Atraso não amplia o prazo de cancelamento. Falha técnica ao criar o pacote continua devolvendo o pagamento e o estoque.
+
+### Validação das entregas
+
+1. Em um save antigo, abra o endereço anterior. Salve dois locais, renomeie um, exclua o outro e recarregue. Confira a marcação por clique, zoom e arraste no mapa.
+2. Compare os três fretes para o mesmo destino e peso. Faça um pedido, altere o endereço padrão e confira o destino original em **Rastrear**. Repita com o mapa desligado.
+3. Teste atraso de 100 com limite de uma hora. Teste extravio de 100 com reembolso ativado e depois desativado. Confira o saldo após recarregar e restaure os padrões.
+4. Após cadastrar as portas, confira a lista por distância, o marcador e o total sem frete. Faça duas compras para uma agência e aguarde o prazo longe dela. Aproxime-se, aguarde o ciclo de entrega e confira as duas caixas uma única vez.
+5. [MP] O servidor valida preço, frete, crédito do FleaNet, estoque, destino e identidade. Por padrão, também na entrega residencial o comprador precisa se aproximar para receber a caixa no inventário. Há até 15 registros por conta, preservando os pedidos pendentes. Teste outra conta na porta, reconexão, reinício e cobrança única. Desative o agendamento para conservar a compra imediata anterior. As operações em rede ainda precisam de validação em servidor real.

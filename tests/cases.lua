@@ -1,3 +1,4 @@
+SandboxVars={ZBay42={FeeKm=0,FeeKg=0}}
 local function check(ok,msg) if not ok then error(msg) end end
 local tick = Events.OnTick.run
 for i=72,75 do
@@ -148,7 +149,7 @@ missing="Base.Food1"
 advance(1)
 check(order.state=="Failed" and ZBayBank.cash(player)==before and #parcels==1,"missing mod refund")
 missing=nil
-SandboxVars={ZBay42={ExpressFee=7,ExpressHours=2,Refund=false}}
+SandboxVars={ZBay42={FeeKm=0,FeeKg=0,ExpressFee=7,ExpressHours=2,Refund=false}}
 cart["Base.Food1"]=1
 order=O.place(player,cart,true)
 check(order.fee==7 and O.cancel(player,order),"configured fee")

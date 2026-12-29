@@ -4,6 +4,7 @@ local S,E=ZBayStock,ZBayEconomy
 local db=E.data()
 local cfg=SandboxVars.ZBay42
 cfg.EconomyEditor=true
+cfg.MPShipping=false
 cfg.LimitedStock=true
 local id="Base.Food1"
 local wa,wb=ZBayMarket.walletForDealer(a),ZBayMarket.walletForDealer(b)

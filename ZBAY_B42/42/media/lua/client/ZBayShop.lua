@@ -22,18 +22,24 @@ function Shop:button(x,y,w,label,callback)
     return add(self, ISButton:new(x,y,w,30,label,self,callback))
 end
 
-function Shop:network(op)
+function Shop:network(op,panel)
     if self.pending or not self.session.canUse() then return end
     local p,s=self.session.player,self.session.sq
     local db=E.data()
     local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ(),revision=db.revision,stockRev=db.stockRev}
+    if panel then
+        a.address=panel.book.address
+        a.fee=panel.fee
+        a.mode=ZBayDelivery.mode(panel.fast)
+        a.orderId=panel.order and panel.order.id or nil
+    end
     if op=="buy" then
         if not self.seq or self.stamp~=S.stamp() or not self.basket or self.qty==0 then
             self.status=tr("Reprice")
             self:refresh(true)
             return
         end
-        if not self.confirm then
+        if not panel and not self.confirm then
             self.confirm=true
             self.status=tr("StockConfirm").." $"..self.amount
             return
@@ -49,17 +55,44 @@ function Shop:network(op)
     sendClientCommand(p,"ZBayStock","request",a)
 end
 Events.OnServerCommand.Add(function(module,command,r)
-    if module~="ZBayStock" or command~="result" then return end
+    if module~="ZBayStock" then return end
     local p=active[r.player]
-    if not p then return end
+    if command=="arrival" then
+        for i=0,getNumActivePlayers()-1 do
+            local pl=getSpecificPlayer(i)
+            if pl and pl:getOnlineID()==r.player then
+                local book=ZBayOrders.book(pl)
+                for k,v in ipairs(book.list) do
+                    if v.id==r.order.id then book.list[k]=r.order end
+                end
+                ZBayOrders.notify(pl,r.order)
+                if p then
+                    p.balance=r.balance
+                    if p.orderPanel and not p.orderPanel.checkout then p.orderPanel:select(p.orderPanel.index) end
+                end
+                break
+            end
+        end
+        return
+    end
+    if not p or command~="result" then return end
     p.pending=false
+    p.balance=r.balance
+    local book=ZBayOrders.book(p.session.player)
+    if r.orders then book.list=r.orders elseif r.op=="view" then book.list={} end
     p.seq=r.seq
-    if r.msg=="StockBought" then
+    if r.msg=="StockBought" or r.msg=="Placed" then
         p.cart={}
         p.session.cart=p.cart
     end
     p.status=tr(r.msg)..(r.balance and "   $"..r.balance or "")
     p:refresh(false)
+    local panel=p.orderPanel
+    if panel then
+        if r.msg=="Placed" then panel.checkout=false panel:select(#book.list)
+        elseif not panel.checkout then panel:select(math.min(panel.index,#book.list)) end
+        panel.note=tr(r.msg)
+    end
 end)
 
 function Shop:refresh(reset)
@@ -206,9 +239,10 @@ function Shop:initialise()
             if a then p.status=p.status.."   |   "..tr("Balance").." $"..a.balance end
         end
     end)
-    if not isClient() then self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end) end
-    self.checkout=self:button(w-180,h-57,168,tr(isClient() and "StockBuy" or "ReviewOrder"),function(p)
-        if isClient() then p:network("buy") else ZBayOrderPanel.open(p,true) end
+    local instant=isClient() and not E.option("MPShipping",true)
+    if not instant then self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end) end
+    self.checkout=self:button(w-180,h-57,168,tr(instant and "StockBuy" or "ReviewOrder"),function(p)
+        if instant then p:network("buy") elseif not p.pending then ZBayOrderPanel.open(p,true) end
     end)
     self:selectCategory()
 end
@@ -223,7 +257,7 @@ function Shop:prerender()
     local w,h = self.width,self.height
     self:drawRect(1,1,w-2,44,1,0.06,0.19,0.32)
     self:drawText("ZBAY   /   " .. tr(self.basket and "Cart" or "Shop"),16,10,0.75,1,0.94,1,UIFont.Medium)
-    if self.basket then self:drawText(tr(isClient() and "StockReview" or "Review"),16,60,1,1,1,1,UIFont.Small) end
+    if self.basket then self:drawText(tr(isClient() and (E.option("MPShipping",true) and "MPPaid" or "StockReview") or "Review"),16,60,1,1,1,1,UIFont.Small) end
     if #self.rows == 0 then
         self:drawTextCentre(tr(self.basket and "Empty" or "None"),w/2,h/2,1,1,1,1,UIFont.Medium)
     end

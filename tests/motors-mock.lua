@@ -12,7 +12,7 @@ function getScriptManager()
         if id=="Base.Food1" then return product(id,"Food") end
         if id=="Base.Secret" then return product(id,"Food",true) end
         if id=="Not.AnItem" then return nil end
-        return {getDisplayCategory=function() return "Material" end}
+        return {getActualWeight=function() return 1 end,getDisplayCategory=function() return "Material" end}
     end,getAllVehicleScripts=function()
         return {size=function() return #a end,get=function(_,i) return a[i+1] end}
     end}
