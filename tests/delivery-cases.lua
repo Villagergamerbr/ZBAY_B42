@@ -59,11 +59,40 @@ check(o and o.fee==0 and o.mode=="Pickup","free pickup")
 check(O.saveAddress(player,book.addresses[1]) and o.address.office=="near","snapshot")
 advance(2)
 check(o.state=="AwaitPickup","not collected remotely")
-here=point(100)
+local oldMarkers=getWorldMarkers
+local count=0
+function getWorldMarkers()
+    return {
+        addGridSquareMarker=function(_,s)
+            check(s==points[100],"correct door")
+            count=count+1
+            return {}
+        end,
+        removeGridSquareMarker=function() count=count-1 end
+    }
+end
+local doorSquare=point(100)
+local duplicate={state="AwaitPickup",address=o.address}
+table.insert(book.list,duplicate)
+O.refreshPickups(player)
+O.refreshPickups(player)
+check(count==1,"shared pickup marker")
+table.remove(book.list)
+O.refreshPickups(player)
+check(count==1,"remaining pickup")
+unloaded=true
+O.refreshPickups(player)
+check(count==0,"unloaded door")
+unloaded=false
+here=doorSquare
+O.refreshPickups(player)
+check(count==1,"restored pickup marker")
 local n=#inv.items
 O.process(player)
 O.process(player)
 check(#inv.items==n+1 and o.state=="Delivered","single claim")
+check(count==0,"marker removed on collection")
+getWorldMarkers=oldMarkers
 here=points[10]
 cfg.LossChance=100
 cfg.LossRefund=true
@@ -109,7 +138,15 @@ buttons.UI_ZBay_Destinations.click()
 local view=panel.addressPanel
 view:prerender()
 local map=view.map
+local spans={}
+function map:drawRect(x,y,w,h)
+    if x<=100 and x+w>100 and y<=21 and y+h>21 then spans.center=w end
+    if x<=100 and x+w>100 and y<=27 and y+h>27 then spans.edge=w end
+end
+view.offices[#view.offices+1]={x=100,y=20,z=0,office="shape"}
 map:render()
+table.remove(view.offices)
+check(spans.center and spans.edge and spans.center>spans.edge,"round map pin")
 map:onMouseDown(123,60)
 map:onMouseUp(123,60)
 check(view.dest.x==123 and view.dest.y==60,"map selection")

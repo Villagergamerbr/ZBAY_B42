@@ -70,12 +70,71 @@ local function clearMarker(p)
     end
 end
 
+local function greenMarker(s)
+    return getWorldMarkers():addGridSquareMarker(s,0.2,1,0.65,true,0.65)
+end
+
+-- Keep transient world handles separate from the right-click confirmation and saves.
+local pickups={}
+local function syncDoors(slot)
+    for id,handle in pairs(slot.handles) do
+        local a=slot.doors[id]
+        if not a or not square(a) then
+            getWorldMarkers():removeGridSquareMarker(handle)
+            slot.handles[id]=nil
+        end
+    end
+    for id,a in pairs(slot.doors) do
+        if not slot.handles[id] then
+            local s=square(a)
+            if s then slot.handles[id]=greenMarker(s) end
+        end
+    end
+end
+
+function O.refreshPickups(p)
+    local index=p:getPlayerNum()
+    local slot=pickups[index] or {handles={}}
+    pickups[index]=slot
+    slot.player=p
+    slot.doors={}
+    local book=p:getModData().ZBayOrders
+    if book and not p:isDead() then
+        for _,order in ipairs(book.list) do
+            local a=order.address
+            if order.state=="AwaitPickup" and a and a.office then slot.doors[a.office]=a end
+        end
+    end
+    syncDoors(slot)
+end
+
+-- Recheck loaded squares without scanning the order history on every frame.
+local ticks=0
+Events.OnTick.Add(function()
+    ticks=ticks+1
+    if ticks<30 then return end
+    ticks=0
+    for i,slot in pairs(pickups) do
+        if getSpecificPlayer(i)~=slot.player or slot.player:isDead() then
+            slot.doors={}
+            syncDoors(slot)
+            pickups[i]=nil
+        else
+            syncDoors(slot)
+        end
+    end
+    for i=0,getNumActivePlayers()-1 do
+        local p=getSpecificPlayer(i)
+        if p and not pickups[i] and not p:isDead() then O.refreshPickups(p) end
+    end
+end)
+
 local function mark(p)
     local s = p:getSquare()
     if not valid(s) then return end
     clearMarker(p)
     markers[p] = {address={x=s:getX(), y=s:getY(), z=s:getZ()},
-        handle=getWorldMarkers():addGridSquareMarker(s,0.2,1,0.65,true,0.65)}
+        handle=greenMarker(s)}
     p:Say(tr("MarkAgain"))
 end
 
@@ -212,6 +271,7 @@ function O.process(p)
         if previous~=o.state then O.notify(p,o) end
         if o.owed and o.owed>0 then ZBayBank.refund(p,o) end
     end
+    O.refreshPickups(p)
 end
 
 Events.EveryTenMinutes.Add(function()

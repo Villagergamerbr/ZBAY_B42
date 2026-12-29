@@ -52,14 +52,33 @@ function Map:onMouseUp(x,y)
     local d,a=self.drag,self.mapAPI
     self.drag=nil
     if not d or d.moved or self.owner.tracking then return true end
+    local closest,best=nil,64
     for _,v in ipairs(self.owner.offices) do
-        if math.abs(a:worldToUIX(v.x+0.5,v.y+0.5)-x)<8 and math.abs(a:worldToUIY(v.x+0.5,v.y+0.5)-y)<8 then
-            self.owner:choose(v,false)
-            return true
-        end
+        local dx=a:worldToUIX(v.x+0.5,v.y+0.5)-x
+        local dy=a:worldToUIY(v.x+0.5,v.y+0.5)-y
+        local dist=dx*dx+dy*dy
+        if dist<=best then closest,best=v,dist end
     end
+    if closest then self.owner:choose(closest,false) return true end
     self.owner:choose({x=math.floor(a:uiToWorldX(x,y)),y=math.floor(a:uiToWorldY(x,y)),z=0},false)
     return true
+end
+-- Precompute horizontal runs for the three pin sizes and their dark rims.
+local disks={}
+for radius=3,7 do
+    local runs={}
+    for y=-radius,radius-1 do
+        local x=math.floor(math.sqrt(radius*radius-(y+0.5)*(y+0.5))+0.5)
+        local prev=runs[#runs]
+        if prev and prev.x==x then prev.h=prev.h+1
+        else runs[#runs+1]={x=x,y=y,h=1} end
+    end
+    disks[radius]=runs
+end
+local function disk(map,x,y,radius,r,g,b)
+    for _,row in ipairs(disks[radius]) do
+        map:drawRect(x-row.x,y+row.y,2*row.x,row.h,1,r,g,b)
+    end
 end
 function Map:render()
     local a=self.mapAPI
@@ -68,8 +87,9 @@ function Map:render()
         local x=a:worldToUIX(v.x+0.5,v.y+0.5)
         local y=a:worldToUIY(v.x+0.5,v.y+0.5)
         if x<size or y<size or x>=self.width-size or y>=self.height-size then return end
-        self:drawRect(x-size,y-size,2*size,2*size,1,0.05,0.1,0.15)
-        self:drawRect(x-size+2,y-size+2,2*size-4,2*size-4,1,r,g,b)
+        x,y=math.floor(x+0.5),math.floor(y+0.5)
+        disk(self,x,y,size,0.05,0.1,0.15)
+        disk(self,x,y,size-2,r,g,b)
     end
     for _,v in ipairs(self.owner.book.addresses) do pin(v,0.1,0.75,1,5) end
     for _,v in ipairs(self.owner.offices) do pin(v,1,0.72,0.12,7) end

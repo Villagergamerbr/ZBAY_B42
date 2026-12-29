@@ -62,9 +62,12 @@ Events.OnServerCommand.Add(function(module,command,r)
             local pl=getSpecificPlayer(i)
             if pl and pl:getOnlineID()==r.player then
                 local book=ZBayOrders.book(pl)
+                local index=#book.list+1
                 for k,v in ipairs(book.list) do
-                    if v.id==r.order.id then book.list[k]=r.order end
+                    if v.id==r.order.id then index=k break end
                 end
+                book.list[index]=r.order
+                ZBayOrders.refreshPickups(pl)
                 ZBayOrders.notify(pl,r.order)
                 if p then
                     p.balance=r.balance
@@ -80,6 +83,7 @@ Events.OnServerCommand.Add(function(module,command,r)
     p.balance=r.balance
     local book=ZBayOrders.book(p.session.player)
     if r.orders then book.list=r.orders elseif r.op=="view" then book.list={} end
+    ZBayOrders.refreshPickups(p.session.player)
     p.seq=r.seq
     if r.msg=="StockBought" or r.msg=="Placed" then
         p.cart={}
