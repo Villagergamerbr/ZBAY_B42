@@ -191,7 +191,7 @@ function instanceItem(id)
     function item:getName() return self.name end
     function item:setName(name) self.name=name end
     function item:getInventory() return self.bag end
-    if id=="Base.Parcel_ExtraLarge" then item.bag=inventory() end
+    if id=="Base.Parcel_ExtraLarge" or id=="ZBY.GeneratorCrate" then item.bag=inventory() end
     return item
 end
 function inventory()
@@ -306,3 +306,13 @@ worldEconomy={}
 ModData={get=function() return worldEconomy end,getOrCreate=function() return worldEconomy end}
 
 function ZombRand(max) return math.min(7,max-1) end
+
+for _,cls in ipairs({ISComboBox,ISTextEntryBox}) do
+    cls.setX,cls.setY=ISPanel.setX,ISPanel.setY
+    cls.setWidth,cls.setHeight=ISPanel.setWidth,ISPanel.setHeight
+end
+ISButton.drawTextureScaledAspect2=noop
+ISButton.setStencilRect=noop
+ISButton.clearStencilRect=noop
+
+ISTextEntryBox.bringToTop=ISPanel.bringToTop

@@ -1,5 +1,26 @@
 local function check(ok,m) if not ok then error(m) end end
 local D,O=ZBayDelivery,ZBayOrders
+do
+    local prev=weight
+    local function parcel(items)
+        return D.pack({id=27,items=items})
+    end
+    for _,id in ipairs({"Base.Generator","Base.Generator_Yellow","Base.Generator_Old","Base.Generator_Blue"}) do
+        weight=id=="Base.Generator_Blue" and 30 or 40
+        local box=parcel({[id]=1})
+        check(box and box:getFullType()=="ZBY.GeneratorCrate" and box:getInventory().items[1]:getFullType()==id,"dedicated generator crate")
+    end
+    weight=1
+    check(not parcel({["Base.Generator"]=2}),"two generators")
+    check(not parcel({["Base.Generator"]=1,["Base.Nails"]=1}),"no mixed generator crate")
+    weight=41
+    check(not parcel({["Base.Generator"]=1}),"crate hard cap")
+    weight=21
+    check(not parcel({["Base.Nails"]=1}),"normal cap")
+    weight=20
+    check(parcel({["Base.Nails"]=1}):getFullType()=="Base.Parcel_ExtraLarge","normal parcel")
+    weight=prev
+end
 local cfg=SandboxVars.ZBay42
 local offices=ZBayPostOffices
 -- Open the list from every registered door, including distant map regions.
@@ -114,6 +135,8 @@ shop.cart[id]=1
 shop:showCart()
 shop.checkout.click()
 local panel=shop.orderPanel
+panel.action.click()
+check(panel.step==2 and panel.destinations.visible,"delivery step")
 panel.mode.click()
 panel.mode.click()
 check(panel.fast=="EconomyShip","mode switch")
@@ -164,6 +187,8 @@ check(view.dest.office=="near","branch pin")
 view:save()
 check(panel.fee==0 and not panel.addressPanel,"pickup UI")
 panel.action.click()
+panel.action.click()
+panel.action.click()
 check(panel.order and panel.order.mode=="Pickup","pickup checkout")
 panel.track.click()
 check(panel.addressPanel.moveWithMouse and panel.addressPanel.tracking.office=="near","track immutable address")
@@ -192,6 +217,7 @@ local store=desk.session.shop
 store:showCart()
 store.checkout.click()
 local checkout=store.orderPanel
+checkout.action.click()
 buttons.UI_ZBay_Destinations.click()
 local mapView=checkout.addressPanel
 local task=desk.front

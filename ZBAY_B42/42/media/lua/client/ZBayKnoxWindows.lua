@@ -6,7 +6,7 @@ local C=U.colors
 local Frame=ISPanel:derive("KnoxFrame")
 local function clamp(x,a,b) return math.max(a,math.min(x,b)) end
 local function blur(p)
-    for _,name in ipairs({"search","qty","price","stock","amount","stake","nameBox"}) do
+    for _,name in ipairs({"search","minimum","maximum","quantity","qty","price","stock","amount","stake","nameBox"}) do
         local field=p[name]
         if type(field)=="table" and field.unfocus then field:unfocus() end
     end
@@ -81,6 +81,9 @@ function Frame:position(x,y)
 end
 function Frame:fit()
     local d,p=self.desk,self.body
+    if p.knoxResize then
+        p:knoxResize(self.maximized and d.sw-8 or p.restWidth,self.maximized and d.sh-74 or p.restHeight)
+    end
     local w=self.maximized and d.sw or p.width+8
     local h=self.maximized and d.sh-40 or p.height+34
     self:setWidth(w)

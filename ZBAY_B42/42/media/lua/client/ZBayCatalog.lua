@@ -15,7 +15,11 @@ end
 -- Iterative merge sort avoids Kahlua's stack limit on large mod lists.
 local function sortRows(rows,mode)
     local function before(a,b)
-        if mode and mode>1 and a.price~=b.price then
+        if mode==4 and a.name~=b.name then return a.name>b.name end
+        if mode==5 and a.discount~=b.discount then return a.discount>b.discount end
+        if mode==6 and a.left~=b.left then return a.left>b.left end
+        if mode==7 and a.weight~=b.weight then return a.weight<b.weight end
+        if (mode==2 or mode==3) and a.price~=b.price then
             if mode==2 then return a.price<b.price end
             return a.price>b.price
         end
@@ -54,6 +58,7 @@ end
 
 local function update(row,db)
     row.price,row.left,row.discount,row.rare,row.demand,row.regular=S.quote(db,row.id,row.category)
+    row.regular=row.regular or row.price
     row.blocked=db.items[row.id] and db.items[row.id].blocked
 end
 function Catalog.load()
@@ -89,6 +94,8 @@ function Catalog.load()
             local kind = item:getItemType()
             local sub = kind and label(kind:getTranslationName(), kind:toString()) or getText("UI_ZBay_Other")
             local row = {id=id, name=name, cat=cat, sub=sub, script=item, category=item:getDisplayCategory(),
+                weight=item:getActualWeight(),
+                modded=string.sub(id,1,5)~="Base." or (item.getModID and item:getModID()~="pz-vanilla") or false,
                 search=string.lower(name .. " " .. id)}
             data.types[cat] = data.types[cat] or {}
             data.types[cat][sub] = true
