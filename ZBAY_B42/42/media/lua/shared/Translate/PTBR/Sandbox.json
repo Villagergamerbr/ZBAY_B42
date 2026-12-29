@@ -31,7 +31,12 @@
     "Sandbox_ZBay42_JackpotVolume": "Volume dos efeitos do Jackpot (%)",
     "Sandbox_ZBay42_ItemMin": "Preço mínimo por item ($)",
     "Sandbox_ZBay42_ItemMax": "Preço máximo por item ($)",
-    "Sandbox_ZBay42_Variation": "Variação diária de preços (±%, 0 desativa)",
+    "Sandbox_ZBay42_Variation": "Variação diária em porcentagem (0 desativa)",
     "Sandbox_ZBay42_Resale": "FleaNet - Venda imediata (% antes da comissão)",
-    "Sandbox_ZBay42_EconomyEditor": "Editor de economia (solo e administradores)"
+    "Sandbox_ZBay42_EconomyEditor": "Editor de economia (solo e administradores)",
+    "Sandbox_ZBay42_LootCards": "Permitir cartões de zumbis no caixa eletrônico",
+    "Sandbox_ZBay42_LootCardFunded": "Cartões de zumbis com saldo (%)",
+    "Sandbox_ZBay42_LootCardRare": "Saldo alto entre cartões com dinheiro (%)",
+    "Sandbox_ZBay42_LootCardCommon": "Limite do saldo inicial comum ($)",
+    "Sandbox_ZBay42_LootCardMax": "Saldo inicial máximo por cartão ($)"
 }

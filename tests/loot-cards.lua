@@ -1,0 +1,102 @@
+local function check(ok,msg) if not ok then error(msg) end end
+local cfg=SandboxVars.ZBay42
+local B=ZBayBank
+local inv=inventory()
+function player:getInventory() return inv end
+player.data={}
+local personal=B.account(player)
+personal.balance=1000
+local corpse=inventory()
+local zombie={getInventory=function() return corpse end}
+local bag=corpse:AddItem("Base.Parcel_ExtraLarge")
+local standard=bag.bag:AddItem("Base.CreditCard")
+local stolen=corpse:AddItem("Base.CreditCard_Stolen")
+local empty=corpse:AddItem("Base.CreditCard")
+local issued=corpse:AddItem("Base.CreditCard")
+issued:getModData().ZBayIssued=1
+local original=ZombRand
+local rolls={19,5,149,20,0,4,349}
+function ZombRand(max)
+    local n=table.remove(rolls,1)
+    check(n and n<max,"unexpected roll")
+    return n
+end
+Events.OnZombieDead.run(zombie)
+Events.OnZombieDead.run(zombie)
+local function ledger(card) return card:getModData().ZBayRecovered end
+check(ledger(standard).balance==150 and ledger(stolen).balance==500 and ledger(empty).balance==0,"distribution bounds")
+check(not ledger(issued) and #rolls==0,"no reroll or issued card")
+cfg.LootCards=false
+local extra=corpse:AddItem("Base.CreditCard")
+Events.OnZombieDead.run(zombie)
+check(not ledger(extra),"disabled")
+cfg.LootCards=true
+cfg.LootCardFunded=100
+cfg.LootCardRare=100
+cfg.LootCardCommon=7
+cfg.LootCardMax=8
+rolls={99,99,0}
+Events.OnZombieDead.run(zombie)
+check(ledger(extra).balance==8,"rare minimum")
+cfg.LootCardMax=3
+local capped=corpse:AddItem("Base.CreditCard")
+rolls={99,2}
+Events.OnZombieDead.run(zombie)
+check(ledger(capped).balance==3,"sandbox hard cap")
+cfg.LootCardFunded=0
+local none=corpse:AddItem("Base.CreditCard")
+rolls={0}
+Events.OnZombieDead.run(zombie)
+check(ledger(none).balance==0,"no funded cards")
+ZombRand=original
+inv:AddItem("Base.CreditCard")
+check(#B.foundCards(player)==0,"plain inventory cards ignored")
+for _,v in ipairs({bag,empty,stolen}) do corpse:Remove(v) inv:AddItem(v) end
+check(#B.foundCards(player)==3 and not B.hasCard(player),"nested cards, no personal card")
+check(not B.pay(player,1,4) and not B.marketPay(player,1,5) and not B.carPay(player,1,6),"no purchases")
+check(not B.move(player,10,true,false,standard),"ATM required")
+cfg.BankLimit=20
+check(not B.move(player,21,true,true,standard),"bank limit")
+cfg.BankLimit=10000
+check(not B.move(player,151,true,true,standard),"insufficient")
+local atm,loc=computer(72)
+atm.name="location_business_bank_01_64"
+here=loc
+menu(atm).atm.click():perform()
+local panel=buttons.UI_ZBay_Deposit.target
+check(panel.selector and panel.account==personal,"default personal")
+panel:selectAccount(standard)
+panel:prerender()
+panel.amount:setText("125")
+panel.take.click()
+check(B.cash(player)==125 and ledger(standard).balance==25,"withdraw mixed")
+panel:selectAccount(empty)
+panel.amount:setText("90")
+panel.put.click()
+check(B.cash(player)==35 and ledger(empty).balance==90 and #ledger(empty).entries==2,"deposit and change")
+check(personal.balance==1000 and ledger(stolen).balance==500,"isolated")
+panel.amount:setText("5")
+inv:Remove(empty)
+panel.take.click()
+check(panel.account==personal and ledger(empty).balance==90 and B.cash(player)==35 and personal.balance==1000,"missing card cancels")
+inv:AddItem(empty)
+panel:refresh()
+panel:selectAccount(empty)
+check(panel.account.balance==90,"return card")
+panel:close()
+local session={window=ISPanel:new(0,0,10,10)}
+ZBayBankPanel.open(player,function() return true end,session)
+local desktop=session.bank
+desktop:selectAccount(empty)
+check(not desktop.selector and desktop.account==personal,"no desktop access")
+desktop:close()
+check(B.issue(player) and B.pay(player,10,7) and personal.balance==990 and ledger(empty).balance==90,"personal payments preserved")
+local oldServer=isServer
+function isServer() return true end
+local network=corpse:AddItem("Base.CreditCard")
+Events.OnZombieDead.run(zombie)
+check(not ledger(network) and not B.move(player,1,true,true,empty),"solo only")
+isServer=oldServer
+cfg.LootCards=false
+check(not B.move(player,1,true,true,empty) and #B.foundCards(player)==0,"disabled ATM")
+return "LOOT CARDS SOLO PASS"

@@ -101,3 +101,18 @@ option ZBay42.Resale
 
 option ZBay42.EconomyEditor
 {type = boolean, default = false, page = ZBay42, translation = ZBay42_EconomyEditor,}
+
+option ZBay42.LootCards
+{type = boolean, default = true, page = ZBay42, translation = ZBay42_LootCards,}
+
+option ZBay42.LootCardFunded
+{type = integer, min = 0, max = 100, default = 20, page = ZBay42, translation = ZBay42_LootCardFunded,}
+
+option ZBay42.LootCardRare
+{type = integer, min = 0, max = 100, default = 5, page = ZBay42, translation = ZBay42_LootCardRare,}
+
+option ZBay42.LootCardCommon
+{type = integer, min = 1, max = 1000000, default = 150, page = ZBay42, translation = ZBay42_LootCardCommon,}
+
+option ZBay42.LootCardMax
+{type = integer, min = 1, max = 1000000, default = 500, page = ZBay42, translation = ZBay42_LootCardMax,}

@@ -31,7 +31,12 @@
     "Sandbox_ZBay42_JackpotVolume": "Jackpot effects volume (%)",
     "Sandbox_ZBay42_ItemMin": "Minimum item price ($)",
     "Sandbox_ZBay42_ItemMax": "Maximum item price ($)",
-    "Sandbox_ZBay42_Variation": "Daily price variation (±%, 0 disables)",
+    "Sandbox_ZBay42_Variation": "Daily price variation in percent (0 disables)",
     "Sandbox_ZBay42_Resale": "FleaNet - Instant payout (% before fees)",
-    "Sandbox_ZBay42_EconomyEditor": "Economy editor (solo and admins)"
+    "Sandbox_ZBay42_EconomyEditor": "Economy editor (solo and admins)",
+    "Sandbox_ZBay42_LootCards": "Allow zombie cards at ATMs",
+    "Sandbox_ZBay42_LootCardFunded": "Zombie cards with funds (%)",
+    "Sandbox_ZBay42_LootCardRare": "High balances among funded cards (%)",
+    "Sandbox_ZBay42_LootCardCommon": "Common starting balance ceiling ($)",
+    "Sandbox_ZBay42_LootCardMax": "Maximum starting balance per card ($)"
 }

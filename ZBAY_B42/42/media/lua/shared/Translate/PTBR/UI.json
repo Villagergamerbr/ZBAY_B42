@@ -194,5 +194,9 @@
     "UI_ZBay_PriceHelp": "Preço de 1 a 1000000 ou 0 para automático. Itens seguem os limites do Sandbox.",
     "UI_ZBay_RuleHelp": "O FleaNet aceita apenas itens elegíveis. O preço do veículo é o de novo.",
     "UI_ZBay_CurrentPrice": "Preço atual",
-    "UI_ZBay_Reprice": "Preços ou disponibilidade mudaram. Confira o carrinho."
+    "UI_ZBay_Reprice": "Preços ou disponibilidade mudaram. Confira o carrinho.",
+    "UI_ZBay_PersonalAccount": "Minha conta",
+    "UI_ZBay_LootCard": "Cartão encontrado",
+    "UI_ZBay_LootCardMissing": "Cartão ausente. Operação cancelada. Você voltou à sua conta.",
+    "UI_ZBay_LootCardHelp": "Somente saques e depósitos no caixa eletrônico. Este cartão não permite compras."
 }

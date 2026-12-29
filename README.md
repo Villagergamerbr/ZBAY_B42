@@ -36,7 +36,7 @@ O catálogo usa os itens carregados na partida e ignora duplicatas, itens oculto
 
 ## Knox Bank
 
-O aplicativo do computador e o caixa eletrônico acessam a mesma conta por personagem. O saldo, a referência do cartão ativo e o extrato ficam no ModData do personagem. O cartão físico não armazena dinheiro. O modo multijogador permanece desativado para as operações bancárias e os pedidos.
+O aplicativo do computador e o caixa eletrônico acessam a mesma conta por personagem. O saldo, a referência do cartão ativo e o extrato ficam no ModData do personagem. O cartão pessoal emitido pelo Knox Bank identifica a conta. Os cartões recuperados de zumbis têm saldo próprio. O modo multijogador permanece desativado para as operações bancárias e os pedidos.
 
 | Opção Sandbox | Padrão | Efeito |
 |---|---|---|
@@ -165,3 +165,29 @@ Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100
 | customRandSellItems | Simulação parcial via Bots e MPBots, estoque limitado tratado separadamente |
 | zombieDropMoney, minZombieMoney, maxZombieMoney, ChangeStone | Pendentes na etapa de loot |
 | ShowBenz, setVolume, FixTool | Sem equivalente direto nesta etapa |
+
+## Cartões encontrados em zumbis
+
+No modo solo, quando um zumbi morre, o ZBAY identifica os cartões de crédito que já estavam no inventário dele, inclusive dentro de carteiras. Os tipos aceitos são `Base.CreditCard` e `Base.CreditCard_Stolen`. A quantidade de cartões que aparece no mundo continua a cargo do jogo. A regra não é retroativa para corpos antigos ou cartões recolhidos antes desta versão.
+
+No caixa eletrônico, abra o seletor no topo e escolha **Cartão encontrado** pelo número. O saldo e o extrato acompanham o item. Depósitos consomem dinheiro físico e saques devolvem notas e maços. O limite bancário por operação continua valendo. Para trocar de cartão após mover itens, use **Atualizar**. Se o cartão sair do inventário antes da operação, a tentativa é cancelada.
+
+O computador só acessa a conta pessoal. Compras, apostas e emissão de segunda via continuam vinculadas ao Knox Bank. Perder o cartão encontrado significa perder acesso ao saldo até recuperar o item.
+
+### Sandbox
+
+| Opção | Padrão | Efeito |
+| --- | --- | --- |
+| LootCards | Ligado | Habilita a identificação na morte e a leitura no ATM |
+| LootCardFunded | 20% | Chance de o cartão começar com dinheiro |
+| LootCardRare | 5% | Chance de saldo alto entre os cartões com dinheiro |
+| LootCardCommon | $150 | Teto da faixa comum |
+| LootCardMax | $500 | Teto absoluto do sorteio inicial |
+
+Com os padrões, 80% começam vazios, 19% entre $1 e $150 e 1% entre $151 e $500. Se o teto absoluto for menor ou igual ao comum, todos os cartões com dinheiro usam a faixa de $1 até o teto absoluto. Os limites do sorteio não restringem depósitos. Mudar os parâmetros não sorteia novamente o saldo de um cartão existente.
+
+### Teste manual em um mundo solo
+
+1. Para forçar cartões vazios, configure a chance de saldo em 0%. Para garantir saldo comum, use 100% com saldo e 0% de saldo alto. Para garantir saldo alto, use 100% em ambas. Mantenha os tetos padrão. Em cada cenário, procure cartões em zumbis mortos após a configuração.
+2. Leve dois cartões ao ATM, um dentro de uma bolsa. Selecione um deles e deposite $100. Saque $35 e confira o acréscimo líquido de $65 apenas no cartão selecionado. Guarde-o e recolha-o. Salve, recarregue o mundo e confira o mesmo saldo e extrato.
+3. Retire o cartão do inventário com o ATM aberto e tente sacar. A operação deve falhar sem afetar a conta pessoal. Guarde o cartão pessoal e tente pagar uma compra com os encontrados. O pagamento por cartão deve ser recusado.

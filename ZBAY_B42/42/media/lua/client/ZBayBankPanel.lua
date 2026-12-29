@@ -1,3 +1,4 @@
+require "ISUI/ISComboBox"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISTextEntryBox"
@@ -20,9 +21,40 @@ function Panel:close()
     end
 end
 
+function Panel:selectAccount(card)
+    if not self.atm then return end
+    self.found=card
+    self.account=card and card:getModData().ZBayRecovered or B.account(self.player)
+    self.page=1
+    self.confirm=false
+    self.notice=nil
+    self.amount:setText("")
+    self:refresh()
+end
+
 function Panel:refresh()
+    if self.selector then
+        self.cards=B.foundCards(self.player)
+        self.selector:clear()
+        self.selector:addOption(tr("PersonalAccount"))
+        local selected=1
+        for i,card in ipairs(self.cards) do
+            self.selector:addOption(tr("LootCard").." #"..card:getID())
+            if card==self.found then selected=i+1 end
+        end
+        if self.found and selected==1 then
+            self.found=nil
+            self.account=B.account(self.player)
+            self.page=1
+            self.amount:setText("")
+            self.notice=tr("LootCardMissing")
+        end
+        self.selector.selected=selected
+        self.selector:setEnabled(#self.cards>0)
+    end
     self.cash=B.cash(self.player)
-    self.present=B.hasCard(self.player)
+    self.present=self.found~=nil or B.hasCard(self.player)
+    self.issue:setVisible(not self.found)
     self.issue:setEnable(not self.present)
     self.issue:setTitle(tr(self.account.card and "Reissue" or "Issue"))
     local allowed=self.atm or not B.option("ATMOnly",false)
@@ -37,6 +69,7 @@ function Panel:operate(kind)
     if not self.canUse() then self:close() return end
     local ok,result
     if kind=="Issue" then
+        if self.found then return end
         if self.account.card and not self.confirm then
             self.confirm=true
             self.notice=tr("ReplaceWarning")
@@ -46,7 +79,7 @@ function Panel:operate(kind)
     else
         local input=self.amount:getText()
         local n=string.match(input,"^%d+$") and tonumber(input)
-        ok,result=B.move(self.player,n,kind=="Withdraw",self.atm)
+        ok,result=B.move(self.player,n,kind=="Withdraw",self.atm,self.found)
         if ok then self.amount:setText("") end
     end
     self.confirm=false
@@ -79,6 +112,13 @@ function Panel:initialise()
     self.prev=self:button(16,428,110,"Newer",function(p) p.page=p.page-1 p:refresh() end)
     self.nextPage=self:button(136,428,110,"Older",function(p) p.page=p.page+1 p:refresh() end)
     self:button(w-158,428,142,"Refresh",function(p) p.notice=nil p.confirm=false p:refresh() end)
+    if self.atm and B.option("LootCards",true) then
+        self.selector=ISComboBox:new(w-424,7,285,32,self,function(p,box)
+            p:selectAccount(p.cards[box.selected-1])
+        end)
+        self.selector:initialise()
+        self:addChild(self.selector)
+    end
     self:refresh()
 end
 
@@ -90,7 +130,7 @@ function Panel:prerender()
     self:drawText("KNOX BANK   /   "..tr(self.atm and "ATM" or "Bank"),16,11,1,1,1,1,UIFont.Medium)
     self:drawText(tr("Balance").." $"..a.balance,16,60,0.55,1,0.79,1,UIFont.Medium)
     self:drawTextRight(tr("Cash").." $"..self.cash,w-16,60,1,1,1,1,UIFont.Medium)
-    self:drawText(tr(self.present and "CardPresent" or "NeedCard"),16,104,1,1,1,1,UIFont.Small)
+    self:drawText(tr(self.found and "LootCardHelp" or self.present and "CardPresent" or "NeedCard"),16,104,1,1,1,1,UIFont.Small)
     local hint=tr("Amount").." $"..B.option("BankLimit",10000)
     if not self.atm and B.option("ATMOnly",false) then hint=tr("VisitATM") end
     self:drawText(self.notice or hint,16,198,1,0.88,0.62,1,UIFont.Small)

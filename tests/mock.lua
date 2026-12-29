@@ -6,7 +6,7 @@ local function event()
     e.Add = function(fn) e.run = fn end
     return e
 end
-Events = {OnFillWorldObjectContextMenu=event(), OnTick=event(), OnGameStart=event()}
+Events = {OnZombieDead=event(), OnFillWorldObjectContextMenu=event(), OnTick=event(), OnGameStart=event()}
 ISPanel = ISBaseObject:derive("Panel")
 ISButton = ISBaseObject:derive("Button")
 function ISPanel:addChild(button) if button.label then buttons[button.label]=button end end

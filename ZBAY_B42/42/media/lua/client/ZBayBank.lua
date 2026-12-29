@@ -1,4 +1,4 @@
--- Solo ledger. Only plain data is saved. No physical item holds a balance.
+-- Solo ledger. Only plain data is saved. Only recovered cards carry their own ledger.
 ZBayBank = {}
 local B = ZBayBank
 local NOTE, PACK, CARD = "Base.Money", "Base.MoneyBundle", "Base.CreditCard"
@@ -142,14 +142,67 @@ function B.take(p,n)
     return false,"CashError"
 end
 
-function B.move(p,n,withdraw,atm)
-    local a=B.account(p)
-    if not a then return false,"Solo" end
+-- Only vanilla cards already present when a zombie dies qualify.
+-- Never promote an issued (including revoked) Knox card or a store purchase.
+local cardTypes={CARD,"Base.CreditCard_Stolen"}
+local function initialFunds()
+    if ZombRand(100)>=B.option("LootCardFunded",20) then return 0 end
+    local cap=B.option("LootCardMax",500)
+    local threshold=math.min(cap,B.option("LootCardCommon",150))
+    if cap>threshold and ZombRand(100)<B.option("LootCardRare",5) then
+        return threshold+1+ZombRand(cap-threshold)
+    end
+    return 1+ZombRand(threshold)
+end
+
+Events.OnZombieDead.Add(function(z)
+    if isClient() or isServer() or not B.option("LootCards",true) then return end
+    local inv=z:getInventory()
+    if not inv then return end
+    for _,id in ipairs(cardTypes) do
+        local list=inv:getAllTypeRecurse(id)
+        for i=0,list:size()-1 do
+            local data=list:get(i):getModData()
+            if not data.ZBayIssued and not data.ZBayRecovered then
+                local a={balance=0,entries={}}
+                record(a,"Opening",initialFunds())
+                data.ZBayRecovered=a
+            end
+        end
+    end
+end)
+
+function B.foundCards(p)
+    local cards={}
+    if not enabled(p) or not B.option("LootCards",true) then return cards end
+    for _,id in ipairs(cardTypes) do
+        local list=p:getInventory():getAllTypeRecurse(id)
+        for i=0,list:size()-1 do
+            local card=list:get(i)
+            local data=card:getModData()
+            if not data.ZBayIssued and data.ZBayRecovered then
+                cards[#cards+1]=card
+            end
+        end
+    end
+    return cards
+end
+
+function B.move(p,n,withdraw,atm,found)
+    if not enabled(p) then return false,"Solo" end
+    local a
+    if found then
+        if not atm then return false,"VisitATM" end
+        for _,card in ipairs(B.foundCards(p)) do
+            if card==found then a=card:getModData().ZBayRecovered break end
+        end
+        if not a then return false,"LootCardMissing" end
+    else a=B.account(p) end
     if not atm and B.option("ATMOnly",false) then return false,"VisitATM" end
     if not valid(n) then return false,"InvalidAmount" end
     if n>B.option("BankLimit",10000) then return false,"LimitExceeded" end
     if withdraw then
-        if not B.hasCard(p) then return false,"NeedCard" end
+        if not found and not B.hasCard(p) then return false,"NeedCard" end
         if a.balance<n then return false,"Short" end
         if not B.give(p,n) then return false,"CashError" end
         record(a,"Withdraw",-n)

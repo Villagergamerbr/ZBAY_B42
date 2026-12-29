@@ -194,5 +194,9 @@
     "UI_ZBay_PriceHelp": "Price from 1 to 1000000 or 0 for automatic. Sandbox limits apply to items.",
     "UI_ZBay_RuleHelp": "FleaNet only accepts eligible goods. Vehicle prices are for new vehicles.",
     "UI_ZBay_CurrentPrice": "Current price",
-    "UI_ZBay_Reprice": "Prices or availability changed. Review your cart."
+    "UI_ZBay_Reprice": "Prices or availability changed. Review your cart.",
+    "UI_ZBay_PersonalAccount": "My account",
+    "UI_ZBay_LootCard": "Found card",
+    "UI_ZBay_LootCardMissing": "Card missing. Operation cancelled. Your account is selected.",
+    "UI_ZBay_LootCardHelp": "ATM withdrawals and deposits only. This card cannot pay for purchases."
 }
