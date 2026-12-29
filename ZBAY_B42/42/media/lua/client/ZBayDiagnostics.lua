@@ -203,6 +203,31 @@ function Panel:initialise()
     self.nextBtn=button(68,266,42,"Next",function(p) p:select(p.index+1) end)
     button(w-390,266,166,"Scan",Panel.refresh)
     self.fix=button(w-214,266,198,"Review",Panel.repair)
+    local prefs=O.preferences(self.session.player)
+    local half=math.floor((w-42)/2)
+    local function toggle(x,y,key,field)
+        local function label() return tr(key).."  /  "..tr(prefs[field] and "Off" or "On") end
+        local b=button(x,y,half,key,function(panel,btn)
+            prefs[field]=not prefs[field]
+            btn:setTitle(label())
+        end)
+        b:setTitle(label())
+    end
+    toggle(16,390,"Notice","muteNotice")
+    toggle(26+half,390,"Sound","muteSound")
+    local function payment() return tr("Payment").."  /  "..getText(isClient() and "UI_ZBay_Wallet" or prefs.card and "UI_ZBay_Card" or "UI_ZBay_Cash") end
+    local pay=button(16,430,half,"Payment",function(panel,btn)
+        prefs.card=not prefs.card
+        btn:setTitle(payment())
+    end)
+    pay:setEnable(not isClient())
+    pay:setTitle(payment())
+    local function shipping() return tr("Shipping").."  /  "..getText("UI_ZBay_"..D.mode(prefs.shipping)) end
+    local ship=button(26+half,430,half,"Shipping",function(panel,btn)
+        prefs.shipping=prefs.shipping=="Fast" and "EconomyShip" or prefs.shipping=="EconomyShip" and "Normal" or "Fast"
+        btn:setTitle(shipping())
+    end)
+    ship:setTitle(shipping())
     self:refresh()
 end
 
@@ -228,6 +253,8 @@ function Panel:prerender()
     end
     self:clearStencilRect()
     line(316,self.note or tr("Hint"))
+    self:drawRect(0,349,w,32,1,0.06,0.18,0.31)
+    line(356,tr("Personal"))
 end
 
 function R.open(s)
@@ -235,7 +262,7 @@ function R.open(s)
     local n=s.player:getPlayerNum()
     local w=math.min(700,getPlayerScreenWidth(n))
     local p=Panel:new(getPlayerScreenLeft(n)+(getPlayerScreenWidth(n)-w)/2,
-        getPlayerScreenTop(n)+(getPlayerScreenHeight(n)-354)/2,w,354)
+        getPlayerScreenTop(n)+(getPlayerScreenHeight(n)-478)/2,w,478)
     p.session=s
     p:initialise()
     s.settings=p

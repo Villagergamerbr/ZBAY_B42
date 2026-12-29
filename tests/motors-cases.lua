@@ -30,6 +30,27 @@ mark()
 check(request(a).msg=="CarDelivered" and cars==1 and ZBayBank.cash(player)==200,"cash purchase")
 check(request(a).msg=="CarQuote" and cars==1,"duplicate")
 check(inv:getItemCountRecurse("Base.Key")==1,"key")
+local car=here.auto
+player.nearCar=car
+local oldSay=player.Say
+function player:Say(msg) self.message=msg end
+menu((computer(72))).selectKey.click()
+local sel=request({op="view"})
+check(sel.selected and sel.selected.vehicle==car:getId() and string.find(player.message,"KeySelected"),"identify car")
+player.nearCar=nil
+player.Say=oldSay
+local buyKey={op="duplicate",seq=sel.seq,vehicle=car:getId(),price=1}
+check(request(buyKey).msg=="KeyInvalid","reject altered price")
+buyKey.price=50
+car.key=1000
+check(request(buyKey).msg=="KeyInvalid","changed vehicle")
+car.key=501
+noKey=true
+check(request(buyKey).msg=="CarFailed" and ZBayBank.cash(player)==200,"key failure no charge")
+noKey=false
+check(request(buyKey).msg=="KeyIssued" and ZBayBank.cash(player)==150,"replacement key")
+check(request(buyKey).msg=="KeyInvalid" and ZBayBank.cash(player)==150,"one charge")
+check(inv:getItemCountRecurse("Base.Key")==2,"two matching keys")
 here=parking()
 mark()
 local pc,s=computer(72)
@@ -122,6 +143,15 @@ panel.buy.click()
 panel.buy.click()
 check(acc.balance==380 and cars==2 and points[20].auto.part.condition==70,"card and wear")
 check(points[20].auto.part.fuel==10 and acc.entries[1].kind=="CarPayment","fuel receipt")
+local saved=here
+here=points[20]
+request({op="selectKey",vehicle=here.auto:getId()})
+here=saved
+panel:send("view")
+panel:send("duplicate")
+check(panel.keyConfirm and acc.balance==380,"price before confirmation")
+panel:send("duplicate")
+check(acc.balance==330 and acc.entries[1].kind=="KeyPayment","key card payment")
 scene:onMouseDown(10,10)
 s.grid=false
 Events.OnTick.run()

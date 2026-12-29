@@ -168,6 +168,20 @@ check(panel.order and panel.order.mode=="Pickup","pickup checkout")
 panel.track.click()
 check(panel.addressPanel.moveWithMouse and panel.addressPanel.tracking.office=="near","track immutable address")
 shop:close()
+ZBayShop.openOrders(session)
+check(session.orders and not session.shop and session.orders.order==panel.order,"independent orders")
+session.orders:prerender()
+session.orders:close()
+check(not session.orders,"orders returns to desktop")
+local prefs=O.preferences(player)
+prefs.card=true
+prefs.shipping="EconomyShip"
+ZBayShop.open(session)
+session.shop.cart[id]=1
+session.shop:showCart()
+session.shop.checkout.click()
+check(session.shop.orderPanel.card and session.shop.orderPanel.fast=="EconomyShip","checkout defaults")
+session.shop:close()
 ISPanel.addChild=oldAdd
 UIWorldMap=nil
 ZBayPostOffices=offices

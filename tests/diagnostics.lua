@@ -20,6 +20,12 @@ local session={player=player,window=ISPanel:new(0,0,500,300),canUse=function() r
 R.open(session)
 local panel=session.settings
 check(panel.moveWithMouse,"movable settings")
+buttons.UI_ZBay_DiagPayment.click()
+buttons.UI_ZBay_DiagShipping.click()
+buttons.UI_ZBay_DiagNotice.click()
+buttons.UI_ZBay_DiagSound.click()
+local prefs=ZBayOrders.preferences(player)
+check(prefs.card and prefs.shipping=="Fast" and prefs.muteNotice and prefs.muteSound,"personal preferences")
 panel:prerender()
 panel.fix.click()
 check(#book.addresses==2 and panel.confirm,"preview only")

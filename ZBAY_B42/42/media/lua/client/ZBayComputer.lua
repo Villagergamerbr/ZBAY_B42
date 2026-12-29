@@ -43,6 +43,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.orders then session.orders:close() end
     if session.settings then session.settings:close() end
     if session.economy then session.economy:close() end
     if session.jackpot then session.jackpot:close() end
@@ -99,7 +100,17 @@ function Desktop:initialise()
         edit:initialise()
         self:addChild(edit)
     end
-    local step=math.floor((self.width-16)/(SpiffosJackpot.enabled() and 5 or 4))
+    local showOrders=not isClient() or ZBayEconomy.option("MPShipping",true)
+    local count=SpiffosJackpot.enabled() and 5 or 4
+    local step=math.floor((self.width-16)/(count+(showOrders and 1 or 0)))
+    if showOrders then
+        local orders=ISButton:new(12+count*step,self.height/2-70,step-8,108,getText("UI_ZBay_Orders"),self,function(panel)
+            ZBayShop.openOrders(panel.session)
+        end)
+        orders:initialise()
+        orders.backgroundColor={r=0.14,g=0.24,b=0.36,a=1}
+        self:addChild(orders)
+    end
     self.iconX=12+(step-8)/2
     local app = ISButton:new(12, self.height/2-70, step-8, 108, "", self, function(panel)
         ZBayShop.open(panel.session)
@@ -157,6 +168,7 @@ function Desktop:prerender()
 end
 
 local function open(session)
+    if session.orders then (session.orders.addressPanel or session.orders):bringToTop() return end
     if session.settings then session.settings:bringToTop() return end
     if session.economy then session.economy:bringToTop() return end
     if isClient() then ZBayEconomyPanel.sync(session) end
@@ -168,7 +180,7 @@ local function open(session)
     if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
     local n = session.player:getPlayerNum()
-    local w, h = math.min(SpiffosJackpot.enabled() and 780 or 630, getPlayerScreenWidth(n)), math.min(310, getPlayerScreenHeight(n))
+    local w, h = math.min(SpiffosJackpot.enabled() and 930 or 780, getPlayerScreenWidth(n)), math.min(310, getPlayerScreenHeight(n))
     local x = getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2
     local y = getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2
     local panel = Desktop:new(x, y, w, h)

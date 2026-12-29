@@ -141,6 +141,9 @@ option ZBay42.MarketDays
 option ZBay42.MarketPrice
 {type = integer, min = 1, max = 1000000, default = 100000, page = ZBay42Market, translation = ZBay42_MarketPrice,}
 
+option ZBay42.CarKeyPrice
+{type = integer, min = 1, max = 1000000, default = 50, page = ZBay42Motors, translation = ZBay42_CarKeyPrice,}
+
 option ZBay42.CarStandard
 {type = integer, min = 1, max = 1000000, default = 2500, page = ZBay42Motors, translation = ZBay42_CarStandard,}
 

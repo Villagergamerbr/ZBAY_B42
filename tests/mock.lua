@@ -100,7 +100,7 @@ function player:getDescriptor()
 end
 function player:getInventory()
     return {getItemCountRecurse=function(_,id)
-        if id=="Base.Money" then return self.cash end return 0
+        if id=="Base.Money" then return self.cash or 0 end return 0
     end}
 end
 function product(id,category,hidden,obsolete)

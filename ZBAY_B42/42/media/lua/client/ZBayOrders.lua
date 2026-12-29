@@ -228,11 +228,18 @@ function O.redirect(p,o)
     return true
 end
 
+function O.preferences(p)
+    local data=p:getModData()
+    if type(data.ZBayPreferences)~="table" then data.ZBayPreferences={} end
+    return data.ZBayPreferences
+end
+
 function O.notify(p,o)
-    if setting("DeliveryNotice",true) then
+    local prefs=O.preferences(p)
+    if not prefs.muteNotice and setting("DeliveryNotice",true) then
         p:setHaloNote("ZBAY #"..o.id.." - "..tr(o.state=="Delivered" and o.stone and "StoneReceived" or o.state))
     end
-    if o.state~="Delivered" or not setting("DeliverySound",true) then return end
+    if prefs.muteSound or o.state~="Delivered" or not setting("DeliverySound",true) then return end
     local volume=setting("DeliveryVolume",50)
     if volume<=0 then return end
     local mgr=getSoundManager()

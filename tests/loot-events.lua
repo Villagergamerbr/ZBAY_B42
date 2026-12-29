@@ -130,6 +130,12 @@ O.process(player)
 O.process(player)
 missing=nil
 check(failed.state=="Failed" and ZBayBank.cash(player)==before and notice==7,"failed notice and refund")
+cfg.DeliveryVolume=50
+local prefs=O.preferences(player)
+prefs.muteNotice=true
+prefs.muteSound=true
+O.notify(player,good)
+check(sound==2 and notice==7,"personal mute")
 getSoundManager=previousSound
 player.setHaloNote=previousHalo
 ZombRand=oldRandom

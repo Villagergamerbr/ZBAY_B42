@@ -153,5 +153,7 @@
     "Sandbox_ZBay42MP": "ZBAY - Multiplayer",
     "Sandbox_ZBay42_MPBots_tooltip": "[MP] Permite compradores e anúncios automáticos no servidor. Padrão desligado.",
     "Sandbox_ZBay42_MPShipping": "[MP] Entregas agendadas",
-    "Sandbox_ZBay42_MPShipping_tooltip": "[MP] Usa prazos e retirada pelo comprador. Desative para entrega imediata no inventário. Padrão ligado."
+    "Sandbox_ZBay42_MPShipping_tooltip": "[MP] Usa prazos e retirada pelo comprador. Desative para entrega imediata no inventário. Padrão ligado.",
+    "Sandbox_ZBay42_CarKeyPrice": "Preço da segunda via de chave ($)",
+    "Sandbox_ZBay42_CarKeyPrice_tooltip": "Valor cobrado pela Muldraugh Motors por uma nova chave. Padrão $50."
 }

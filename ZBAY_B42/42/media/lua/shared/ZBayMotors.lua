@@ -141,16 +141,72 @@ local function purchase(p,a,b,wallet)
         car:permanentlyRemove()
         return err or "CarFailed"
     end
+    if wallet then
+        b.owned=b.owned or {}
+        b.owned[tostring(car:getKeyId())]=r.id
+    end
     b.last={id=r.id,x=b.spot.x,y=b.spot.y,price=price,used=a.used}
     b.spot=nil
     if wallet then sendAddItemToContainer(inv,key) end
     return "CarDelivered"
 end
+-- In solo the world vehicle can be loaded before a network ID is assigned.
+local function findVehicle(id,square)
+    if id>=0 then
+        local car=getVehicleById(id)
+        if car then return car end
+    end
+    if square and not isServer() then return square:getVehicleContainer() end
+end
+local function selectKey(p,a,b,wallet)
+    if type(a.vehicle)~="number" or a.vehicle<(wallet and 0 or -1) or a.vehicle>32767 or a.vehicle~=math.floor(a.vehicle) then return "KeyInvalid" end
+    local car=not wallet and p:getNearVehicle() or findVehicle(a.vehicle)
+    if car and car:getId()~=a.vehicle then return "KeyInvalid" end
+    local s=car and car:getSquare()
+    local here=p:getSquare()
+    if not s or not here or s:getZ()~=here:getZ() or not D.catalog().byId[car:getScriptName()] then return "KeyInvalid" end
+    local dx,dy=here:getX()-s:getX(),here:getY()-s:getY()
+    if dx*dx+dy*dy>25 or car:getKeyId()<0 then return "KeyInvalid" end
+    if wallet and (not b.owned or b.owned[tostring(car:getKeyId())]~=car:getScriptName()) then return "KeyOwner" end
+    b.selected={vehicle=a.vehicle,key=car:getKeyId(),model=car:getScriptName(),x=s:getX(),y=s:getY()}
+    b.seq=b.seq+1
+    return "KeySelected"
+end
+
+local function duplicate(p,a,b,wallet)
+    local ref=b.selected
+    local price=option("CarKeyPrice",50)
+    if not ref or a.seq~=b.seq or a.price~=price or a.vehicle~=ref.vehicle then return "KeyInvalid" end
+    local car=findVehicle(ref.vehicle,getCell():getGridSquare(ref.x,ref.y,0))
+    if not car or not car:getSquare() or car:getKeyId()~=ref.key or car:getScriptName()~=ref.model then return "KeyInvalid" end
+    if wallet then
+        if not b.owned or b.owned[tostring(ref.key)]~=ref.model then return "KeyOwner" end
+        if wallet.credit<price then return "Short" end
+    elseif a.card then
+        if not ZBayBank.hasCard(p) then return "NeedCard" end
+        if ZBayBank.account(p).balance<price then return "Short" end
+    elseif ZBayBank.cash(p)<price then return "Short" end
+    local inv=p:getInventory()
+    local ok,key=pcall(function() return car:createVehicleKey() end)
+    if not ok or not key or key:getKeyId()~=ref.key or not inv:AddItem(key) then return "CarFailed" end
+    local paid,err
+    if wallet then wallet.credit=wallet.credit-price paid=true
+    elseif a.card then paid,err=ZBayBank.marketPay(p,price,b.seq,"KeyPayment")
+    else paid,err=ZBayBank.take(p,price) end
+    if not paid then inv:Remove(key) return err or "CarFailed" end
+    b.selected=nil
+    b.seq=b.seq+1
+    if wallet then sendAddItemToContainer(inv,key) end
+    return "KeyIssued"
+end
+
 function D.request(p,a)
     if isClient() or not p or p:isDead() or p:getVehicle() then return end
     local b,wallet=account(p)
     local msg
-    if a.op=="mark" then
+    if a.op=="selectKey" then msg=selectKey(p,a,b,wallet)
+    elseif a.op=="duplicate" then msg=duplicate(p,a,b,wallet)
+    elseif a.op=="mark" then
         local s=p:getSquare()
         if free(s,false) then
             b.spot={x=s:getX(),y=s:getY()}
@@ -164,6 +220,8 @@ function D.request(p,a)
             msg=purchase(p,a,b,wallet)
         end
     end
-    return {msg=msg,seq=b.seq,spot=b.spot,last=b.last,
+    local v=b.selected
+    return {msg=msg,seq=b.seq,spot=b.spot,last=b.last,keyPrice=option("CarKeyPrice",50),
+        selected=v and {model=v.model,vehicle=v.vehicle,x=v.x,y=v.y} or nil,
         balance=wallet and wallet.credit or ZBayBank.account(p).balance}
 end

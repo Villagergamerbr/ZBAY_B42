@@ -269,5 +269,22 @@
     "UI_ZBay_DiagRetry": "Tentar a entrega agora, sem cobrar novamente.",
     "UI_ZBay_DiagLedger": "Saldo ou extrato inconsistente. Confira o histórico no Knox Bank.",
     "UI_ZBay_DiagStock": "Contadores de estoque fora dos limites.",
-    "UI_ZBay_DiagClamp": "Ajustar estoque e vendas aos limites. Veja os valores atuais e propostos."
+    "UI_ZBay_DiagClamp": "Ajustar estoque e vendas aos limites. Veja os valores atuais e propostos.",
+    "UI_ZBay_KeyPayment": "Segunda via de chave",
+    "UI_ZBay_KeySelect": "Motors - Selecionar para segunda via",
+    "UI_ZBay_KeyHelp": "A pé, clique com o botão direito perto do carro e selecione-o para a segunda via.",
+    "UI_ZBay_KeyInvalid": "Veículo indisponível ou seleção expirada. Selecione o carro novamente.",
+    "UI_ZBay_KeyOwner": "[MP] A compra deste veículo não está registrada em seu nome.",
+    "UI_ZBay_KeySelected": "Veículo selecionado para segunda via",
+    "UI_ZBay_KeyIssued": "Segunda via entregue ao inventário.",
+    "UI_ZBay_KeyCopy": "Segunda via de chave",
+    "UI_ZBay_KeyConfirm": "Clique novamente para confirmar",
+    "UI_ZBay_MissingFunds": "Faltam",
+    "UI_ZBay_DiagPersonal": "Preferências do personagem • Salvas automaticamente • Limites do Sandbox têm prioridade",
+    "UI_ZBay_DiagNotice": "Avisos de entrega",
+    "UI_ZBay_DiagSound": "Som de entrega",
+    "UI_ZBay_DiagPayment": "Pagamento na loja",
+    "UI_ZBay_DiagShipping": "Frete preferido",
+    "UI_ZBay_DiagOff": "Não",
+    "UI_ZBay_DiagOn": "Sim"
 }

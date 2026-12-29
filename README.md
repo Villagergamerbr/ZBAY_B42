@@ -13,6 +13,14 @@ Copie a pasta interna `ZBAY_B42` para `%UserProfile%\Zomboid\mods`. Confira se e
 - Afaste-se com a janela aberta. Confira o desligamento. Saia e recarregue com o computador ligado e desligado. Um sprite já aceso deve permitir usar ou desligar. Verifique se não aparecem luzes duplicadas.
 - Alterne entre português brasileiro e inglês e reinicie o jogo. Confira textos, tamanho da janela e botões. Procure erros de ZBayComputer em `%UserProfile%\Zomboid\console.txt`.
 
+## Preferências e pedidos
+
+Em **Configurações**, escolha o pagamento inicial da loja, o frete preferido e se deseja avisos e sons de entrega. As mudanças são salvas por personagem. O Sandbox pode desativar sons ou avisos para todos. A retirada continua gratuita. Você pode mudar a escolha no fechamento de cada compra.
+
+Abra **Meus pedidos** diretamente na área de trabalho para consultar itens, rastrear, cancelar ou redirecionar pedidos elegíveis. Voltar retorna à área de trabalho. Na loja e no carrinho, a faixa superior exibe dinheiro físico e saldo Knox Bank. A revisão da compra indica quanto falta para pagar com o método selecionado.
+
+[MP] A loja usa crédito do FleaNet. O atalho de pedidos requer entregas agendadas.
+
 ## Loja e carrinho
 
 1. Ligue o computador e clique no monitor **Abrir loja**. Confira os ícones, nomes, identificadores e preços. Use as setas para mudar de página.
@@ -80,6 +88,14 @@ O mercado em rede é experimental. Os comandos foram simulados em Kahlua. Ainda 
 4. Com dois compradores, tente adquirir simultaneamente o mesmo anúncio. Somente um deve pagar e receber. Teste também retirar anúncio alheio, mudar o preço antes da confirmação, afastar-se do computador e cortar a energia.
 
 ## Muldraugh Motors — concessionária
+
+### Segunda via de chave
+
+A pé, aproxime-se do veículo, clique com o botão direito e escolha **Motors - Selecionar para segunda via**. No computador, abra a concessionária e escolha a forma de pagamento. Clique em **Segunda via de chave**, confira o modelo, local da seleção, valor e pagamento, e clique novamente para confirmar. A cópia vai para o inventário. O veículo deve permanecer carregado. Se a referência expirar, selecione-o novamente. O preço padrão de $50 pode ser alterado no Sandbox.
+
+[MP] A emissão exige uma compra registrada pela concessionária nesta versão para o mesmo jogador. Compras antigas sem registro de chave não habilitam segunda via.
+
+### Compra de veículos
 
 O aplicativo lista modelos com motor, ao menos quatro rodas e um assento, incluindo veículos elegíveis de mods. Carcaças e reboques são filtrados. A prévia usa a cena 3D da B42. A capacidade nominal do porta-malas é uma referência para modelos conhecidos da B42.23. O símbolo `--` indica capacidade não mapeada. A capacidade efetiva varia com as peças e a condição.
 

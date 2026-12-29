@@ -153,5 +153,7 @@
     "Sandbox_ZBay42MP": "ZBAY - Multiplayer",
     "Sandbox_ZBay42_MPBots_tooltip": "[MP] Enables automated listings and buyers on the server. Default off.",
     "Sandbox_ZBay42_MPShipping": "[MP] Scheduled deliveries",
-    "Sandbox_ZBay42_MPShipping_tooltip": "[MP] Enables timed orders and buyer pickup. Disable for instant inventory delivery. Default on."
+    "Sandbox_ZBay42_MPShipping_tooltip": "[MP] Enables timed orders and buyer pickup. Disable for instant inventory delivery. Default on.",
+    "Sandbox_ZBay42_CarKeyPrice": "Replacement key price ($)",
+    "Sandbox_ZBay42_CarKeyPrice_tooltip": "Price per replacement key at Muldraugh Motors. Default $50."
 }

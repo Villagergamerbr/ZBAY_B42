@@ -12,11 +12,12 @@ local function coords(a) return a.x..", "..a.y end
 local function receive(p,r)
     if not r then return end
     if r.mark then
-        p:Say(tr(r.msg)..(r.spot and " "..coords(r.spot) or ""))
+        p:Say(tr(r.msg)..(r.msg=="KeySelected" and " "..r.selected.model or r.msg=="CarMarked" and r.spot and " "..coords(r.spot) or ""))
         return
     end
     local panel=active[p]
     if not panel then return end
+    panel.keyConfirm=false
     panel.data=r
     if not isClient() then panel.cash=ZBayBank.cash(p) end
     panel.pending=false
@@ -28,7 +29,7 @@ local function request(p,a)
     if isClient() then sendClientCommand(p,"ZBayMotors","request",a)
     else
         local r=D.request(p,a)
-        if r then r.mark=a.op=="mark" receive(p,r) end
+        if r then r.mark=a.op=="mark" or a.op=="selectKey" receive(p,r) end
     end
 end
 Events.OnServerCommand.Add(function(module,cmd,r)
@@ -41,6 +42,14 @@ end)
 
 function P.context(p,menu,test)
     local s=p:getSquare()
+    local car=p.getNearVehicle and p:getNearVehicle()
+    if car and D.catalog().byId[car:getScriptName()] then
+        if test then return ISWorldObjectContextMenu.setTest() end
+        local id=car:getId()
+        menu:addOption(tr("KeySelect").." - "..car:getScriptName(),p,function(player)
+            request(player,{op="selectKey",vehicle=id})
+        end,nil,"selectKey")
+    end
     if not s or s:getZ()~=0 or not s:isOutside() then return end
     if test then return ISWorldObjectContextMenu.setTest() end
     menu:addOption(tr("CarMark"),p,function(player) request(player,{op="mark"}) end,nil,"parking")
@@ -112,6 +121,7 @@ function P:catalog()
     end
 end
 function P:select(i)
+    self.keyConfirm=false
     local count=#self.rows
     if count==0 then
         self.row=nil
@@ -138,7 +148,19 @@ function P:send(op)
     if self.pending or not self.session.canUse() then return end
     local s=self.session.sq
     local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ()}
-    if op=="buy" then
+    if op=="duplicate" then
+        self.confirm=false
+        local v=self.data.selected
+        if not v then self.note=tr("KeyHelp") return end
+        if not self.keyConfirm then
+            self.keyConfirm=true
+            self.note=tr("KeyConfirm").." "..v.model.." ("..coords(v)..")  /  $"..self.data.keyPrice.."  /  "..tr(isClient() and "Wallet" or self.card and "Card" or "Cash")
+            return
+        end
+        self.keyConfirm=false
+        a.vehicle,a.price,a.seq,a.card=v.vehicle,self.data.keyPrice,self.data.seq,self.card
+    elseif op=="buy" then
+        self.keyConfirm=false
         if self.revision~=ZBayEconomy.data().revision or not self.row or not self.data.spot then return end
         if not self.confirm then
             self.confirm=true
@@ -165,6 +187,7 @@ function P:initialise()
     self.used=false
     self.card=false
     self:catalog()
+    self:button(w-334,8,188,tr("KeyCopy"),function(p) p:send("duplicate") end)
     self:button(w-136,8,120,tr("Back"),P.close)
     self:button(14,60,44,"<",function(p) if not p.pending then p:select(p.index-1) end end)
     self:button(w-58,60,44,">",function(p) if not p.pending then p:select(p.index+1) end end)
@@ -172,6 +195,7 @@ function P:initialise()
         if p.pending then return end
         p.used=not p.used
         p.note=nil
+        p.keyConfirm=false
         p.confirm=false
         b:setTitle(tr(p.used and "ShowNew" or "ShowUsed"))
     end)
@@ -180,7 +204,7 @@ function P:initialise()
             if p.pending then return end
             p.card=not p.card
             p.note=nil
-            p.confirm=false
+            p.keyConfirm=false p.confirm=false
             b:setTitle(tr(p.card and "UseCash" or "UseCard"))
         end)
     end
@@ -213,7 +237,7 @@ function P:prerender()
     end
     self:drawRect(1,1,w-2,46,1,0.06,0.19,0.32)
     line(16,11,"ZBAY   /   Muldraugh Motors",true)
-    if not r then line(20,115,tr("None")) return end
+    if not r then line(20,115,self.note or tr("None")) return end
     self:drawTextCentre(self.index.." / "..#self.rows.."     "..(getTextOrNull("IGUI_VehicleName"..r.name) or r.name),w/2,65,1,1,1,1,UIFont.Medium)
     local x=w-318
     line(x,108,tr(self.used and "UsedCar" or "NewCar"),true)

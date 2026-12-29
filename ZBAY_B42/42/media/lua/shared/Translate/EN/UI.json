@@ -269,5 +269,22 @@
     "UI_ZBay_DiagRetry": "Try delivery now at no extra charge.",
     "UI_ZBay_DiagLedger": "Invalid balance or statement. Check Knox Bank history.",
     "UI_ZBay_DiagStock": "Stock counters are out of range.",
-    "UI_ZBay_DiagClamp": "Clamp stock and sales to their limits. Current and proposed values below."
+    "UI_ZBay_DiagClamp": "Clamp stock and sales to their limits. Current and proposed values below.",
+    "UI_ZBay_KeyPayment": "Replacement key",
+    "UI_ZBay_KeySelect": "Motors - Select for key replacement",
+    "UI_ZBay_KeyHelp": "On foot, right-click near the car to select it for a replacement key.",
+    "UI_ZBay_KeyInvalid": "Vehicle unavailable or selection expired. Select the car again.",
+    "UI_ZBay_KeyOwner": "[MP] This vehicle purchase is not registered to you.",
+    "UI_ZBay_KeySelected": "Vehicle selected for key replacement",
+    "UI_ZBay_KeyIssued": "Replacement key added to inventory.",
+    "UI_ZBay_KeyCopy": "Replacement key",
+    "UI_ZBay_KeyConfirm": "Click again to confirm",
+    "UI_ZBay_MissingFunds": "Short by",
+    "UI_ZBay_DiagPersonal": "Character preferences • Auto-saved • Sandbox rules take priority",
+    "UI_ZBay_DiagNotice": "Delivery notices",
+    "UI_ZBay_DiagSound": "Delivery sound",
+    "UI_ZBay_DiagPayment": "Store payment",
+    "UI_ZBay_DiagShipping": "Preferred shipping",
+    "UI_ZBay_DiagOff": "Off",
+    "UI_ZBay_DiagOn": "On"
 }

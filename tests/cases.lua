@@ -197,8 +197,14 @@ check(ZBayBank.cash(player)==before-order.total,"refund disabled")
 local pc2,sq2=computer(72)
 here=sq2
 menu(pc2).on.click():perform()
+local desktop=buttons.UI_ZBay_Orders.target
+buttons.UI_ZBay_Orders.click()
+check(desktop.session.orders and not desktop.session.shop,"desktop orders launch")
+desktop.session.orders:close()
 buttons[""].click()
 local shop2=buttons.UI_ZBay_Search.target
+shop2:prerender()
+check(shop2.cash==ZBayBank.cash(player) and shop2.bank==ZBayBank.account(player).balance,"visible funds")
 shop2.controls[1].plus.click()
 shop2.toggle.click()
 shop2.checkout.click()
@@ -209,6 +215,8 @@ shop2.orderPanel.action.click()
 check(ZBayBank.cash(player)==cashBefore and shop2.amount>0,"outage before payment")
 sq2.grid=true
 shop2.orderPanel.action.click()
+shop2:prerender()
+check(shop2.cash==ZBayBank.cash(player),"updated cash")
 check(shop2.orderPanel.order and shop2.amount==0 and ZBayCatalog.total(data,player.data.ZBayCart)==0,"checkout clears saved cart")
 shop2.orderPanel:prerender()
 shop2.orderPanel:close()

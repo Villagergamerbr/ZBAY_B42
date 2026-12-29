@@ -18,6 +18,9 @@ function getScriptManager()
     end}
 end
 cars=0
+local vehicles={}
+function getVehicleById(i) return vehicles[i] end
+function player:getNearVehicle() return self.nearCar end
 function addVehicleDebug(id,dir,skin,s)
     if noSpawn then return nil end
     cars=cars+1
@@ -26,7 +29,11 @@ function addVehicleDebug(id,dir,skin,s)
     function part:setCondition(n) self.condition=n end
     function part:getContainerCapacity() return 40 end
     function part:setContainerContentAmount(n) self.fuel=n end
-    local car={part=part}
+    local car={part=part,vid=cars,key=500+cars}
+    vehicles[cars]=car
+    function car:getScriptName() return id end
+    function car:getKeyId() return self.key end
+    function car:getId() return self.vid end
     function car:getSquare() return s end
     function car:repair() end
     function car:getPartCount() return 1 end
@@ -35,8 +42,14 @@ function addVehicleDebug(id,dir,skin,s)
     function car:updatePartStats() end
     function car:transmitPartCondition() end
     function car:transmitPartModData() end
-    function car:createVehicleKey() if not noKey then return instanceItem("Base.Key") end end
-    function car:permanentlyRemove() cars=cars-1 s.auto=nil end
+    function car:createVehicleKey()
+        if noKey then return end
+        local k=instanceItem("Base.Key")
+        k.key=self.key
+        function k:getKeyId() return self.key end
+        return k
+    end
+    function car:permanentlyRemove() vehicles[self.vid]=nil cars=cars-1 s.auto=nil end
     s.auto=car
     return car
 end

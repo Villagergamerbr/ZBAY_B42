@@ -227,9 +227,9 @@ Events.OnClientCommand.Add(function(module,command,p,args)
     end
     if module=="ZBayMotors" then
         local r
-        if args.op=="mark" or nearComputer(p,args) then r=ZBayMotors.request(p,args) end
+        if args.op=="mark" or args.op=="selectKey" or nearComputer(p,args) then r=ZBayMotors.request(p,args) end
         r=r or {msg="NoPower"}
-        r.mark=args.op=="mark"
+        r.mark=args.op=="mark" or args.op=="selectKey"
         r.player=p:getOnlineID()
         sendServerCommand(p,module,"result",r)
         return

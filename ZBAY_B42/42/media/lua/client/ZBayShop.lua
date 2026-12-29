@@ -109,17 +109,18 @@ Events.OnServerCommand.Add(function(module,command,r)
     ZBayOrders.refreshPickups(p.session.player)
     p.seq=r.seq
     p.status=tr(r.msg)..(r.balance and "   $"..r.balance or "")
-    p:refresh(false)
+    if not p.standalone then p:refresh(false) end
     local panel=p.orderPanel
     if panel then
         if r.msg=="Placed" then panel.checkout=false panel:select(#book.list)
-        elseif not panel.checkout then panel:select(math.min(panel.index,#book.list)) end
+        elseif not panel.checkout then panel:select(panel.index==0 and #book.list or math.min(panel.index,#book.list)) end
         panel.note=tr(r.msg)
     end
 end)
 
 function Shop:refresh(reset)
     self.confirm=false
+    self.fundsTick=0
     self.data=C.load()
     self.stamp=self.data.stamp
     for id,n in pairs(self.cart) do
@@ -221,15 +222,15 @@ function Shop:initialise()
     self:button(w-154,8,142,tr("Desktop"),function(p) p:close() end)
     self.toggle = self:button(w-330,8,166,tr("Cart"),Shop.showCart)
     local third = math.floor((w-124)/3)
-    self.category = add(self,ISComboBox:new(12,55,third,30,self,Shop.selectCategory))
+    self.category = add(self,ISComboBox:new(12,81,third,30,self,Shop.selectCategory))
     self.category:addOption(tr("Categories"))
     for _, name in ipairs(self.data.categories) do self.category:addOption(name) end
     self.category.selected = 1
-    self.sub = add(self,ISComboBox:new(20+third,55,third,30,self,function(p) p:refresh(true) end))
-    self.search = add(self,ISTextEntryBox:new("",28+2*third,55,third,30))
+    self.sub = add(self,ISComboBox:new(20+third,81,third,30,self,function(p) p:refresh(true) end))
+    self.search = add(self,ISTextEntryBox:new("",28+2*third,81,third,30))
     self.search:setMaxTextLength(80)
     self.search.onCommandEntered = function() self:refresh(true) end
-    local go = self:button(36+3*third,55,w-48-3*third,tr("Search"),function(p) p:refresh(true) end)
+    local go = self:button(36+3*third,81,w-48-3*third,tr("Search"),function(p) p:refresh(true) end)
     self.filters = {self.category,self.sub,self.search,go}
     self.deals=self:button(238,h-98,114,tr("Deals"),function(p)
         p.onlyDeals=not p.onlyDeals
@@ -239,10 +240,10 @@ function Shop:initialise()
     table.insert(self.filters,self.deals)
     self.controls = {}
     self.line = math.max(54,2*getTextManager():getFontHeight(UIFont.Small)+12)
-    self.capacity = math.max(1,math.floor((h-210)/self.line))
+    self.capacity = math.max(1,math.floor((h-236)/self.line))
     for i=1,self.capacity do
         local pair = {}
-        local y = 96+(i-1)*self.line+(self.line-30)/2
+        local y = 122+(i-1)*self.line+(self.line-30)/2
         pair.minus = self:button(w-136,y,36,"-",function(p) p:change(pair,-1) end)
         pair.plus = self:button(w-54,y,36,"+",function(p) p:change(pair,1) end)
         self.controls[i] = pair
@@ -259,6 +260,7 @@ function Shop:initialise()
         if cash then
             local a=ZBayBank.account(p.session.player)
             p.status=tr("Cash").." $"..cash.." / "..tr(ok and "Enough" or "Short")
+            if not ok then p.status=p.status.."   "..tr("MissingFunds").." $"..(p.amount-cash) end
             if a then p.status=p.status.."   |   "..tr("Balance").." $"..a.balance end
         end
     end)
@@ -268,6 +270,19 @@ function Shop:initialise()
         if instant then p:network("buy") elseif not p.pending then ZBayOrderPanel.open(p,true) end
     end)
     self:selectCategory()
+end
+
+function Shop:funds()
+    if isClient() then return tr("Wallet").." "..(self.balance and "$"..self.balance or "...") end
+    if not self.fundsTick or self.fundsTick<=0 then
+        local p=self.session.player
+        self.cash=ZBayBank.cash(p)
+        local a=ZBayBank.account(p)
+        self.bank=a and a.balance or 0
+        self.fundsTick=45
+    end
+    self.fundsTick=self.fundsTick-1
+    return tr("Cash").." $"..self.cash.."      /      Knox Bank $"..self.bank
 end
 
 function Shop:prerender()
@@ -280,14 +295,16 @@ function Shop:prerender()
     local w,h = self.width,self.height
     self:drawRect(1,1,w-2,44,1,0.06,0.19,0.32)
     self:drawText("ZBAY   /   " .. tr(self.basket and "Cart" or "Shop"),16,10,0.75,1,0.94,1,UIFont.Medium)
-    if self.basket then self:drawText(tr(isClient() and (E.option("MPShipping",true) and "MPPaid" or "StockReview") or "Review"),16,60,1,1,1,1,UIFont.Small) end
+    self:drawRect(1,45,w-2,28,1,0.08,0.16,0.20)
+    self:drawText(self:funds(),16,49,0.56,1,0.83,1,UIFont.Small)
+    if self.basket then self:drawText(tr(isClient() and (E.option("MPShipping",true) and "MPPaid" or "StockReview") or "Review"),16,86,1,1,1,1,UIFont.Small) end
     if #self.rows == 0 then
         self:drawTextCentre(tr(self.basket and "Empty" or "None"),w/2,h/2,1,1,1,1,UIFont.Medium)
     end
     for i, ctrl in ipairs(self.controls) do
         local row = ctrl.row
         if row then
-            local y = 96+(i-1)*self.line
+            local y = 122+(i-1)*self.line
             local n = self.cart[row.id] or 0
             self:drawRect(12,y,w-24,self.line-2,1,0.10,n>0 and 0.26 or 0.16,0.20)
             if row.texture then
@@ -326,6 +343,22 @@ function Shop:close()
     self:removeFromUIManager()
     self.session.shop = nil
     if self.session.window then self.session.window:setVisible(true) end
+end
+
+-- Use the order protocol without creating a storefront or loading the whole catalog.
+function Shop.openOrders(session)
+    if session.orders or not session.canUse() then return end
+    local n=session.player:getPlayerNum()
+    local source={standalone=true,session=session,amount=0,network=Shop.network,
+        x=getPlayerScreenLeft(n),y=getPlayerScreenTop(n),width=getPlayerScreenWidth(n),height=getPlayerScreenHeight(n)}
+    function source:detach()
+        if isClient() then active[session.player:getOnlineID()]=nil end
+    end
+    ZBayOrderPanel.open(source,false)
+    if isClient() then
+        active[session.player:getOnlineID()]=source
+        source:network("view")
+    end
 end
 
 function Shop.open(session)
