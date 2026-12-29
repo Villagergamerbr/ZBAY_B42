@@ -1,3 +1,5 @@
+require "ZBayStock"
+local S=ZBayStock
 require "ZBayEconomy"
 require "ZBayBank"
 -- The catalog contains script definitions only. Never spawn inventory items to browse.
@@ -43,20 +45,32 @@ local function sortedKeys(map)
     return keys
 end
 
+local function update(row,db)
+    row.price,row.left,row.discount,row.rare,row.demand,row.regular=S.quote(db,row.id,row.category)
+    row.blocked=db.items[row.id] and db.items[row.id].blocked
+end
 function Catalog.load()
-    local stamp=E.stamp()
     local db=E.data()
-    if cache then
+    S.prepare(db)
+    local stamp=S.stamp()
+    local cycle=E.stamp().."/"..S.period(db).."/"..(db.saleDay or -1)
+    if cache and cache.world==db then
         if cache.stamp~=stamp then
-            for _,row in ipairs(cache.items) do
-                row.price=E.price(row.id,row.category,db)
-                row.blocked=db.items[row.id] and db.items[row.id].blocked
+            local last=S.latest
+            if cycle==cache.cycle and last and last.world==db and last.revision==cache.rev+1
+                and last.revision==db.stockRev then
+                for id in pairs(last.changes) do
+                    if cache.byId[id] then update(cache.byId[id],db) end
+                end
+            else
+                for _,row in ipairs(cache.items) do update(row,db) end
             end
+            cache.cycle,cache.rev=cycle,db.stockRev or 0
             cache.stamp=stamp
         end
         return cache
     end
-    local data = {stamp=stamp, items = {}, byId = {}, types = {}}
+    local data = {world=db, cycle=cycle, rev=db.stockRev or 0, stamp=stamp, items = {}, byId = {}, types = {}}
     local source = getAllItems()
     for i = 0, source:size() - 1 do
         local item = source:get(i)
@@ -68,10 +82,10 @@ function Catalog.load()
             local kind = item:getItemType()
             local sub = kind and label(kind:getTranslationName(), kind:toString()) or getText("UI_ZBay_Other")
             local row = {id=id, name=name, cat=cat, sub=sub, script=item, category=item:getDisplayCategory(),
-                price=E.price(id,item:getDisplayCategory(),db),blocked=db.items[id] and db.items[id].blocked,
                 search=string.lower(name .. " " .. id)}
             data.types[cat] = data.types[cat] or {}
             data.types[cat][sub] = true
+            update(row,db)
             data.byId[id] = row
             table.insert(data.items, row)
         end
@@ -99,7 +113,7 @@ end
 function Catalog.change(data, cart, id, delta)
     if not data.byId[id] or data.byId[id].blocked or (delta ~= 1 and delta ~= -1) then return false end
     local n = (cart[id] or 0) + delta
-    if n < 0 or n > 999 then return false end
+    if n < 0 or n > data.byId[id].left or n > 999 then return false end
     cart[id] = n > 0 and n or nil
     return true
 end
@@ -108,7 +122,7 @@ function Catalog.total(data, cart)
     local qty, amount = 0, 0
     for id, n in pairs(cart) do
         local row = data.byId[id]
-        if not row or row.blocked or type(n) ~= "number" or n < 1 or n > 999 or n ~= math.floor(n) then return nil end
+        if not row or row.blocked or type(n) ~= "number" or n < 1 or n > row.left or n > 999 or n ~= math.floor(n) then return nil end
         qty = qty + n
         amount = amount + n * row.price
     end

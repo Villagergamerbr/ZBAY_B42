@@ -203,5 +203,16 @@
     "UI_ZBay_StoneReceived": "Pedra recebida no lugar do pedido",
     "UI_ZBay_LootCardNone": "Nenhum cartão válido. Leve um cartão de crédito e clique em Atualizar.",
     "UI_ZBay_WelcomeHolder": "Bem-vindo, %1.",
-    "UI_ZBay_Welcome": "Bem-vindo."
+    "UI_ZBay_Welcome": "Bem-vindo.",
+    "UI_ZBay_Stock": "Estoque",
+    "UI_ZBay_StockChanged": "Estoque insuficiente. Confira o carrinho.",
+    "UI_ZBay_Deals": "Ofertas",
+    "UI_ZBay_SoldOut": "Esgotado",
+    "UI_ZBay_Demand": "Demanda",
+    "UI_ZBay_Rare": "Raro",
+    "UI_ZBay_StockHelp": "Novo estoque de 0 a 999. Deixe em branco para manter.",
+    "UI_ZBay_StockBuy": "[MP] Comprar",
+    "UI_ZBay_StockConfirm": "[MP] Clique novamente para pagar com crédito do FleaNet.",
+    "UI_ZBay_StockBought": "[MP] Caixa entregue no inventário. Crédito restante",
+    "UI_ZBay_StockReview": "[MP] Crédito do FleaNet. Caixa imediata no inventário. Até 40 produtos e 20 kg."
 }

@@ -242,7 +242,13 @@ end
 ISTextEntryBox.setOnlyNumbers=noop
 function ISTextEntryBox:setText(text) self.text=text end
 
-Events.OnServerCommand=event()
+local serverListeners={}
+Events.OnServerCommand={
+    Add=function(fn) table.insert(serverListeners,fn) end,
+    run=function(module,cmd,data)
+        for _,fn in ipairs(serverListeners) do fn(module,cmd,data) end
+    end
+}
 Events.OnClientCommand=event()
 function getItemNameFromFullType(id) return id end
 local create=instanceItem
@@ -272,3 +278,5 @@ end
 
 worldEconomy={}
 ModData={getOrCreate=function() return worldEconomy end}
+
+function ZombRand(max) return math.min(7,max-1) end

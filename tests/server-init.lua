@@ -1,7 +1,7 @@
 function isServer() return true end
 local db={}
-ModData={getOrCreate=function() return db end}
-function sendServerCommand(p,module,command,result) p.response=result end
+ModData={getOrCreate=function(key) db[key]=db[key] or {} return db[key] end}
+function sendServerCommand(p,module,command,result) if type(p)=="table" then p.response=result end end
 function sendAddItemToContainer() end
 function sendRemoveItemFromContainer() end
 local terminal,area=computer(72)

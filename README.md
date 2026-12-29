@@ -141,7 +141,7 @@ Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100
 - **Editor de economia** começa desligado. Ative para exibir **Economia** na área de trabalho. Busque pelo identificador ou nome, alterne itens e veículos e salve. O preço 0 volta ao cálculo automático e mantém os bloqueios escolhidos. **Restaurar padrão** remove a regra inteira. Preços manuais de itens respeitam os limites e ficam fora da oscilação. O desconto dos usados incide sobre o preço do veículo novo.
 - O bloqueio da loja é independente do FleaNet. Liberar um item no FleaNet preserva os requisitos de segurança do inventário. Bloquear encerra anúncios ativos na próxima atualização do mercado. Retire o lote em **Meus anúncios**. Pedidos pagos continuam com o total registrado.
 - As regras ficam no ModData global do mundo em `ZBayEconomy42`, versão 1. Desabilitar o editor mantém os ajustes salvos. O mod não importa arquivos Lua do ZBAY antigo.
-- [MP] Só administradores com o editor habilitado podem salvar. O servidor valida o computador, o identificador e a revisão, envia a lista ao abrir o computador e distribui as alterações. As compras da loja principal e o Knox Bank continuam em modo solo.
+- [MP] Só administradores com o editor habilitado podem salvar. O servidor valida o computador, o identificador e a revisão, envia a lista ao abrir o computador e distribui as alterações. O Knox Bank e as entregas agendadas continuam em modo solo. A compra em rede usa o crédito do FleaNet e entrega imediata no inventário.
 
 ### Teste manual de economia
 
@@ -162,7 +162,7 @@ Na página **ZBAY** do Sandbox, os valores iniciais para itens vão de $1 a $100
 | DeliveryDay, DeliveryHour | NormalHours e ExpressHours medem tempo desde a compra |
 | quickDelivery, Refund | ExpressFee e Refund |
 | ShowGamble, GambleSetVolume | JackpotEnabled e JackpotVolume |
-| customRandSellItems | Simulação parcial via Bots e MPBots, estoque limitado tratado separadamente |
+| customRandSellItems | Bots e MPBots para o FleaNet. LimitedStock controla o catálogo da loja |
 | zombieDropMoney, minZombieMoney, maxZombieMoney | ZombieCash, ZombieCashMin, ZombieCashMax e chances de dinheiro e maços |
 | ChangeStone, setVolume | DeliveryStoneChance e DeliveryVolume |
 | ShowBenz, FixTool | Sem equivalente direto nesta etapa |
@@ -222,3 +222,32 @@ Os eventos de entrega valem para os pedidos da loja em modo solo. Se houver risc
 4. Em um save de teste, configure o risco em 100%, confira o alerta antes de pagar e peça um produto barato. Recarregue durante o transporte. Confira a pedra, o histórico e a ausência de estorno. Volte o risco a 0% para entregas normais.
 5. Confira no console se as opções do Sandbox aparecem sem erros de formatação em português e inglês.
 6. [MP] Em servidor de teste, dois clientes devem ver o mesmo dinheiro em cada cadáver e conseguir recolhê-lo uma única vez.
+
+## Estoque e ofertas da loja ZBAY
+
+A loja informa o estoque disponível, marca raros e esgotados e limita a quantidade no carrinho. **Ofertas** filtra a busca e a categoria atuais. Para ver todas as promoções, limpe a busca e escolha todas as categorias. A lista muda à meia-noite do jogo. Uma oferta esgotada permanece até o dia seguinte. Preços fixados pelo editor não recebem descontos nem acréscimos de demanda.
+
+| Sandbox | Padrão | Efeito |
+| --- | --- | --- |
+| LimitedStock | Ligado | Limita quantidades. Desligado, suspende escassez e demanda. Ofertas têm ajuste próprio. |
+| StockMin / StockMax | 1 / 30 | Limites iniciais para produtos que começam disponíveis. O mínimo prevalece em caso de conflito. |
+| StockEmpty | 15% | Probabilidade de um produto começar esgotado |
+| RestockHours | 72 h | Intervalo de tempo no mundo a partir da inicialização do estoque |
+| RestockPercent | 50% | Fração da capacidade reposta por ciclo, arredondada para cima. 100% enche e 0% pausa. |
+| DailyOffers | 10 | Máximo de ofertas por dia entre os produtos elegíveis. Zero desativa. |
+| DiscountMax | 35% | Teto do desconto. O preço final é arredondado para cima em dólares inteiros. |
+| DemandMax | 50% | Acréscimo proporcional às unidades vendidas em relação à capacidade. Cada reposição reduz a demanda. |
+
+A capacidade usa a categoria interna do jogo. Com os padrões, comida, água, materiais e munição têm limites de 30, 30, 30 e 24 unidades, respectivamente. Ferramentas chegam a 12, eletrônicos a 7, armas a 6, livros de habilidade a 4 e geradores a 1. A loja usa 18 como limite para categorias desconhecidas. A indicação de raridade identifica as categorias com até 20% da capacidade geral. O sorteio inicial usa uma semente persistente por mundo. Só os produtos alterados precisam de registros individuais.
+
+Em **Economia**, escolha um produto, informe o novo estoque e salve. Zero esgota o item, o campo vazio preserva a quantidade e um valor maior que a capacidade normal amplia o limite daquele produto. **Restaurar padrão** remove os ajustes de preço, bloqueios e estoque desse produto, retomando o cálculo do mundo. A edição manual de quantidade zera a demanda acumulada.
+
+O carrinho não reserva produtos. O pagamento confirma a baixa. Cancelar antes do envio ou falhar na criação da caixa devolve as unidades uma única vez, até a capacidade. Pedidos pagos antes da atualização não geram estoque ao serem cancelados. Uma entrega com pedra conta como concluída. O histórico de pedidos mantém os preços pagos.
+
+### Validação no jogo
+
+1. Em um mundo solo de teste, ligue o editor, use reposição de 50% a cada hora e deixe os preços automáticos. Compare Food, ToolWeapon e Base.Generator. Ajuste um alimento para duas unidades, compre ambas e confira o aviso de esgotado. Cancele antes do envio e confira a devolução.
+2. Esgote o alimento novamente. Salve, recarregue antes da reposição e verifique a quantidade. Com a capacidade padrão de 30, aguarde uma hora para repor 15 e outra para completar 30.
+3. Em **Ofertas**, compare os produtos antes e depois da meia-noite. Confira o preço de um item sem oferta após várias vendas e depois de uma reposição. Fixe um preço no editor e confira que ele permanece estável.
+4. [MP] Em servidor de teste, abasteça o crédito pelo FleaNet. A loja usa esse crédito e entrega imediatamente uma caixa no inventário. Limites por compra de 40 produtos distintos, 999 unidades no total e 20 kg. Confira o valor no carrinho e clique duas vezes em **[MP] Comprar**.
+5. [MP] Ajuste o estoque para uma unidade. Faça dois jogadores confirmarem simultaneamente. Confira apenas uma cobrança, uma caixa e o estoque zerado para ambos. Reinicie o servidor e valide persistência, conteúdo da caixa e permissões. O teste automatizado simula mensagens em Kahlua. A replicação real ainda exige validação.

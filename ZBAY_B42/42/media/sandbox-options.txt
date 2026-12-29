@@ -146,3 +146,30 @@ option ZBay42.DeliveryVolume
 
 option ZBay42.DeliveryStoneChance
 {type = integer, min = 0, max = 100, default = 0, page = ZBay42, translation = ZBay42_DeliveryStoneChance,}
+
+option ZBay42.LimitedStock
+{type = boolean, default = true, page = ZBay42, translation = ZBay42_LimitedStock,}
+
+option ZBay42.StockMin
+{type = integer, min = 1, max = 999, default = 1, page = ZBay42, translation = ZBay42_StockMin,}
+
+option ZBay42.StockMax
+{type = integer, min = 1, max = 999, default = 30, page = ZBay42, translation = ZBay42_StockMax,}
+
+option ZBay42.RestockHours
+{type = integer, min = 1, max = 8760, default = 72, page = ZBay42, translation = ZBay42_RestockHours,}
+
+option ZBay42.RestockPercent
+{type = integer, min = 0, max = 100, default = 50, page = ZBay42, translation = ZBay42_RestockPercent,}
+
+option ZBay42.StockEmpty
+{type = integer, min = 0, max = 100, default = 15, page = ZBay42, translation = ZBay42_StockEmpty,}
+
+option ZBay42.DailyOffers
+{type = integer, min = 0, max = 100, default = 10, page = ZBay42, translation = ZBay42_DailyOffers,}
+
+option ZBay42.DiscountMax
+{type = integer, min = 0, max = 90, default = 35, page = ZBay42, translation = ZBay42_DiscountMax,}
+
+option ZBay42.DemandMax
+{type = integer, min = 0, max = 200, default = 50, page = ZBay42, translation = ZBay42_DemandMax,}

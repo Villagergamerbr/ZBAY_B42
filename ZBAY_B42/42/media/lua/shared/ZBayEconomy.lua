@@ -70,6 +70,11 @@ local function apply(db,a)
     local t=db[a.group]
     if a.price==0 and not a.blocked and not a.noSale then t[a.id]=nil
     else t[a.id]={price=a.price,blocked=a.blocked,noSale=a.noSale} end
+    if a.stock~=nil then
+        db.stock=db.stock or {}
+        if a.stock<0 then db.stock[a.id]=nil
+        else db.stock[a.id]={left=a.stock,cap=a.capacity,period=a.period,sold=0} end
+    end
     db.revision=db.revision+1
 end
 function E.save(p,a)
@@ -80,9 +85,16 @@ function E.save(p,a)
         or type(n)~="number" or n<0 or n>1000000 or n~=math.floor(n)
         or type(a.blocked)~="boolean" or type(a.noSale)~="boolean" then return false end
     if a.group=="cars" then
-        if a.noSale or not ZBayMotors.catalog().byId[id] then return false end
+        if a.stock~=nil or a.noSale or not ZBayMotors.catalog().byId[id] then return false end
     elseif a.group=="items" then
-        if not E.validItem(getScriptManager():getItem(id),id) then return false end
+        local item=getScriptManager():getItem(id)
+        if not E.validItem(item,id) then return false end
+        if a.stock~=nil then
+            if type(a.stock)~="number" or a.stock~=math.floor(a.stock) or a.stock< -1 or a.stock>999
+                or a.stockRev~=(db.stockRev or 0) or a.period~=ZBayStock.period(db) then return false end
+            local cap=ZBayStock.capacity(id,item:getDisplayCategory())
+            a.capacity=math.max(cap,a.stock)
+        end
     else return false end
     apply(db,a)
     return true
@@ -94,10 +106,16 @@ Events.OnGameStart.Add(function()
 end)
 function E.receive(cmd,a)
     if cmd=="part" then
-        if a.first then buffer={items={},cars={},revision=a.revision} end
+        if a.first then buffer={items={},cars={},stock={},revision=a.revision,
+            stockRev=a.stockRev,seed=a.seed,startHour=a.startHour,saleDay=a.saleDay,deals=a.deals} end
         if not buffer or buffer.revision~=a.revision then return end
         for _,r in ipairs(a.rows) do buffer[r.group][r.id]=r.rule end
         if a.last then remote=buffer buffer=nil end
+    elseif cmd=="stock" and remote.stockRev==a.stockRev then
+        ZBayStock.commit(remote,a.changes)
+    elseif cmd=="deals" then
+        remote.saleDay=a.saleDay
+        remote.deals=a.deals
     elseif cmd=="edit" and remote.revision==a.revision then
         apply(remote,a)
     end

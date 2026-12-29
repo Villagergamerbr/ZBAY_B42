@@ -203,5 +203,16 @@
     "UI_ZBay_StoneReceived": "Stone received instead of the order",
     "UI_ZBay_LootCardNone": "No usable credit card. Carry a credit card and press Refresh.",
     "UI_ZBay_WelcomeHolder": "Welcome, %1.",
-    "UI_ZBay_Welcome": "Welcome."
+    "UI_ZBay_Welcome": "Welcome.",
+    "UI_ZBay_Stock": "Stock",
+    "UI_ZBay_StockChanged": "Insufficient stock. Review the cart.",
+    "UI_ZBay_Deals": "Deals",
+    "UI_ZBay_SoldOut": "Sold out",
+    "UI_ZBay_Demand": "Demand",
+    "UI_ZBay_Rare": "Rare",
+    "UI_ZBay_StockHelp": "New stock from 0 to 999. Leave blank to keep.",
+    "UI_ZBay_StockBuy": "[MP] Buy",
+    "UI_ZBay_StockConfirm": "[MP] Click again to pay with FleaNet credit.",
+    "UI_ZBay_StockBought": "[MP] Parcel delivered to inventory. Remaining credit",
+    "UI_ZBay_StockReview": "[MP] FleaNet credit. Instant inventory delivery. Up to 40 products and 20 kg."
 }

@@ -48,5 +48,14 @@
     "Sandbox_ZBay42_DeliveryNotice": "Notificações de entrega",
     "Sandbox_ZBay42_DeliverySound": "Som local ao receber encomendas",
     "Sandbox_ZBay42_DeliveryVolume": "Volume da entrega (porcentagem)",
-    "Sandbox_ZBay42_DeliveryStoneChance": "Risco de receber uma pedra no lugar do pedido (porcentagem)"
+    "Sandbox_ZBay42_DeliveryStoneChance": "Risco de receber uma pedra no lugar do pedido (porcentagem)",
+    "Sandbox_ZBay42_LimitedStock": "Limitar estoque da loja",
+    "Sandbox_ZBay42_StockMin": "Estoque inicial mínimo por produto",
+    "Sandbox_ZBay42_StockMax": "Estoque máximo antes do ajuste por categoria",
+    "Sandbox_ZBay42_RestockHours": "Intervalo entre reposições (horas)",
+    "Sandbox_ZBay42_RestockPercent": "Reposição por ciclo (porcentagem da capacidade)",
+    "Sandbox_ZBay42_StockEmpty": "Chance de começar esgotado (porcentagem)",
+    "Sandbox_ZBay42_DailyOffers": "Ofertas diárias (0 desativa)",
+    "Sandbox_ZBay42_DiscountMax": "Desconto máximo das ofertas (porcentagem)",
+    "Sandbox_ZBay42_DemandMax": "Aumento máximo por demanda (porcentagem)"
 }

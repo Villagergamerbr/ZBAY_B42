@@ -61,7 +61,7 @@ function Panel:submit()
     local p=self.player
     if self.checkout then
         self.cash=ZBayBank.cash(p)
-        if self.stamp~=ZBayEconomy.stamp() then
+        if self.stamp~=ZBayStock.stamp() then
             self:close()
             self.shop:refresh(true)
             self.shop.status=tr("Reprice")

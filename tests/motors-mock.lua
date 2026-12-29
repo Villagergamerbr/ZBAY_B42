@@ -9,7 +9,9 @@ function getScriptManager()
     end
     local a={script("CarNormal"),script("CarNormalBurnt"),script("Trailer")}
     return {getItem=function(self,id)
-        if id=="Base.Food1" then return ZBayCatalog.load().byId[id].script end
+        if id=="Base.Food1" then return product(id,"Food") end
+        if id=="Base.Secret" then return product(id,"Food",true) end
+        if id=="Not.AnItem" then return nil end
         return {getDisplayCategory=function() return "Material" end}
     end,getAllVehicleScripts=function()
         return {size=function() return #a end,get=function(_,i) return a[i+1] end}

@@ -48,5 +48,14 @@
     "Sandbox_ZBay42_DeliveryNotice": "Delivery notifications",
     "Sandbox_ZBay42_DeliverySound": "Local parcel delivery sound",
     "Sandbox_ZBay42_DeliveryVolume": "Delivery volume (percent)",
-    "Sandbox_ZBay42_DeliveryStoneChance": "Chance of receiving a stone instead of the order (percent)"
+    "Sandbox_ZBay42_DeliveryStoneChance": "Chance of receiving a stone instead of the order (percent)",
+    "Sandbox_ZBay42_LimitedStock": "Limited shop stock",
+    "Sandbox_ZBay42_StockMin": "Minimum initial stock per product",
+    "Sandbox_ZBay42_StockMax": "Maximum stock before category scaling",
+    "Sandbox_ZBay42_RestockHours": "Restock interval (hours)",
+    "Sandbox_ZBay42_RestockPercent": "Restock per cycle (percent of capacity)",
+    "Sandbox_ZBay42_StockEmpty": "Initially sold out (percent chance)",
+    "Sandbox_ZBay42_DailyOffers": "Daily deals (0 disables)",
+    "Sandbox_ZBay42_DiscountMax": "Maximum deal discount (percent)",
+    "Sandbox_ZBay42_DemandMax": "Maximum demand surcharge (percent)"
 }

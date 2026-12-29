@@ -132,7 +132,11 @@ function O.place(p,cart,fast,card)
     local s = square(a)
     if s and not valid(s) then return nil,"Blocked" end
     local qty,subtotal = ZBayCatalog.total(ZBayCatalog.load(),cart)
-    if not qty or qty==0 then return nil,"Empty" end
+    if not qty then return nil,"StockChanged" end
+    if qty==0 then return nil,"Empty" end
+    local db=ZBayEconomy.data()
+    local changes=ZBayStock.adjust(db,cart,false)
+    if setting("LimitedStock",true) and not changes then return nil,"StockChanged" end
     local hours,fee = O.terms(fast)
     local o = {id=#book.list+1, items={},qty=qty,total=subtotal+fee,fee=fee,fast=fast,card=card==true,
         address={x=a.x,y=a.y,z=a.z},due=now()+hours,dispatch=now()+hours/2,
@@ -147,6 +151,8 @@ function O.place(p,cart,fast,card)
     if o.card then paid,err=ZBayBank.pay(p,o.total,o.id)
     else paid,err=ZBayBank.take(p,o.total) end
     if not paid then return nil,err end
+    ZBayStock.commit(db,changes)
+    o.stockTaken=changes~=nil
     -- Roll once after payment. Redirects and reloads cannot change the result.
     local risk=O.stoneChance()
     o.stone=risk>0 and ZombRand(100)<risk
@@ -162,6 +168,7 @@ end
 
 function O.cancel(p,o)
     if not O.localGame() or O.book(p).list[o.id]~=o or O.state(o)~="Preparing" then return false end
+    ZBayStock.restore(o)
     o.state="Cancelled"
     o.owed=o.refund and o.total or 0
     return true
@@ -196,6 +203,7 @@ local function deliver(p,o)
     if not valid(s) then o.state="Blocked" return end
     local ok,box=pcall(pack,o)
     if not ok or not box then
+        ZBayStock.restore(o)
         o.state="Failed"
         o.owed=o.total
         return

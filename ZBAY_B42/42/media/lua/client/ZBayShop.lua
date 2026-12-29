@@ -8,6 +8,8 @@ require "ZBayCatalog"
 ZBayShop = ISPanel:derive("ZBayShop")
 local Shop = ZBayShop
 local C = ZBayCatalog
+local S,E=ZBayStock,ZBayEconomy
+local active={}
 local function tr(key) return getText("UI_ZBay_" .. key) end
 
 local function add(panel, child)
@@ -20,13 +22,58 @@ function Shop:button(x,y,w,label,callback)
     return add(self, ISButton:new(x,y,w,30,label,self,callback))
 end
 
+function Shop:network(op)
+    if self.pending or not self.session.canUse() then return end
+    local p,s=self.session.player,self.session.sq
+    local db=E.data()
+    local a={op=op,x=s:getX(),y=s:getY(),z=s:getZ(),revision=db.revision,stockRev=db.stockRev}
+    if op=="buy" then
+        if not self.seq or self.stamp~=S.stamp() or not self.basket or self.qty==0 then
+            self.status=tr("Reprice")
+            self:refresh(true)
+            return
+        end
+        if not self.confirm then
+            self.confirm=true
+            self.status=tr("StockConfirm").." $"..self.amount
+            return
+        end
+        a.cart=self.cart
+        a.seq=self.seq
+        a.stamp=self.stamp
+        a.total=self.amount
+    end
+    self.confirm=false
+    self.pending=true
+    self.status=tr("Loading")
+    sendClientCommand(p,"ZBayStock","request",a)
+end
+Events.OnServerCommand.Add(function(module,command,r)
+    if module~="ZBayStock" or command~="result" then return end
+    local p=active[r.player]
+    if not p then return end
+    p.pending=false
+    p.seq=r.seq
+    if r.msg=="StockBought" then
+        p.cart={}
+        p.session.cart=p.cart
+    end
+    p.status=tr(r.msg)..(r.balance and "   $"..r.balance or "")
+    p:refresh(false)
+end)
+
 function Shop:refresh(reset)
+    self.confirm=false
     self.data=C.load()
     self.stamp=self.data.stamp
     for id in pairs(self.cart) do
         if not self.data.byId[id] or self.data.byId[id].blocked then
             self.cart[id]=nil
             self.status=tr("Reprice")
+        elseif self.cart[id]>self.data.byId[id].left then
+            local left=self.data.byId[id].left
+            self.cart[id]=left>0 and left or nil
+            self.status=tr("StockChanged")
         end
     end
     if reset then self.page = 1 end
@@ -36,6 +83,13 @@ function Shop:refresh(reset)
         self.rows = C.filter(self.data, nil, nil, "", self.cart)
     else
         self.rows = C.filter(self.data, cat, sub, self.search:getText())
+        if self.onlyDeals then
+            local offers={}
+            for _,r in ipairs(self.rows) do
+                if r.discount>0 then offers[#offers+1]=r end
+            end
+            self.rows=offers
+        end
     end
     self.pages = math.max(1, math.ceil(#self.rows / self.capacity))
     self.page = math.min(self.pages, math.max(1, self.page))
@@ -43,13 +97,15 @@ function Shop:refresh(reset)
 end
 
 function Shop:sync()
+    self.confirm=false
     self.qty, self.amount = C.total(self.data, self.cart)
+    if not self.qty then self.qty,self.amount=0,0 self.status=tr("StockChanged") end
     self.prev:setEnable(self.page > 1)
     self.nextPage:setEnable(self.page < self.pages)
     self.toggle:setTitle(self.basket and tr("Catalog") or tr("Cart") .. " (" .. self.qty .. ")")
     self.checkout:setVisible(self.basket == true)
     self.checkout:setEnable(self.qty > 0)
-    self.verify:setEnable(self.qty > 0)
+    self.verify:setEnable(isClient() or self.qty > 0)
     for i, controls in ipairs(self.controls) do
         local row = self.rows[(self.page-1)*self.capacity+i]
         controls.row = row
@@ -58,7 +114,7 @@ function Shop:sync()
         if row then
             local n = self.cart[row.id] or 0
             controls.minus:setEnable(n > 0)
-            controls.plus:setEnable(n < 999)
+            controls.plus:setEnable(n < row.left)
             if row.texture == nil then
                 local icons = row.script:getIconsForTexture()
                 local icon = icons and not icons:isEmpty() and icons:get(0) or row.script:getIcon()
@@ -69,6 +125,9 @@ function Shop:sync()
 end
 
 function Shop:change(controls, delta)
+    if self.pending then return end
+    if self.stamp~=S.stamp() then self:refresh(false) return end
+    if self.confirm then self.status=nil end
     local row = controls.row
     if row and C.change(self.data, self.cart, row.id, delta) then
         self.status = nil
@@ -116,6 +175,12 @@ function Shop:initialise()
     self.search.onCommandEntered = function() self:refresh(true) end
     local go = self:button(36+3*third,55,w-48-3*third,tr("Search"),function(p) p:refresh(true) end)
     self.filters = {self.category,self.sub,self.search,go}
+    self.deals=self:button(238,h-98,114,tr("Deals"),function(p)
+        p.onlyDeals=not p.onlyDeals
+        p.deals:setTitle(tr(p.onlyDeals and "Catalog" or "Deals"))
+        p:refresh(true)
+    end)
+    table.insert(self.filters,self.deals)
     self.controls = {}
     self.line = math.max(54,2*getTextManager():getFontHeight(UIFont.Small)+12)
     self.capacity = math.max(1,math.floor((h-210)/self.line))
@@ -133,6 +198,7 @@ function Shop:initialise()
         if p.page < p.pages then p.page=p.page+1 p:sync() end
     end)
     self.verify = self:button(w-180,h-98,168,tr("Check"),function(p)
+        if isClient() then p:network("view") return end
         local ok,cash = C.checkFunds(p.data,p.cart,p.session.player)
         if cash then
             local a=ZBayBank.account(p.session.player)
@@ -140,13 +206,16 @@ function Shop:initialise()
             if a then p.status=p.status.."   |   "..tr("Balance").." $"..a.balance end
         end
     end)
-    self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end)
-    self.checkout=self:button(w-180,h-57,168,tr("ReviewOrder"),function(p) ZBayOrderPanel.open(p,true) end)
+    if not isClient() then self:button(w-484,8,144,tr("Orders"),function(p) ZBayOrderPanel.open(p,false) end) end
+    self.checkout=self:button(w-180,h-57,168,tr(isClient() and "StockBuy" or "ReviewOrder"),function(p)
+        if isClient() then p:network("buy") else ZBayOrderPanel.open(p,true) end
+    end)
     self:selectCategory()
 end
 
 function Shop:prerender()
-    if self.stamp~=ZBayEconomy.stamp() then
+    if self.stamp~=S.stamp() then
+        if isClient() and E.data().saleDay~=E.day() then ZBayEconomyPanel.sync(self.session) end
         self.status=tr("Reprice")
         self:refresh(true)
     end
@@ -154,7 +223,7 @@ function Shop:prerender()
     local w,h = self.width,self.height
     self:drawRect(1,1,w-2,44,1,0.06,0.19,0.32)
     self:drawText("ZBAY   /   " .. tr(self.basket and "Cart" or "Shop"),16,10,0.75,1,0.94,1,UIFont.Medium)
-    if self.basket then self:drawText(tr("Review"),16,60,1,1,1,1,UIFont.Small) end
+    if self.basket then self:drawText(tr(isClient() and "StockReview" or "Review"),16,60,1,1,1,1,UIFont.Small) end
     if #self.rows == 0 then
         self:drawTextCentre(tr(self.basket and "Empty" or "None"),w/2,h/2,1,1,1,1,UIFont.Medium)
     end
@@ -167,10 +236,19 @@ function Shop:prerender()
             if row.texture then
                 self:drawTextureScaledAspect2(row.texture,20,y+(self.line-36)/2,36,36,1,1,1,1)
             end
-            self:setStencilRect(62,y,w-330,self.line-2)
+            self:setStencilRect(62,y,w-428,self.line-2)
             self:drawText(row.name,64,y+4,1,1,1,1,UIFont.Small)
             self:drawText(row.id,64,y+self.line/2,0.67,0.80,0.86,1,UIFont.Small)
             self:clearStencilRect()
+            if E.option("LimitedStock",true) then
+                local label=row.left==0 and tr("SoldOut") or (tr(row.rare and "Rare" or "Stock").." "..row.left)
+                self:drawTextRight(label,w-275,y+4,1,row.left==0 and 0.44 or 0.85,0.54,1,UIFont.Small)
+            end
+            if row.discount>0 then
+                self:drawTextRight("-"..math.floor(100*(row.regular-row.price)/row.regular+0.5).."%  ($"..row.regular..")",w-275,y+self.line/2,0.55,1,0.79,1,UIFont.Small)
+            elseif row.demand>0 then
+                self:drawTextRight(tr("Demand").." +"..row.demand.."%",w-275,y+self.line/2,1,0.75,0.52,1,UIFont.Small)
+            end
             self:drawTextRight("$" .. row.price,w-152,y+4,0.55,1,0.79,1,UIFont.Small)
             if n>0 then self:drawTextRight("= $" .. n*row.price,w-152,y+self.line/2,1,1,1,1,UIFont.Small) end
             self:drawTextCentre(tostring(n),w-77,y+(self.line-20)/2,1,1,1,1,UIFont.Small)
@@ -178,10 +256,13 @@ function Shop:prerender()
     end
     self:drawTextCentre(self.page .. " / " .. self.pages,119,h-93,1,1,1,1,UIFont.Small)
     self:drawTextRight(tr("Total") .. " $" .. self.amount,w-194,h-93,0.55,1,0.79,1,UIFont.Medium)
+    self:setStencilRect(12,h-56,w-200,36)
     self:drawText(self.status or tr("Preview"),14,h-49,0.85,0.91,1,1,UIFont.Small)
+    self:clearStencilRect()
 end
 
 function Shop:close()
+    if isClient() then active[self.session.player:getOnlineID()]=nil end
     if self.orderPanel then self.orderPanel:close() end
     self.search:unfocus()
     self:setVisible(false)
@@ -201,5 +282,9 @@ function Shop.open(session)
     panel:initialise()
     panel:addToUIManager()
     session.shop = panel
+    if isClient() then
+        active[session.player:getOnlineID()]=panel
+        panel:network("view")
+    end
     session.window:setVisible(false)
 end
