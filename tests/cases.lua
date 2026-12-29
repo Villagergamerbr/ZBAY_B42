@@ -23,6 +23,10 @@ for i=72,75 do
     s.outside=false
     menu(o).on.click():perform()
     check(windows==1 and lights==1 and o.name=="appliances_com_01_"..(i+4),"startup")
+    if i==73 then
+        buttons.UI_ZBay_DiagSettings.click()
+        check(windows==2,"settings window")
+    end
     if i==72 then
         buttons.UI_ZBay_Close.click()
         check(windows==0 and lights==1,"close desktop")

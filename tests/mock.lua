@@ -277,6 +277,6 @@ function inventory()
 end
 
 worldEconomy={}
-ModData={getOrCreate=function() return worldEconomy end}
+ModData={get=function() return worldEconomy end,getOrCreate=function() return worldEconomy end}
 
 function ZombRand(max) return math.min(7,max-1) end

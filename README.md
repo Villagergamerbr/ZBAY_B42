@@ -128,6 +128,18 @@ Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No
 4. Se o blackjack ou o aplicativo for desativado com uma mão aberta, o próximo acesso à conta ou ao crédito deve devolver a aposta uma única vez.
 5. [MP] Em servidor de teste, deposite pelo FleaNet. Confira se a configuração do servidor prevalece, se a carta oculta permanece escondida e se a mão continua após reconectar. Verifique saldo e histórico em duas contas diferentes.
 
+## Diagnóstico e recuperação
+
+Abra **Configurações** na área de trabalho. O relatório verifica pedidos, endereços, extrato pessoal e registros de estoque sem escrever no save. Use as setas para selecionar uma ocorrência, **Revisar correção** para conferir a ação e **Confirmar correção** para aplicá-la. Voltar ou verificar novamente cancela a confirmação.
+
+- Um endereço inválido pode ser arquivado em `ZBayOrders.invalidAddresses`. Marque um novo destino antes da compra. Agências conhecidas podem recuperar as coordenadas cadastradas.
+- Pedidos bloqueados ou em espera podem ser entregues quando o destino estiver livre e carregado. Os demais pedidos pendentes são sinalizados após uma hora de atraso no jogo. Pedidos encerrados nunca são reenviados pelo painel.
+- Contadores negativos de estoque e vendas podem ser zerados. O estoque acima da capacidade explícita pode ser reduzido ao limite.
+- Diferenças no extrato, itens de mods ausentes e registros incompletos exigem revisão manual. A ferramenta não recalcula saldos nem apaga históricos.
+- [MP] A consulta é restrita aos pedidos e endereços locais. Nenhuma correção é enviada ao servidor.
+
+Para testar em jogo, use uma cópia do mundo. Abra o painel, volte à área de trabalho e simule uma queda de energia com o painel aberto. Bloqueie um ponto de entrega, aguarde o prazo e libere o local. Antes do próximo ciclo, verifique novamente e confirme a nova tentativa. Confira uma única caixa, sem nova cobrança, inclusive após recarregar o mundo.
+
 ## Testes da lógica
 
 Com JDK 21 no PATH e Project Zomboid 42.23 instalado, execute `./tests/run.ps1` no PowerShell. Para outra pasta de instalação, passe o parâmetro `-Game`. O teste usa Kahlua, ISBaseObject e ISBaseTimedAction do jogo. Objetos, energia, fila, sons, telas, eventos, dinheiro e colocação de caixas são simulados. O teste copia os dados do personagem para verificar a estrutura do pedido, sem abrir um save real. O teste inclui cenários de compra, estoque e entrega. A criação e a física dos veículos, as chaves e a rede são simuladas.

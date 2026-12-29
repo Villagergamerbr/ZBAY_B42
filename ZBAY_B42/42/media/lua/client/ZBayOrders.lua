@@ -99,10 +99,10 @@ function O.refreshPickups(p)
     slot.player=p
     slot.doors={}
     local book=p:getModData().ZBayOrders
-    if book and not p:isDead() then
+    if type(book)=="table" and type(book.list)=="table" and not p:isDead() then
         for _,order in ipairs(book.list) do
-            local a=order.address
-            if order.state=="AwaitPickup" and a and a.office then slot.doors[a.office]=a end
+            local a=type(order)=="table" and order.address
+            if type(a)=="table" and order.state=="AwaitPickup" and a.office and type(a.x)=="number" and type(a.y)=="number" and a.z==0 then slot.doors[a.office]=a end
         end
     end
     syncDoors(slot)
@@ -259,17 +259,32 @@ local function deliver(p,o)
     o.received=dateAfter(0)
 end
 
+-- Only invoked after a fresh diagnostic scan. Use the regular delivery path.
+function O.retryDelivery(p,o)
+    if not O.localGame() or p:isDead() or p:getModData().ZBayOrders.list[o.id]~=o
+        or not D.pending(o) or o.lost or now()<o.due then return false end
+    deliver(p,o)
+    O.refreshPickups(p)
+    if o.state=="Delivered" or o.state=="AwaitPickup" then O.notify(p,o) return true end
+    return false
+end
+
 function O.process(p)
     if not O.localGame() or not p or p:isDead() then return end
     local b=p:getModData().ZBayOrders
-    if not b then return end
+    if type(b)~="table" or type(b.list)~="table" then return end
     for _,o in ipairs(b.list) do
-        local previous=o.state
-        if D.pending(o) and now()>=o.due then deliver(p,o) end
-        if o.state=="AwaitPickup" then D.receive(p,o) end
-        if o.state=="Failed" then ZBayStock.restore(o) end
-        if previous~=o.state then O.notify(p,o) end
-        if o.owed and o.owed>0 then ZBayBank.refund(p,o) end
+        if type(o)=="table" then
+            local previous=o.state
+            local a=o.address
+            if not o.received and type(a)=="table" and type(a.x)=="number" and type(a.y)=="number" and a.z==0 then
+                if D.pending(o) and type(o.due)=="number" and now()>=o.due then deliver(p,o) end
+                if o.state=="AwaitPickup" then D.receive(p,o) end
+            end
+            if o.state=="Failed" and type(o.items)=="table" then ZBayStock.restore(o) end
+            if previous~=o.state then O.notify(p,o) end
+            if type(o.owed)=="number" and o.owed>0 then ZBayBank.refund(p,o) end
+        end
     end
     O.refreshPickups(p)
 end

@@ -1,3 +1,4 @@
+require "ZBayDiagnostics"
 require "ZBayEconomyPanel"
 require "SpiffosJackpotPanel"
 require "ZBayMotorsPanel"
@@ -42,6 +43,7 @@ local function reachable(player, sq)
 end
 
 local function hide(session)
+    if session.settings then session.settings:close() end
     if session.economy then session.economy:close() end
     if session.jackpot then session.jackpot:close() end
     if session.motors then session.motors:close() end
@@ -84,7 +86,13 @@ function Desktop:initialise()
         b:initialise()
         self:addChild(b)
     end
-    if ZBayEconomy.canEdit(self.session.player) then
+    local editAllowed=ZBayEconomy.canEdit(self.session.player)
+    local settings=ISButton:new(self.width-(editAllowed and 306 or 155),5,145,28,getText("UI_ZBay_DiagSettings"),self,function(panel)
+        ZBayDiagnostics.open(panel.session)
+    end)
+    settings:initialise()
+    self:addChild(settings)
+    if editAllowed then
         local edit=ISButton:new(self.width-155,5,145,28,getText("UI_ZBay_Economy"),self,function(panel)
             ZBayEconomyPanel.open(panel.session)
         end)
@@ -149,6 +157,7 @@ function Desktop:prerender()
 end
 
 local function open(session)
+    if session.settings then session.settings:bringToTop() return end
     if session.economy then session.economy:bringToTop() return end
     if isClient() then ZBayEconomyPanel.sync(session) end
     if session.shop and session.shop.orderPanel then session.shop.orderPanel:bringToTop() return end
