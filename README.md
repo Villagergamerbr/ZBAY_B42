@@ -2,6 +2,18 @@
 
 Computador, Knox Bank, loja, pedidos e entregas físicas para a Build 42 em modo solo. **Confirmar e pagar** debita o meio selecionado no jogo. Use um save de teste.
 
+## KnoxOS 93 • branch de teste
+
+![Prévia simulada da área de trabalho do KnoxOS 93](docs/knox-desktop.png)
+
+A prévia foi renderizada a partir das chamadas de desenho do painel com fontes aproximadas. A aparência no jogo pode variar.
+
+- Ligue o computador e aguarde 2,4 segundos ou clique na tela para pular. **Fechar** mantém a máquina ligada. **Desligar computador** encerra a sessão.
+- Abra aplicativos com dois cliques ou use **Iniciar**. Arraste um ícone até uma posição livre ou solte sobre outro para trocar as posições. Arraste a moldura para mover o computador.
+- Em **Iniciar**, alterne o fundo, a abertura por um ou dois cliques e a inicialização. **Restaurar posição dos ícones** reorganiza os atalhos. As escolhas pertencem ao personagem.
+- Confira os atalhos com o editor de economia e os minijogos habilitados e desabilitados. [MP] O atalho Meus pedidos segue a configuração de entregas agendadas.
+- Teste a troca de aplicativos e o retorno à área de trabalho. Nesta etapa, cada aplicativo mantém a própria janela. Minimização e janelas simultâneas ficam para a etapa seguinte.
+
 ## Instalação e teste manual
 
 Copie a pasta interna `ZBAY_B42` para `%UserProfile%\Zomboid\mods`. Confira se existe `Zomboid\mods\ZBAY_B42\42\mod.info` e mantenha a pasta `common`. Ative ZBAY B42 em uma partida solo de teste, sem o original.

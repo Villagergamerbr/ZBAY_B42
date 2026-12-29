@@ -17,6 +17,7 @@ function ISPanel:addChild(button) if button.label then buttons[button.label]=but
 buttons = {}
 function ISButton:new(x,y,w,h,label,target,callback)
     local b = ISBaseObject.new(self)
+    b.x,b.y,b.width,b.height=x,y,w,h
     b.label,b.click,b.target = label,function() callback(target,b) end,target
     return b
 end
@@ -75,7 +76,13 @@ function menu(o,test)
     return c,Events.OnFillWorldObjectContextMenu.run(0,c,{o,o},test)
 end
 
-ISButton.setVisible = noop
+function ISButton:setVisible(v) self.visible=v end
+function ISButton:setX(x) self.x=x end
+function ISButton:setY(y) self.y=y end
+function ISButton:setCapture(v) self.captured=v end
+clockMS=0
+function getTimestampMs() return clockMS end
+function getTexture(path) return path end
 function ISButton:setEnable(v) self.enabled=v end
 function ISButton:setTitle(v) self.title=v end
 ISComboBox = ISBaseObject:derive("Combo")
@@ -128,6 +135,11 @@ function ISPanel:drawText(str,x,y,r,g,b,a,font)
 end
 ISPanel.drawTextCentre=noop
 ISPanel.drawTextRight=noop
+ISButton.drawRect=ISPanel.drawRect
+ISButton.drawText=ISPanel.drawText
+ISButton.drawTextCentre=ISPanel.drawTextCentre
+ISPanel.drawTextureScaled=noop
+ISButton.drawTextureScaled=noop
 ISPanel.setStencilRect=noop
 ISPanel.clearStencilRect=noop
 function isClient() return false end

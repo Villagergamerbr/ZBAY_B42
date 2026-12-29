@@ -1,3 +1,4 @@
+require "ZBayKnoxDesktop"
 require "ZBayDiagnostics"
 require "ZBayEconomyPanel"
 require "SpiffosJackpotPanel"
@@ -11,7 +12,7 @@ require "ISUI/ISButton"
 require "TimedActions/ISBaseTimedAction"
 require "TimedActions/ISTimedActionQueue"
 
-local Desktop = ISPanel:derive("ZBayDesktop")
+local Desktop = ZBayKnoxDesktop
 local Action = ISBaseTimedAction:derive("ZBayComputerAction")
 local sessions = {}
 local sprites = {}
@@ -52,6 +53,7 @@ local function hide(session)
     if session.bank then session.bank:close() end
     if session.shop then session.shop:close() end
     if session.window then
+        session.window:release()
         session.window:setVisible(false)
         session.window:removeFromUIManager()
         session.window = nil
@@ -79,92 +81,22 @@ local function queue(player, obj, mode)
     end
 end
 
-function Desktop:initialise()
-    ISPanel.initialise(self)
-    local function button(x, label, callback)
-        local b = ISButton:new(x, self.height - 45, (self.width - 36) / 2, 32,
-            getText(label), self, callback)
-        b:initialise()
-        self:addChild(b)
+local function apps(session)
+    local list={}
+    local function add(id,name,fn,label)
+        list[#list+1]={id=id,name=name,open=fn,label=label}
     end
-    local editAllowed=ZBayEconomy.canEdit(self.session.player)
-    local settings=ISButton:new(self.width-(editAllowed and 306 or 155),5,145,28,getText("UI_ZBay_DiagSettings"),self,function(panel)
-        ZBayDiagnostics.open(panel.session)
-    end)
-    settings:initialise()
-    self:addChild(settings)
-    if editAllowed then
-        local edit=ISButton:new(self.width-155,5,145,28,getText("UI_ZBay_Economy"),self,function(panel)
-            ZBayEconomyPanel.open(panel.session)
-        end)
-        edit:initialise()
-        self:addChild(edit)
+    add("Shop","ZBAY",ZBayShop.open,"")
+    add("Bank","Knox Bank",function(s) ZBayBankPanel.open(s.player,s.canUse,s) end)
+    if not isClient() or ZBayEconomy.option("MPShipping",true) then
+        add("Orders",getText("UI_ZBay_Orders"),ZBayShop.openOrders)
     end
-    local showOrders=not isClient() or ZBayEconomy.option("MPShipping",true)
-    local count=SpiffosJackpot.enabled() and 5 or 4
-    local step=math.floor((self.width-16)/(count+(showOrders and 1 or 0)))
-    if showOrders then
-        local orders=ISButton:new(12+count*step,self.height/2-70,step-8,108,getText("UI_ZBay_Orders"),self,function(panel)
-            ZBayShop.openOrders(panel.session)
-        end)
-        orders:initialise()
-        orders.backgroundColor={r=0.14,g=0.24,b=0.36,a=1}
-        self:addChild(orders)
-    end
-    self.iconX=12+(step-8)/2
-    local app = ISButton:new(12, self.height/2-70, step-8, 108, "", self, function(panel)
-        ZBayShop.open(panel.session)
-    end)
-    app:initialise()
-    app.backgroundColor = {r=0,g=0,b=0,a=0}
-    app.backgroundColorMouseOver = {r=0.7,g=1,b=1,a=0.14}
-    self:addChild(app)
-    local bank=ISButton:new(12+step,self.height/2-70,step-8,108,"Knox Bank",self,function(panel)
-        local s=panel.session
-        ZBayBankPanel.open(s.player,s.canUse,s)
-    end)
-    bank:initialise()
-    bank.backgroundColor={r=0.06,g=0.19,b=0.32,a=1}
-    self:addChild(bank)
-    local market=ISButton:new(12+2*step,self.height/2-70,step-8,108,getText("UI_ZBay_Market"),self,function(panel)
-        ZBayMarketPanel.open(panel.session)
-    end)
-    market:initialise()
-    market.backgroundColor={r=0.11,g=0.25,b=0.20,a=1}
-    self:addChild(market)
-    local motors=ISButton:new(12+3*step,self.height/2-70,step-8,108,"Muldraugh Motors",self,function(panel)
-        ZBayMotorsPanel.open(panel.session)
-    end)
-    motors:initialise()
-    motors.backgroundColor={r=0.32,g=0.19,b=0.13,a=1}
-    self:addChild(motors)
-    if SpiffosJackpot.enabled() then
-        local jp=ISButton:new(12+4*step,self.height/2-70,step-8,108,"Spiffo's Jackpot",self,function(panel)
-            SpiffosJackpotPanel.open(panel.session)
-        end)
-        jp:initialise()
-        jp.backgroundColor={r=0.32,g=0.09,b=0.13,a=1}
-        self:addChild(jp)
-    end
-    button(12, "UI_ZBay_Close", function(panel) hide(panel.session) end)
-    button(self.width / 2 + 6, "UI_ZBay_Off", function(panel)
-        local s = panel.session
-        queue(s.player, s.obj, "off")
-    end)
-end
-
-function Desktop:prerender()
-    ISPanel.prerender(self)
-    local w, h = self.width, self.height
-    self:drawRect(3, 3, w - 6, 36, 1, 0.06, 0.15, 0.32)
-    self:drawText("ZBAY  /  " .. getText("UI_ZBay_Desktop"), 14, 9, 1, 1, 1, 1, UIFont.Medium)
-    self:drawRect(4, 42, w - 8, h - 100, 1, 0.02, 0.35, 0.35)
-    local x, y = self.iconX, (h - 16) / 2
-    self:drawRect(x - 38, y - 54, 76, 52, 1, 0.83, 0.83, 0.76)
-    self:drawRect(x - 32, y - 49, 64, 38, 1, 0.05, 0.12, 0.15)
-    self:drawTextCentre("ZBAY", x, y - 42, 0.5, 1, 0.78, 1, UIFont.Medium)
-    self:drawRect(x - 16, y, 32, 5, 1, 0.83, 0.83, 0.76)
-    self:drawTextCentre(getText("UI_ZBay_Launch"), x, y + 9, 1, 1, 1, 1, UIFont.Medium)
+    add("Settings",getText("UI_ZBay_DiagSettings"),ZBayDiagnostics.open)
+    add("Market",getText("UI_ZBay_Market"),ZBayMarketPanel.open)
+    add("Motors","Muldraugh Motors",ZBayMotorsPanel.open)
+    if SpiffosJackpot.enabled() then add("Jackpot","Spiffo's Jackpot",SpiffosJackpotPanel.open) end
+    if ZBayEconomy.canEdit(session.player) then add("Economy",getText("UI_ZBay_Economy"),ZBayEconomyPanel.open) end
+    return list
 end
 
 local function open(session)
@@ -180,12 +112,15 @@ local function open(session)
     if session.shop then session.shop:bringToTop() return end
     if session.window then session.window:bringToTop() return end
     local n = session.player:getPlayerNum()
-    local w, h = math.min(SpiffosJackpot.enabled() and 930 or 780, getPlayerScreenWidth(n)), math.min(310, getPlayerScreenHeight(n))
+    local w, h = math.min(936,getPlayerScreenWidth(n)),math.min(594,getPlayerScreenHeight(n))
     local x = getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2
     local y = getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2
     local panel = Desktop:new(x, y, w, h)
     panel.moveWithMouse = true
     panel.session = session
+    panel.apps=apps(session)
+    panel.leave=function() hide(session) end
+    panel.powerOff=function() queue(session.player,session.obj,"off") end
     panel:initialise()
     panel:addToUIManager()
     session.window = panel

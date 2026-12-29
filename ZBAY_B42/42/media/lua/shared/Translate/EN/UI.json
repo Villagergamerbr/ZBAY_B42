@@ -286,5 +286,18 @@
     "UI_ZBay_DiagPayment": "Store payment",
     "UI_ZBay_DiagShipping": "Preferred shipping",
     "UI_ZBay_DiagOff": "Off",
-    "UI_ZBay_DiagOn": "On"
+    "UI_ZBay_DiagOn": "On",
+    "UI_ZBay_KnoxStart": "Start",
+    "UI_ZBay_KnoxWallpaper": "Wallpaper",
+    "UI_ZBay_KnoxSolid": "Teal",
+    "UI_ZBay_KnoxDusk": "Dusk",
+    "UI_ZBay_KnoxClick": "Open with",
+    "UI_ZBay_KnoxSingle": "Single click",
+    "UI_ZBay_KnoxDouble": "Double click",
+    "UI_ZBay_KnoxStartup": "Startup",
+    "UI_ZBay_KnoxDisabled": "Off",
+    "UI_ZBay_KnoxEnabled": "On",
+    "UI_ZBay_KnoxArrange": "Reset icon positions",
+    "UI_ZBay_KnoxLoading": "Starting KnoxOS…",
+    "UI_ZBay_KnoxSkip": "Click to skip"
 }
