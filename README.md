@@ -18,7 +18,7 @@ Copie a pasta interna `ZBAY_B42` para `%UserProfile%\Zomboid\mods`. Confira se e
 1. Ligue o computador e clique no monitor **Abrir loja**. Confira os ícones, nomes, identificadores e preços. Use as setas para mudar de página.
 2. Escolha uma categoria e depois um tipo. Pesquise por nome ou ID com **Buscar** ou Enter. Para limpar, apague a busca, selecione todas as categorias e busque novamente.
 3. Adicione dois produtos diferentes pelos botões + e confira o total. Abra o carrinho, diminua a quantidade com − e confira se a linha desaparece ao chegar a zero.
-4. Volte à área de trabalho e abra a loja novamente. O carrinho deve permanecer enquanto o computador continuar ligado. Desligar, perder energia ou sair da sessão descarta o carrinho.
+4. Volte à área de trabalho e abra a loja novamente. O carrinho acompanha o personagem entre computadores, mesmo após desligar, perder energia, se afastar ou recarregar o save. Preços e estoque são verificados novamente ao abrir a loja. Produtos indisponíveis saem do carrinho e as quantidades são limitadas pelo estoque atual.
 5. Compare **Conferir saldo** antes e depois de colocar notas soltas de dinheiro no inventário ou mochila. Cada Base.Money vale $1. Cada Base.MoneyBundle vale $100. A conta aparece separadamente. Confira se a consulta preserva o dinheiro.
 6. Repita com outro mod de itens ativo e procure um produto pelo ID completo. Verifique se a queda de energia também fecha a loja com um filtro aberto.
 
@@ -130,7 +130,7 @@ Aplicativo da área de trabalho para partidas com dinheiro fictício do jogo. No
 
 ## Diagnóstico e recuperação
 
-Abra **Configurações** na área de trabalho. O relatório verifica pedidos, endereços, extrato pessoal e registros de estoque sem escrever no save. Use as setas para selecionar uma ocorrência, **Revisar correção** para conferir a ação e **Confirmar correção** para aplicá-la. Voltar ou verificar novamente cancela a confirmação.
+Abra **Configurações** na área de trabalho. Arraste a barra superior para mover a janela. O mesmo vale para **Endereços** e **Rastreamento**. O relatório verifica pedidos, endereços, extrato pessoal e registros de estoque sem escrever no save. Use as setas para selecionar uma ocorrência, **Revisar correção** para conferir a ação e **Confirmar correção** para aplicá-la. Voltar ou verificar novamente cancela a confirmação.
 
 - Um endereço inválido pode ser arquivado em `ZBayOrders.invalidAddresses`. Marque um novo destino antes da compra. Agências conhecidas podem recuperar as coordenadas cadastradas.
 - Pedidos bloqueados ou em espera podem ser entregues quando o destino estiver livre e carregado. Os demais pedidos pendentes são sinalizados após uma hora de atraso no jogo. Pedidos encerrados nunca são reenviados pelo painel.

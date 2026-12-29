@@ -154,6 +154,7 @@ function P:reload()
 end
 function P:initialise()
     ISPanel.initialise(self)
+    self.moveWithMouse=true
     self.backgroundColor={r=0.055,g=0.09,b=0.12,a=1}
     local function add(c) c:initialise() self:addChild(c) return c end
     local w,h=self.width,self.height

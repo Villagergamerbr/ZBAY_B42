@@ -19,6 +19,7 @@ local windowsBefore=windows
 local session={player=player,window=ISPanel:new(0,0,500,300),canUse=function() return true end}
 R.open(session)
 local panel=session.settings
+check(panel.moveWithMouse,"movable settings")
 panel:prerender()
 panel.fix.click()
 check(#book.addresses==2 and panel.confirm,"preview only")

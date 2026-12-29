@@ -74,5 +74,17 @@ panel.checkout.click()
 check(wb.credit==100 and panel.confirm,"MP confirmation")
 panel.checkout.click()
 check(wb.credit==88 and panel.qty==0 and panel.data.byId[id].left==1,"broadcast and UI")
+check(not b.data.ZBayCart[id],"MP persisted cart cleared")
+panel.cart[id]=1
+panel:refresh(false)
+local sendNow=sendClientCommand
+local queued
+function sendClientCommand(p,module,cmd,data) queued=data end
+panel.checkout.click()
+panel.checkout.click()
+check(queued and queued.op=="buy" and b.data.ZBayCart[id]==1,"hold cart until MP payment")
 panel:close()
+sendClientCommand=sendNow
+sendNow(b,"ZBayStock","request",queued)
+check(wb.credit==76 and not b.data.ZBayCart[id],"MP receipt after shutdown")
 return "STOCK MP SIMULATION PASS"

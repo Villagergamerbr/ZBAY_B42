@@ -190,6 +190,7 @@ end
 
 function Panel:initialise()
     ISPanel.initialise(self)
+    self.moveWithMouse=true
     local function button(x,y,w,key,fn)
         local b=ISButton:new(x,y,w,30,tr(key),self,fn)
         b:initialise()

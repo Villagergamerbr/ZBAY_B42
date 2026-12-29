@@ -91,6 +91,41 @@ buttons.UI_ZBay_Desktop.click()
 buttons[""].click()
 shop=buttons.UI_ZBay_Search.target
 check(shop.qty==1,"cart survives reopening")
+local savedId
+for id in pairs(shop.cart) do savedId=id end
+check(player.data.ZBayCart[savedId]==1,"saved quantity")
+buttons.UI_ZBay_Desktop.click()
+buttons.UI_ZBay_Off.click()
+action:perform()
+menu(pc).on.click():perform()
+buttons[""].click()
+shop=buttons.UI_ZBay_Search.target
+check(shop.qty==1 and shop.cart[savedId]==1,"cart after shutdown")
+local other,far=computer(73)
+far.x=9
+here=far
+tick()
+menu(other).on.click():perform()
+buttons[""].click()
+shop=buttons.UI_ZBay_Search.target
+check(shop.qty==1 and shop.cart[savedId]==1,"cart follows player to another computer")
+far.grid=false
+tick()
+local original=player.data
+player.data={}
+here=sq
+menu(pc).on.click():perform()
+buttons[""].click()
+check(buttons.UI_ZBay_Search.target.qty==0,"separate character cart")
+sq.grid=false
+tick()
+player.data=original
+player.data.ZBayCart={[savedId]=1,["Missing.Item"]=2,["Base.Food1"]=-3}
+sq.grid=true
+menu(pc).on.click():perform()
+buttons[""].click()
+shop=buttons.UI_ZBay_Search.target
+check(shop.qty==1 and shop.cart[savedId]==1 and not shop.cart["Missing.Item"] and not shop.cart["Base.Food1"],"restored cart validation")
 shop.toggle.click()
 shop.controls[1].minus.click()
 check(shop.amount==0 and #shop.rows==0 and not shop.verify.enabled,"remove final unit")
@@ -174,7 +209,7 @@ shop2.orderPanel.action.click()
 check(ZBayBank.cash(player)==cashBefore and shop2.amount>0,"outage before payment")
 sq2.grid=true
 shop2.orderPanel.action.click()
-check(shop2.orderPanel.order and shop2.amount==0,"checkout panel")
+check(shop2.orderPanel.order and shop2.amount==0 and ZBayCatalog.total(data,player.data.ZBayCart)==0,"checkout clears saved cart")
 shop2.orderPanel:prerender()
 shop2.orderPanel:close()
 buttons.UI_ZBay_Orders.click()

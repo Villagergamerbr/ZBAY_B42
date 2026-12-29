@@ -10,6 +10,15 @@ local Shop = ZBayShop
 local C = ZBayCatalog
 local S,E=ZBayStock,ZBayEconomy
 local active={}
+local submitted={}
+Events.OnGameStart.Add(function() submitted={} end)
+
+-- Store only quantities by full item type. Prices and availability come from the live catalog.
+local function playerCart(player)
+    local data=player:getModData()
+    if type(data.ZBayCart)~="table" then data.ZBayCart={} end
+    return data.ZBayCart
+end
 local function tr(key) return getText("UI_ZBay_" .. key) end
 
 local function add(panel, child)
@@ -44,7 +53,9 @@ function Shop:network(op,panel)
             self.status=tr("StockConfirm").." $"..self.amount
             return
         end
-        a.cart=self.cart
+        a.cart={}
+        for id,n in pairs(self.cart) do a.cart[id]=n end
+        submitted[p:getOnlineID()]={cart=self.cart,items=a.cart,seq=self.seq}
         a.seq=self.seq
         a.stamp=self.stamp
         a.total=self.amount
@@ -78,17 +89,25 @@ Events.OnServerCommand.Add(function(module,command,r)
         end
         return
     end
-    if not p or command~="result" then return end
+    if command~="result" then return end
+    -- A purchase can finish after the computer window has already closed.
+    local sent=submitted[r.player]
+    if sent and r.op=="buy" then
+        submitted[r.player]=nil
+        if (r.msg=="StockBought" or r.msg=="Placed") and r.seq==sent.seq+1 then
+            for id,n in pairs(sent.items) do
+                local left=(sent.cart[id] or 0)-n
+                sent.cart[id]=left>0 and left or nil
+            end
+        end
+    end
+    if not p then return end
     p.pending=false
     p.balance=r.balance
     local book=ZBayOrders.book(p.session.player)
     if r.orders then book.list=r.orders elseif r.op=="view" then book.list={} end
     ZBayOrders.refreshPickups(p.session.player)
     p.seq=r.seq
-    if r.msg=="StockBought" or r.msg=="Placed" then
-        p.cart={}
-        p.session.cart=p.cart
-    end
     p.status=tr(r.msg)..(r.balance and "   $"..r.balance or "")
     p:refresh(false)
     local panel=p.orderPanel
@@ -103,8 +122,8 @@ function Shop:refresh(reset)
     self.confirm=false
     self.data=C.load()
     self.stamp=self.data.stamp
-    for id in pairs(self.cart) do
-        if not self.data.byId[id] or self.data.byId[id].blocked then
+    for id,n in pairs(self.cart) do
+        if type(n)~="number" or n<1 or n>999 or n~=math.floor(n) or not self.data.byId[id] or self.data.byId[id].blocked then
             self.cart[id]=nil
             self.status=tr("Reprice")
         elseif self.cart[id]>self.data.byId[id].left then
@@ -198,7 +217,7 @@ function Shop:initialise()
     self.moveWithMouse = true
     self.backgroundColor = {r=0.065,g=0.10,b=0.13,a=1}
     self.data = C.load()
-    self.cart = self.session.cart
+    self.cart = playerCart(self.session.player)
     self:button(w-154,8,142,tr("Desktop"),function(p) p:close() end)
     self.toggle = self:button(w-330,8,166,tr("Cart"),Shop.showCart)
     local third = math.floor((w-124)/3)
@@ -316,7 +335,6 @@ function Shop.open(session)
     local w,h = math.min(840,sw),math.min(630,sh)
     local panel = Shop:new(getPlayerScreenLeft(n)+(sw-w)/2,getPlayerScreenTop(n)+(sh-h)/2,w,h)
     panel.session = session
-    session.cart = session.cart or {}
     panel:initialise()
     panel:addToUIManager()
     session.shop = panel

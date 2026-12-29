@@ -136,6 +136,7 @@ function ISPanel:addChild(child)
 end
 buttons.UI_ZBay_Destinations.click()
 local view=panel.addressPanel
+check(view.moveWithMouse,"movable addresses")
 view:prerender()
 local map=view.map
 local spans={}
@@ -165,7 +166,7 @@ check(panel.fee==0 and not panel.addressPanel,"pickup UI")
 panel.action.click()
 check(panel.order and panel.order.mode=="Pickup","pickup checkout")
 panel.track.click()
-check(panel.addressPanel.tracking.office=="near","track immutable address")
+check(panel.addressPanel.moveWithMouse and panel.addressPanel.tracking.office=="near","track immutable address")
 shop:close()
 ISPanel.addChild=oldAdd
 UIWorldMap=nil
